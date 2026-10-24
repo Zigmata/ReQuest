@@ -206,6 +206,7 @@ config-error-cost-format-invalid = Format harga tidak valid pada opsi: "{ $optio
 config-error-cost-amount-invalid = Jumlah tidak valid "{ $amount }" untuk mata uang: "{ $currency }". Jumlah harus berupa angka positif.
 config-error-unknown-currency = Mata uang tidak dikenal `{ $currency }`. Silakan gunakan mata uang yang valid yang dikonfigurasi untuk server ini.
 config-error-item-already-exists = Barang bernama { $itemName } sudah ada di toko ini.
+config-error-item-not-found-in-stock = Barang yang sedang diedit tidak lagi ada dalam stok toko ini.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Perbarui Toko via JSON
@@ -241,6 +242,7 @@ config-modal-placeholder-kit-name = contoh: Kit Starter Prajurit
 config-modal-label-description = Deskripsi
 config-modal-placeholder-kit-description = Deskripsi opsional untuk kit ini
 config-error-kit-name-exists = Kit statis bernama "{ $kitName }" sudah ada. Silakan pilih nama yang berbeda.
+config-error-kit-not-found = Kit yang sedang diedit tidak lagi ada.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Tambah/Ubah Barang Kit

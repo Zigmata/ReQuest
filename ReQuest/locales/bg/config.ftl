@@ -206,6 +206,7 @@ config-error-cost-format-invalid = Невалиден формат на цена
 config-error-cost-amount-invalid = Невалидна сума "{ $amount }" за валута: "{ $currency }". Сумата трябва да е положително число.
 config-error-unknown-currency = Неизвестна валута `{ $currency }`. Моля, използвайте валидна валута, конфигурирана за този сървър.
 config-error-item-already-exists = Предмет с име { $itemName } вече съществува в този магазин.
+config-error-item-not-found-in-stock = Предметът, който се редактира, вече не е наличен в този магазин.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Обновяване на магазин чрез JSON
@@ -241,6 +242,7 @@ config-modal-placeholder-kit-name = напр. Начален комплект з
 config-modal-label-description = Описание
 config-modal-placeholder-kit-description = Незадължително описание за този комплект
 config-error-kit-name-exists = Статичен комплект с име "{ $kitName }" вече съществува. Моля, изберете друго име.
+config-error-kit-not-found = Комплектът, който се редактира, вече не съществува.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Добавяне/Редакция на предмет в комплект

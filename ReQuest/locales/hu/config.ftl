@@ -206,6 +206,7 @@ config-error-cost-format-invalid = Érvénytelen árformátum: „{ $option }". 
 config-error-cost-amount-invalid = Érvénytelen összeg „{ $amount }" a(z) „{ $currency }" valutához. Az összegnek pozitív számnak kell lennie.
 config-error-unknown-currency = Ismeretlen valuta `{ $currency }`. Kérjük, használj egy, a szerveren konfigurált érvényes valutát.
 config-error-item-already-exists = Már létezik egy { $itemName } nevű tárgy ebben a boltban.
+config-error-item-not-found-in-stock = A szerkesztett tárgy már nincs ennek a boltnak a készletében.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Bolt frissítése JSON-nal
@@ -241,6 +242,7 @@ config-modal-placeholder-kit-name = pl. Harcos kezdőcsomag
 config-modal-label-description = Leírás
 config-modal-placeholder-kit-description = Opcionális leírás ehhez a készlethez
 config-error-kit-name-exists = Már létezik egy „{ $kitName }" nevű statikus készlet. Kérjük, válassz másik nevet.
+config-error-kit-not-found = A szerkesztett készlet már nem létezik.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Készlet tárgy hozzáadása/szerkesztése

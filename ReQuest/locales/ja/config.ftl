@@ -206,6 +206,7 @@ config-error-cost-format-invalid = オプション「{ $option }」のコスト�
 config-error-cost-amount-invalid = 通貨「{ $currency }」の金額「{ $amount }」が無効です。金額は正の数値でなければなりません。
 config-error-unknown-currency = 不明な通貨 `{ $currency }`。このサーバーで設定されている有効な通貨を使用してください。
 config-error-item-already-exists = { $itemName } という名前のアイテムはこのショップに既に存在します。
+config-error-item-not-found-in-stock = 編集中のアイテムは、このショップの在庫に存在しなくなりました。
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = JSON でショップを更新
@@ -241,6 +242,7 @@ config-modal-placeholder-kit-name = 例: 戦士スターターキット
 config-modal-label-description = 説明
 config-modal-placeholder-kit-description = キットの説明（任意）
 config-error-kit-name-exists = 「{ $kitName }」という名前のスタティックキットは既に存在します。別の名前を選択してください。
+config-error-kit-not-found = 編集中のキットは存在しなくなりました。
 
 # StaticKitItemModal
 config-modal-title-kit-item = キットアイテムの追加/編集

@@ -207,6 +207,7 @@ config-error-cost-format-invalid = Virheellinen hintamuoto vaihtoehdossa: "{ $op
 config-error-cost-amount-invalid = Virheellinen summa "{ $amount }" valuutalle: "{ $currency }". Summan on oltava positiivinen luku.
 config-error-unknown-currency = Tuntematon valuutta `{ $currency }`. Käytä tälle palvelimelle määritettyä kelvollista valuuttaa.
 config-error-item-already-exists = Esine nimeltä { $itemName } on jo olemassa tässä kaupassa.
+config-error-item-not-found-in-stock = Muokattava esine ei ole enää tämän kaupan varastossa.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Päivitä kauppa JSON-muodossa
@@ -242,6 +243,7 @@ config-modal-placeholder-kit-name = esim. Soturin aloitusvarusteet
 config-modal-label-description = Kuvaus
 config-modal-placeholder-kit-description = Valinnainen kuvaus tälle varustesarjalle
 config-error-kit-name-exists = Kiinteä varustesarja nimeltä "{ $kitName }" on jo olemassa. Valitse toinen nimi.
+config-error-kit-not-found = Muokattavaa varustesarjaa ei ole enää olemassa.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Lisää/muokkaa varustesarjan esinettä

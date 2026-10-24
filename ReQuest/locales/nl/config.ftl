@@ -206,6 +206,7 @@ config-error-cost-format-invalid = Ongeldig kostenformaat in optie: "{ $option }
 config-error-cost-amount-invalid = Ongeldig bedrag "{ $amount }" voor valuta: "{ $currency }". Bedrag moet een positief getal zijn.
 config-error-unknown-currency = Onbekende valuta `{ $currency }`. Gebruik een geldige valuta die voor deze server is geconfigureerd.
 config-error-item-already-exists = Een voorwerp met de naam { $itemName } bestaat al in deze winkel.
+config-error-item-not-found-in-stock = Het voorwerp dat wordt bewerkt is niet meer in de voorraad van deze winkel.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Winkel bijwerken via JSON
@@ -241,6 +242,7 @@ config-modal-placeholder-kit-name = bijv. Krijger-starterkit
 config-modal-label-description = Beschrijving
 config-modal-placeholder-kit-description = Optionele beschrijving voor deze kit
 config-error-kit-name-exists = Een statische kit met de naam "{ $kitName }" bestaat al. Kies een andere naam.
+config-error-kit-not-found = De kit die wordt bewerkt bestaat niet meer.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Kitvoorwerp toevoegen/bewerken

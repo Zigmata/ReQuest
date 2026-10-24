@@ -206,6 +206,7 @@ config-error-cost-format-invalid = Nieprawidłowy format kosztu w opcji: "{ $opt
 config-error-cost-amount-invalid = Nieprawidłowa kwota "{ $amount }" dla waluty: "{ $currency }". Kwota musi być liczbą dodatnią.
 config-error-unknown-currency = Nieznana waluta `{ $currency }`. Użyj prawidłowej waluty skonfigurowanej dla tego serwera.
 config-error-item-already-exists = Przedmiot o nazwie { $itemName } już istnieje w tym sklepie.
+config-error-item-not-found-in-stock = Edytowany przedmiot nie znajduje się już w zapasach tego sklepu.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Zaktualizuj sklep przez JSON
@@ -241,6 +242,7 @@ config-modal-placeholder-kit-name = np. Zestaw startowy wojownika
 config-modal-label-description = Opis
 config-modal-placeholder-kit-description = Opcjonalny opis tego zestawu
 config-error-kit-name-exists = Zestaw startowy o nazwie "{ $kitName }" już istnieje. Wybierz inną nazwę.
+config-error-kit-not-found = Edytowany zestaw już nie istnieje.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Dodaj/Edytuj przedmiot zestawu

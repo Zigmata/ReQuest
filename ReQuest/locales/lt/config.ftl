@@ -206,6 +206,7 @@ config-error-cost-format-invalid = Neteisingas kainos formatas variante: „{ $o
 config-error-cost-amount-invalid = Neteisinga suma „{ $amount }" valiutai: „{ $currency }". Suma turi būti teigiamas skaičius.
 config-error-unknown-currency = Nežinoma valiuta `{ $currency }`. Naudokite galiojančią šiam serveriui sukonfigūruotą valiutą.
 config-error-item-already-exists = Daiktas pavadinimu { $itemName } jau egzistuoja šioje parduotuvėje.
+config-error-item-not-found-in-stock = Redaguojamas daiktas nebėra šios parduotuvės atsargose.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Atnaujinti parduotuvę per JSON
@@ -241,6 +242,7 @@ config-modal-placeholder-kit-name = pvz., Kario pradinis rinkinys
 config-modal-label-description = Aprašymas
 config-modal-placeholder-kit-description = Neprivalomas šio rinkinio aprašymas
 config-error-kit-name-exists = Statinis rinkinys pavadinimu „{ $kitName }" jau egzistuoja. Pasirinkite kitą pavadinimą.
+config-error-kit-not-found = Redaguojamas rinkinys nebeegzistuoja.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Pridėti/Redaguoti rinkinio daiktą

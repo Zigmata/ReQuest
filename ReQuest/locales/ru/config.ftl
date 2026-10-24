@@ -206,6 +206,7 @@ config-error-cost-format-invalid = Неверный формат стоимос�
 config-error-cost-amount-invalid = Неверная сумма "{ $amount }" для валюты: "{ $currency }". Сумма должна быть положительным числом.
 config-error-unknown-currency = Неизвестная валюта `{ $currency }`. Используйте валюту, настроенную для этого сервера.
 config-error-item-already-exists = Предмет с именем { $itemName } уже существует в этом магазине.
+config-error-item-not-found-in-stock = Редактируемый предмет больше не доступен в этом магазине.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Обновить магазин через JSON
@@ -241,6 +242,7 @@ config-modal-placeholder-kit-name = Напр.: Стартовый набор в�
 config-modal-label-description = Описание
 config-modal-placeholder-kit-description = Необязательное описание набора
 config-error-kit-name-exists = Стартовый набор с именем "{ $kitName }" уже существует. Выберите другое название.
+config-error-kit-not-found = Редактируемый набор больше не существует.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Добавить/Редактировать предмет набора

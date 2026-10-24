@@ -206,6 +206,7 @@ config-error-cost-format-invalid = Ogiltigt kostnadsformat i alternativ: "{ $opt
 config-error-cost-amount-invalid = Ogiltigt belopp "{ $amount }" för valuta: "{ $currency }". Beloppet måste vara ett positivt tal.
 config-error-unknown-currency = Okänd valuta `{ $currency }`. Använd en giltig valuta konfigurerad för denna server.
 config-error-item-already-exists = Ett föremål med namnet { $itemName } finns redan i denna butik.
+config-error-item-not-found-in-stock = Föremålet som redigeras finns inte längre i denna butiks lager.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Uppdatera butik via JSON
@@ -241,6 +242,7 @@ config-modal-placeholder-kit-name = t.ex. Krigarens startpaket
 config-modal-label-description = Beskrivning
 config-modal-placeholder-kit-description = Valfri beskrivning för detta utrustningspaket
 config-error-kit-name-exists = Ett utrustningspaket med namnet "{ $kitName }" finns redan. Välj ett annat namn.
+config-error-kit-not-found = Utrustningspaketet som redigeras finns inte längre.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Lägg till/redigera paketföremål

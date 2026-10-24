@@ -206,6 +206,7 @@ config-error-cost-format-invalid = Format de cost invalid în opțiunea: „{ $o
 config-error-cost-amount-invalid = Suma invalidă „{ $amount }" pentru moneda: „{ $currency }". Suma trebuie să fie un număr pozitiv.
 config-error-unknown-currency = Monedă necunoscută `{ $currency }`. Vă rugăm să folosiți o monedă validă configurată pentru acest server.
 config-error-item-already-exists = Un obiect cu numele { $itemName } există deja în acest magazin.
+config-error-item-not-found-in-stock = Obiectul care este editat nu mai este în stocul acestui magazin.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Actualizează magazin prin JSON
@@ -241,6 +242,7 @@ config-modal-placeholder-kit-name = de ex., Kit de luptător începător
 config-modal-label-description = Descriere
 config-modal-placeholder-kit-description = Descriere opțională pentru acest kit
 config-error-kit-name-exists = Un kit static cu numele „{ $kitName }" există deja. Vă rugăm să alegeți un alt nume.
+config-error-kit-not-found = Kitul care este editat nu mai există.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Adaugă/Editează obiect de kit
