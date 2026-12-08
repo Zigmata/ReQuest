@@ -1250,8 +1250,10 @@ class ShopItemModal(LocaleModal):
                 collection_name=DatabaseCollections.SHOPS,
                 query={CommonFields.ID: guild_id}
             )
-            shop_data = shop_query.get(ShopFields.SHOP_CHANNELS, {}).get(channel_id, {})
-            shop_stock = shop_data.get(ShopFields.SHOP_STOCK, [])
+            shop_data = (shop_query or {}).get(ShopFields.SHOP_CHANNELS, {}).get(channel_id)
+            if not shop_data:
+                raise UserFeedbackError(message_id='config-error-shop-data-not-found')
+            shop_stock = shop_data.setdefault(ShopFields.SHOP_STOCK, [])
 
             if self.existing_item_name:
                 new_stock = []
@@ -1807,7 +1809,7 @@ class CreateStaticKitModal(LocaleModal):
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={CommonFields.ID: guild_id}
             )
-            existing_kits = kit_query.get('kits', {}) if kit_query else {}
+            existing_kits = kit_query.get(ConfigFields.KITS, {}) if kit_query else {}
             if existing_kits:
                 for kit_data in existing_kits.values():
                     if kit_name.lower() == kit_data[CommonFields.NAME].lower():
@@ -1847,6 +1849,7 @@ class StaticKitItemModal(LocaleModal):
         )
         self.calling_view = calling_view
         self.index = index
+        self.existing_item_name = existing_item.get(CommonFields.NAME) if existing_item else None
 
         name_default = existing_item.get(CommonFields.NAME, '') if existing_item else ''
         description_default = existing_item.get('description', '') if existing_item else ''
@@ -1899,7 +1902,7 @@ class StaticKitItemModal(LocaleModal):
     async def on_submit(self, interaction: discord.Interaction):
         try:
             if not self.item_quantity_text_input.value.isdigit() or int(self.item_quantity_text_input.value) < 1:
-                raise ValueError("Quantity must be a positive integer.")
+                raise UserFeedbackError(message_id='config-error-item-quantity-positive')
 
             item_data = {
                 CommonFields.NAME: self.item_name_text_input.value,
@@ -1916,7 +1919,7 @@ class StaticKitItemModal(LocaleModal):
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={CommonFields.ID: interaction.guild_id}
             )
-            kits = query.get('kits', {})
+            kits = (query or {}).get(ConfigFields.KITS, {})
             current_kit = kits.get(kit_id)
 
             if not current_kit:
@@ -1925,7 +1928,7 @@ class StaticKitItemModal(LocaleModal):
             items = current_kit.get(CommonFields.ITEMS, [])
 
             if self.index is not None:
-                items[self.index] = item_data
+                items[self._resolve_edit_index(items)] = item_data
             else:
                 items.append(item_data)
 
@@ -1943,6 +1946,17 @@ class StaticKitItemModal(LocaleModal):
             await interaction.response.edit_message(view=self.calling_view)
         except Exception as e:
             await log_exception(e, interaction)
+
+    def _resolve_edit_index(self, items):
+        """
+        Returns the current position of the item being edited.
+        """
+        if 0 <= self.index < len(items) and items[self.index].get(CommonFields.NAME) == self.existing_item_name:
+            return self.index
+        for i, item in enumerate(items):
+            if item.get(CommonFields.NAME) == self.existing_item_name:
+                return i
+        raise UserFeedbackError(message_id='config-error-kit-item-not-found')
 
 
 class StaticKitCurrencyModal(LocaleModal):

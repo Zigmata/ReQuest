@@ -243,6 +243,7 @@ config-modal-label-description = 描述
 config-modal-placeholder-kit-description = 此套組的選填描述
 config-error-kit-name-exists = 名為「{ $kitName }」的固定套組已存在。請選擇其他名稱。
 config-error-kit-not-found = 正在編輯的套組已不存在。
+config-error-kit-item-not-found = 正在編輯的物品已不在此套組中。
 
 # StaticKitItemModal
 config-modal-title-kit-item = 新增/編輯套組物品

@@ -812,7 +812,7 @@ class ConfigWizardView(LocaleLayoutView):
 
         inv_type = inventory_config.get(ConfigFields.INVENTORY_TYPE, 'none') if inventory_config else 'none'
         shop_items = new_char_shop.get(ShopFields.SHOP_STOCK, []) if new_char_shop else []
-        kits = static_kits.get('kits', []) if static_kits else []
+        kits = static_kits.get(ConfigFields.KITS, []) if static_kits else []
         new_char_section_content = [
             t(locale, 'config-wizard-new-char-setup'),
             t(locale, 'config-wizard-inventory-type', type=inv_type.capitalize()),
@@ -2508,7 +2508,7 @@ class ConfigStaticKitsView(LocaleLayoutView):
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={CommonFields.ID: guild.id}
             )
-            self.kits = query.get('kits', {}) if query else {}
+            self.kits = query.get(ConfigFields.KITS, {}) if query else {}
 
             self.sorted_kits = sorted(self.kits.items(), key=lambda x: x[1].get(CommonFields.NAME, '').lower())
 

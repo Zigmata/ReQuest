@@ -243,6 +243,7 @@ config-modal-label-description = Mô tả
 config-modal-placeholder-kit-description = Mô tả tùy chọn cho bộ trang bị này
 config-error-kit-name-exists = Bộ trang bị cố định có tên "{ $kitName }" đã tồn tại. Vui lòng chọn tên khác.
 config-error-kit-not-found = Bộ trang bị đang được chỉnh sửa không còn tồn tại nữa.
+config-error-kit-item-not-found = Vật phẩm đang được chỉnh sửa không còn trong bộ trang bị này nữa.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Thêm/Sửa vật phẩm bộ trang bị

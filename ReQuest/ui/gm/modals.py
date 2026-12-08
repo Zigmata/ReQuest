@@ -212,7 +212,16 @@ class EditQuestDetailsComboModal(LocaleModal):
                         t(locale, 'gm-error-party-size-positive'),
                         message_id='gm-error-party-size-positive'
                     )
-                current_party_size = len(quest.get(QuestFields.PARTY, []))
+                live_quest = await get_cached_data(
+                    bot=bot,
+                    mongo_database=bot.gdb,
+                    collection_name=DatabaseCollections.QUESTS,
+                    query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
+                    cache_id=f'{guild_id}:{quest_id}'
+                )
+                if not live_quest:
+                    raise UserFeedbackError(message_id='gm-error-quest-not-found')
+                current_party_size = len(live_quest.get(QuestFields.PARTY) or [])
                 if max_party_size < current_party_size:
                     raise UserFeedbackError(
                         message_id='gm-error-party-size-too-small',
@@ -236,15 +245,29 @@ class EditQuestDetailsComboModal(LocaleModal):
                 selected_value = self.role_label.component.values[0]
                 updates[QuestFields.PARTY_ROLE_ID] = int(selected_value) if selected_value != 'none' else None
 
-            await update_cached_data(
+            result = await update_cached_data(
                 bot=bot,
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.QUESTS,
                 query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
                 update_data={'$set': updates},
-                cache_id=f'{guild_id}:{quest_id}'
+                cache_id=f'{guild_id}:{quest_id}',
+                upsert=False
             )
+            if result.matched_count == 0:
+                raise UserFeedbackError(message_id='gm-error-quest-not-found')
             quest.update(updates)
+
+            from ReQuest.ui.gm.views import promote_from_wait_list, notify_promoted_players
+            promoted = await promote_from_wait_list(bot, guild_id, quest_id)
+            fresh_quest = await bot.gdb[DatabaseCollections.QUESTS].find_one(
+                {QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id}
+            )
+            if fresh_quest:
+                for field in (QuestFields.PARTY, QuestFields.WAIT_LIST):
+                    if field in fresh_quest:
+                        quest[field] = fresh_quest[field]
+            await notify_promoted_players(bot, interaction.guild, quest, promoted)
 
             await setup_view(self.calling_view, interaction)
             await interaction.edit_original_response(view=self.calling_view)
@@ -316,14 +339,17 @@ class EditQuestImagesComboModal(LocaleModal):
                 QuestFields.LARGE_IMAGE_URL: large_image,
             }
 
-            await update_cached_data(
+            result = await update_cached_data(
                 bot=bot,
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.QUESTS,
                 query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
                 update_data={'$set': updates},
-                cache_id=f'{guild_id}:{quest_id}'
+                cache_id=f'{guild_id}:{quest_id}',
+                upsert=False
             )
+            if result.matched_count == 0:
+                raise UserFeedbackError(message_id='gm-error-quest-not-found')
             quest.update(updates)
 
             await setup_view(self.calling_view, interaction)

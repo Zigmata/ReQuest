@@ -1318,12 +1318,13 @@ class ValidationErrorView(LocaleLayoutView):
 
 
 class NewCharacterWizardView(LocaleLayoutView):
-    def __init__(self, pending_character, inventory_type, locale=None):
+    def __init__(self, pending_character, inventory_type, locale=None, existing_items=None):
         super().__init__(timeout=None)
         self.pending_character = pending_character
         self.character_id = pending_character['character_id']
         self.character_name = pending_character['name']
         self.inventory_type = inventory_type
+        self.existing_items = existing_items or {}
         if locale:
             self.locale = locale
 
@@ -1382,7 +1383,7 @@ class StaticKitSelectView(LocaleLayoutView):
             collection_name=DatabaseCollections.STATIC_KITS,
             query={CommonFields.ID: interaction.guild_id}
         )
-        self.kits = query.get('kits', {}) if query else {}
+        self.kits = query.get(ConfigFields.KITS, {}) if query else {}
 
         self.sorted_kits = sorted(self.kits.items(), key=lambda x: x[1].get(CommonFields.NAME, '').lower())
         self.total_pages = math.ceil(len(self.sorted_kits) / self.items_per_page)
@@ -2463,7 +2464,10 @@ class ApprovalPostView(LocaleLayoutView):
             pending_character['submission_id'] = self.submission_id
 
             caller_locale = await resolve_locale(interaction)
-            view = NewCharacterWizardView(pending_character, inventory_type, locale=caller_locale)
+            view = NewCharacterWizardView(
+                pending_character, inventory_type, locale=caller_locale,
+                existing_items=self.submission_data.get(ApprovalFields.ITEMS, {})
+            )
             await interaction.response.send_message(view=view, ephemeral=True)
         except Exception as e:
             await log_exception(e, interaction)

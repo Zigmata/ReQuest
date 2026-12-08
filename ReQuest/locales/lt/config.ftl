@@ -243,6 +243,7 @@ config-modal-label-description = Aprašymas
 config-modal-placeholder-kit-description = Neprivalomas šio rinkinio aprašymas
 config-error-kit-name-exists = Statinis rinkinys pavadinimu „{ $kitName }" jau egzistuoja. Pasirinkite kitą pavadinimą.
 config-error-kit-not-found = Redaguojamas rinkinys nebeegzistuoja.
+config-error-kit-item-not-found = Redaguojamo daikto nebėra šiame rinkinyje.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Pridėti/Redaguoti rinkinio daiktą

@@ -243,6 +243,7 @@ config-modal-label-description = Popis
 config-modal-placeholder-kit-description = Volitelný popis této sady
 config-error-kit-name-exists = Statická sada s názvem „{ $kitName }" již existuje. Zvolte prosím jiný název.
 config-error-kit-not-found = Upravovaná sada již neexistuje.
+config-error-kit-item-not-found = Upravovaný předmět již v této sadě není.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Přidat/Upravit předmět sady

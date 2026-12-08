@@ -116,10 +116,17 @@ class PublishQuestButton(Button):
             await interaction.response.defer()
             bot = interaction.client
             guild = interaction.guild
-            quest = self.calling_view.quest
-            guild_id = quest[QuestFields.GUILD_ID]
-            quest_id = quest[QuestFields.QUEST_ID]
+            guild_id = self.calling_view.quest[QuestFields.GUILD_ID]
+            quest_id = self.calling_view.quest[QuestFields.QUEST_ID]
             locale = getattr(self.calling_view, 'locale', DEFAULT_LOCALE)
+
+            fresh_quest = await bot.gdb[DatabaseCollections.QUESTS].find_one(
+                {QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id}
+            )
+            if not fresh_quest:
+                raise UserFeedbackError(message_id='gm-error-quest-not-found')
+            quest = self.calling_view.quest
+            quest.update(fresh_quest)
             status = quest.get(QuestFields.STATUS, QuestStatus.PUBLISHED)
 
             quest_channel_query = await get_cached_data(
@@ -253,14 +260,17 @@ class PublishQuestButton(Button):
                     if was_resent:
                         updates[QuestFields.MESSAGE_ID] = new_message_id
 
-            await update_cached_data(
+            result = await update_cached_data(
                 bot=bot,
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.QUESTS,
                 query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
                 update_data={'$set': updates},
-                cache_id=f'{guild_id}:{quest_id}'
+                cache_id=f'{guild_id}:{quest_id}',
+                upsert=False
             )
+            if result.matched_count == 0:
+                raise UserFeedbackError(message_id='gm-error-quest-not-found')
             quest.update(updates)
 
             admin_key = build_cache_key(bot.gdb.name, f'guild_quests:{guild_id}', 'quests')
@@ -534,7 +544,7 @@ class PartyRewardsButton(Button):
                 f'{QuestFields.REWARDS}.{QuestFields.PARTY}.{CommonFields.ITEMS}': items_val
             }
 
-            await update_cached_data(
+            result = await update_cached_data(
                 bot=bot,
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.QUESTS,
@@ -543,8 +553,11 @@ class PartyRewardsButton(Button):
                     QuestFields.QUEST_ID: quest[QuestFields.QUEST_ID]
                 },
                 update_data={'$set': updates},
-                cache_id=f'{quest[QuestFields.GUILD_ID]}:{quest[QuestFields.QUEST_ID]}'
+                cache_id=f'{quest[QuestFields.GUILD_ID]}:{quest[QuestFields.QUEST_ID]}',
+                upsert=False
             )
+            if result.matched_count == 0:
+                raise UserFeedbackError(message_id='gm-error-quest-not-found')
 
             party_rewards[QuestFields.XP] = xp_val
             party_rewards[CommonFields.ITEMS] = items_val
@@ -604,7 +617,7 @@ class IndividualRewardsButton(Button):
                 f'{QuestFields.REWARDS}.{character_id}.{CommonFields.ITEMS}': items_val
             }
 
-            await update_cached_data(
+            result = await update_cached_data(
                 bot=bot,
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.QUESTS,
@@ -613,8 +626,11 @@ class IndividualRewardsButton(Button):
                     QuestFields.QUEST_ID: quest[QuestFields.QUEST_ID]
                 },
                 update_data={'$set': updates},
-                cache_id=f'{quest[QuestFields.GUILD_ID]}:{quest[QuestFields.QUEST_ID]}'
+                cache_id=f'{quest[QuestFields.GUILD_ID]}:{quest[QuestFields.QUEST_ID]}',
+                upsert=False
             )
+            if result.matched_count == 0:
+                raise UserFeedbackError(message_id='gm-error-quest-not-found')
 
             char_rewards[QuestFields.XP] = xp_val
             char_rewards[CommonFields.ITEMS] = items_val

@@ -243,6 +243,7 @@ config-modal-label-description = Opis
 config-modal-placeholder-kit-description = Opcjonalny opis tego zestawu
 config-error-kit-name-exists = Zestaw startowy o nazwie "{ $kitName }" już istnieje. Wybierz inną nazwę.
 config-error-kit-not-found = Edytowany zestaw już nie istnieje.
+config-error-kit-item-not-found = Edytowanego przedmiotu nie ma już w tym zestawie.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Dodaj/Edytuj przedmiot zestawu

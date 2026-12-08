@@ -243,6 +243,7 @@ config-modal-label-description = คำอธิบาย
 config-modal-placeholder-kit-description = คำอธิบายเพิ่มเติมสำหรับชุดนี้
 config-error-kit-name-exists = ชุดสำเร็จรูปชื่อ "{ $kitName }" มีอยู่แล้ว กรุณาเลือกชื่ออื่น
 config-error-kit-not-found = ชุดสำเร็จรูปที่กำลังแก้ไขไม่มีอยู่แล้ว
+config-error-kit-item-not-found = ไอเทมที่กำลังแก้ไขไม่มีอยู่ในชุดสำเร็จรูปนี้แล้ว
 
 # StaticKitItemModal
 config-modal-title-kit-item = เพิ่ม/แก้ไขไอเทมในชุด

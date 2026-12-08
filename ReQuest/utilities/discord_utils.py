@@ -122,6 +122,8 @@ async def attempt_delete(message: discord.Message | discord.PartialMessage):
     """
     try:
         await message.delete()
+    except discord.NotFound:
+        logger.debug(f'attempt_delete: message {getattr(message, "id", "?")} already deleted.')
     except discord.HTTPException as e:
         logger.error(f'HTTPException while deleting message: {e}')
     except Exception as e:

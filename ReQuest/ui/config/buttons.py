@@ -994,7 +994,7 @@ class DownloadShopJSONButton(Button):
                 collection_name=DatabaseCollections.SHOPS,
                 query={'_id': guild_id}
             )
-            shop_data = query.get(ShopFields.SHOP_CHANNELS, {}).get(channel_id)
+            shop_data = (query or {}).get(ShopFields.SHOP_CHANNELS, {}).get(channel_id)
 
             if not shop_data:
                 raise UserFeedbackError(message_id='config-error-shop-data-not-found')
@@ -1472,7 +1472,7 @@ class DeleteKitItemButton(Button):
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={'_id': interaction.guild_id}
             )
-            items = query['kits'][kit_id].get(CommonFields.ITEMS, [])
+            items = query[ConfigFields.KITS][kit_id].get(CommonFields.ITEMS, [])
 
             if 0 <= self.index < len(items):
                 del items[self.index]

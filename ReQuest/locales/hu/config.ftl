@@ -243,6 +243,7 @@ config-modal-label-description = Leírás
 config-modal-placeholder-kit-description = Opcionális leírás ehhez a készlethez
 config-error-kit-name-exists = Már létezik egy „{ $kitName }" nevű statikus készlet. Kérjük, válassz másik nevet.
 config-error-kit-not-found = A szerkesztett készlet már nem létezik.
+config-error-kit-item-not-found = A szerkesztett tárgy már nincs ebben a készletben.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Készlet tárgy hozzáadása/szerkesztése

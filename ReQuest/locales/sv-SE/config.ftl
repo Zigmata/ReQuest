@@ -243,6 +243,7 @@ config-modal-label-description = Beskrivning
 config-modal-placeholder-kit-description = Valfri beskrivning för detta utrustningspaket
 config-error-kit-name-exists = Ett utrustningspaket med namnet "{ $kitName }" finns redan. Välj ett annat namn.
 config-error-kit-not-found = Utrustningspaketet som redigeras finns inte längre.
+config-error-kit-item-not-found = Föremålet som redigeras finns inte längre i detta utrustningspaket.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Lägg till/redigera paketföremål

@@ -243,6 +243,7 @@ config-modal-label-description = Описание
 config-modal-placeholder-kit-description = Необязательное описание набора
 config-error-kit-name-exists = Стартовый набор с именем "{ $kitName }" уже существует. Выберите другое название.
 config-error-kit-not-found = Редактируемый набор больше не существует.
+config-error-kit-item-not-found = Редактируемого предмета больше нет в этом наборе.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Добавить/Редактировать предмет набора

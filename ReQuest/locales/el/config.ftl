@@ -243,6 +243,7 @@ config-modal-label-description = Περιγραφή
 config-modal-placeholder-kit-description = Προαιρετική περιγραφή για αυτό το κιτ
 config-error-kit-name-exists = Ένα στατικό κιτ με το όνομα "{ $kitName }" υπάρχει ήδη. Επιλέξτε διαφορετικό όνομα.
 config-error-kit-not-found = Το κιτ που επεξεργάζεστε δεν υπάρχει πλέον.
+config-error-kit-item-not-found = Το αντικείμενο που επεξεργάζεστε δεν υπάρχει πλέον σε αυτό το κιτ.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Προσθήκη/Επεξεργασία Αντικειμένου Κιτ

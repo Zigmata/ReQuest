@@ -244,6 +244,7 @@ config-modal-label-description = Kuvaus
 config-modal-placeholder-kit-description = Valinnainen kuvaus tälle varustesarjalle
 config-error-kit-name-exists = Kiinteä varustesarja nimeltä "{ $kitName }" on jo olemassa. Valitse toinen nimi.
 config-error-kit-not-found = Muokattavaa varustesarjaa ei ole enää olemassa.
+config-error-kit-item-not-found = Muokattava esine ei ole enää tässä varustesarjassa.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Lisää/muokkaa varustesarjan esinettä

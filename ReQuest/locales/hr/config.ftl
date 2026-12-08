@@ -243,6 +243,7 @@ config-modal-label-description = Opis
 config-modal-placeholder-kit-description = Neobavezni opis ovog seta
 config-error-kit-name-exists = Statički set s nazivom "{ $kitName }" već postoji. Odaberite drugi naziv.
 config-error-kit-not-found = Set koji se uređuje više ne postoji.
+config-error-kit-item-not-found = Predmet koji se uređuje više nije u ovom setu.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Dodaj/Uredi predmet seta

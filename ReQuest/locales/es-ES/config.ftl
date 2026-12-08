@@ -210,6 +210,7 @@ config-modal-label-description = Descripción
 config-modal-placeholder-kit-description = Descripción opcional para este kit
 config-error-kit-name-exists = Ya existe un kit estático llamado "{ $kitName }". Elegid un nombre diferente.
 config-error-kit-not-found = El kit que se está editando ya no existe.
+config-error-kit-item-not-found = El objeto que se está editando ya no está en este kit.
 config-modal-title-kit-item = Añadir/Editar objeto de kit
 config-modal-placeholder-kit-item-quantity = Introducid la cantidad de este objeto a incluir en el kit
 config-modal-title-kit-currency = Añadir moneda al kit

@@ -243,6 +243,7 @@ config-modal-label-description = Опис
 config-modal-placeholder-kit-description = Необов'язковий опис для цього набору
 config-error-kit-name-exists = Статичний набір з назвою "{ $kitName }" вже існує. Будь ласка, оберіть іншу назву.
 config-error-kit-not-found = Набір, який редагується, більше не існує.
+config-error-kit-item-not-found = Предмета, який редагується, більше немає в цьому наборі.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Додати/Редагувати предмет набору

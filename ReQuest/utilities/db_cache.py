@@ -116,7 +116,7 @@ async def get_cached_data(bot, mongo_database, collection_name, query, is_single
 
 
 async def update_cached_data(bot, mongo_database, collection_name, query, update_data,
-                             is_single: bool = True, cache_id=None, session=None):
+                             is_single: bool = True, cache_id=None, session=None, upsert: bool = True):
     """
     Updates mongodb and deletes the corresponding key from redis.
 
@@ -128,6 +128,9 @@ async def update_cached_data(bot, mongo_database, collection_name, query, update
     :param is_single: whether to update a single document or multiple
     :param cache_id: identifier for redis; if not provided, uses the '_id' from the query
     :param session: optional MongoDB client session for transaction support
+    :param upsert: whether to insert a new document when the query matches nothing
+
+    :return: the pymongo UpdateResult; check matched_count when upsert is False
     """
     if cache_id is None:
         if CommonFields.ID in query:
@@ -140,27 +143,28 @@ async def update_cached_data(bot, mongo_database, collection_name, query, update
     try:
         mongo_collection = mongo_database[collection_name]
         if is_single:
-            await mongo_collection.update_one(
+            result = await mongo_collection.update_one(
                 query,
                 update_data,
-                upsert=True,
+                upsert=upsert,
                 session=session
             )
         else:
-            await mongo_collection.update_many(
+            result = await mongo_collection.update_many(
                 query,
                 update_data,
-                upsert=True,
+                upsert=upsert,
                 session=session
             )
     except Exception as e:
         raise Exception(f'Error updating {collection_name} in database: {e}') from e
 
     await invalidate_cache_key(bot, cache_key, session)
+    return result
 
 
 async def replace_cached_data(bot, mongo_database, collection_name, query, new_data, cache_id=None,
-                              session=None):
+                              session=None, upsert: bool = True):
     """
     Replaces a document in mongodb and deletes the corresponding key from redis.
 
@@ -171,6 +175,9 @@ async def replace_cached_data(bot, mongo_database, collection_name, query, new_d
     :param new_data: the new document data to replace with
     :param cache_id: identifier for redis; if not provided, uses the '_id' from the query
     :param session: optional MongoDB client session for transaction support
+    :param upsert: whether to insert a new document when the query matches nothing
+
+    :return: the pymongo UpdateResult; check matched_count when upsert is False
     """
     if cache_id is None:
         if CommonFields.ID in query:
@@ -183,16 +190,17 @@ async def replace_cached_data(bot, mongo_database, collection_name, query, new_d
     try:
         mongo_collection = mongo_database[collection_name]
         replacement = {k: v for k, v in new_data.items() if k != '_id'}
-        await mongo_collection.replace_one(
+        result = await mongo_collection.replace_one(
             query,
             replacement,
-            upsert=True,
+            upsert=upsert,
             session=session
         )
     except Exception as e:
         raise Exception(f'Error replacing {collection_name} in database: {e}') from e
 
     await invalidate_cache_key(bot, cache_key, session)
+    return result
 
 
 async def delete_cached_data(bot, mongo_database, collection_name, search_filter,

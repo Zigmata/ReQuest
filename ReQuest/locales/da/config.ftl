@@ -243,6 +243,7 @@ config-modal-label-description = Beskrivelse
 config-modal-placeholder-kit-description = Valgfri beskrivelse af denne pakke
 config-error-kit-name-exists = En statisk pakke med navnet "{ $kitName }" findes allerede. Vælg venligst et andet navn.
 config-error-kit-not-found = Den pakke, der redigeres, findes ikke længere.
+config-error-kit-item-not-found = Den genstand, der redigeres, findes ikke længere i denne pakke.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Tilføj/Rediger pakkegenstand

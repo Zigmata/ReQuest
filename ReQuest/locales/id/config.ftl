@@ -243,6 +243,7 @@ config-modal-label-description = Deskripsi
 config-modal-placeholder-kit-description = Deskripsi opsional untuk kit ini
 config-error-kit-name-exists = Kit statis bernama "{ $kitName }" sudah ada. Silakan pilih nama yang berbeda.
 config-error-kit-not-found = Kit yang sedang diedit tidak lagi ada.
+config-error-kit-item-not-found = Barang yang sedang diedit tidak lagi ada dalam kit ini.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Tambah/Ubah Barang Kit

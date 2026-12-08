@@ -243,6 +243,7 @@ config-modal-label-description = Описание
 config-modal-placeholder-kit-description = Незадължително описание за този комплект
 config-error-kit-name-exists = Статичен комплект с име "{ $kitName }" вече съществува. Моля, изберете друго име.
 config-error-kit-not-found = Комплектът, който се редактира, вече не съществува.
+config-error-kit-item-not-found = Предметът, който се редактира, вече не е в този комплект.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Добавяне/Редакция на предмет в комплект
