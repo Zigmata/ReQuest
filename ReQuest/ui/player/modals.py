@@ -411,6 +411,20 @@ class CharacterRegisterModal(LocaleModal):
             await log_exception(e, interaction)
 
 
+def _format_existing_items(items) -> str | None:
+    """
+    Formats {name: quantity} as "<name>: <quantity>", to repopulate modals for edits.
+
+    :return: String representation of dict items, or None if empty or above the modal TextInput limit
+    """
+    if not items:
+        return None
+    text = '\n'.join(f'{name}: {quantity}' for name, quantity in items.items())
+    if len(text) > DiscordLimits.TEXT_INPUT_VALUE:
+        return None
+    return text
+
+
 class OpenInventoryInputModal(LocaleModal):
     def __init__(self, calling_view):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
@@ -424,7 +438,8 @@ class OpenInventoryInputModal(LocaleModal):
             placeholder=t(locale, 'player-modal-placeholder-inventory-input')[
                 :DiscordLimits.TEXT_INPUT_PLACEHOLDER],
             style=discord.TextStyle.paragraph,
-            required=False
+            required=False,
+            default=_format_existing_items(getattr(calling_view, 'existing_items', None))
         )
         self.items_label = discord.ui.Label(
             text=t(locale, 'player-modal-label-inventory')[:DiscordLimits.LABEL_LABEL],

@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     Thank you for your interest in ReQuest! Your server is not in ReQuest's list of authorized testing servers.
     Please join the support Discord below, and contact the development team to request test access.
 
-    [ReQuest Development Discord](https://discord.gg/Zq37gj4)
+    {"["}ReQuest Development Discord](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = The following commands were synchronized to { $guildName }, ID { $guildId }
 admin-embed-title-sync-global = The following commands were synchronized globally
 admin-error-missing-scope = ReQuest does not have the correct scope in the target guild. Add `applications.commands` permission and try again.

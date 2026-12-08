@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"}（ID：`{ $postId }`）
 player-embed-field-author = 作者
 player-embed-footer-post-id = 發文 ID：{ $postId }
 player-error-board-channel-not-found = 找不到玩家公告板頻道。
+player-error-board-post-not-found = 此玩家公告板貼文已不存在。
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}為 { $characterName } 設定背包{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = 背包提交已發送
 player-embed-desc-submission-sent =
     您為 {"**"}{ $characterName }{"**"} 的提交已發送至 GM 團隊進行審核！
     審查完成後您將會收到通知。
-    [檢視提交討論串]({ $threadUrl })
+    {"["}檢視提交討論串]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = 已套用起始背包

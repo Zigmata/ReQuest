@@ -206,6 +206,7 @@ config-error-cost-format-invalid = 選項中的費用格式無效：「{ $option
 config-error-cost-amount-invalid = 貨幣「{ $currency }」的金額「{ $amount }」無效。金額必須為正數。
 config-error-unknown-currency = 未知貨幣 `{ $currency }`。請使用此伺服器上已設定的有效貨幣。
 config-error-item-already-exists = 此商店中已存在名為 { $itemName } 的物品。
+config-error-item-not-found-in-stock = 正在編輯的物品已不在此商店的庫存中。
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = 透過 JSON 更新商店
@@ -241,6 +242,8 @@ config-modal-placeholder-kit-name = 例如：戰士入門套組
 config-modal-label-description = 描述
 config-modal-placeholder-kit-description = 此套組的選填描述
 config-error-kit-name-exists = 名為「{ $kitName }」的固定套組已存在。請選擇其他名稱。
+config-error-kit-not-found = 正在編輯的套組已不存在。
+config-error-kit-item-not-found = 正在編輯的物品已不在此套組中。
 
 # StaticKitItemModal
 config-modal-title-kit-item = 新增/編輯套組物品

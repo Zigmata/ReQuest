@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     Terima kasih atas minat Anda terhadap ReQuest! Server Anda tidak ada dalam daftar server uji coba resmi ReQuest.
     Silakan bergabung ke Discord dukungan di bawah ini, dan hubungi tim pengembangan untuk meminta akses uji coba.
 
-    [Discord Pengembangan ReQuest](https://discord.gg/Zq37gj4)
+    {"["}Discord Pengembangan ReQuest](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = Perintah berikut telah disinkronkan ke { $guildName }, ID { $guildId }
 admin-embed-title-sync-global = Perintah berikut telah disinkronkan secara global
 admin-error-missing-scope = ReQuest tidak memiliki cakupan yang benar di guild target. Tambahkan izin `applications.commands` dan coba lagi.

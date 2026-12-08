@@ -206,6 +206,7 @@ config-error-cost-format-invalid = 잘못된 비용 형식: "{ $option }". 각 �
 config-error-cost-amount-invalid = 화폐 "{ $currency }"에 대한 잘못된 금액 "{ $amount }". 금액은 양수여야 합니다.
 config-error-unknown-currency = 알 수 없는 화폐 `{ $currency }`. 이 서버에 설정된 유효한 화폐를 사용해 주세요.
 config-error-item-already-exists = 이 상점에 { $itemName }이라는 이름의 아이템이 이미 존재합니다.
+config-error-item-not-found-in-stock = 편집 중인 아이템이 더 이상 이 상점의 재고에 없습니다.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = JSON으로 상점 업데이트
@@ -241,6 +242,8 @@ config-modal-placeholder-kit-name = 예: 전사 스타터 키트
 config-modal-label-description = 설명
 config-modal-placeholder-kit-description = 이 키트에 대한 선택적 설명
 config-error-kit-name-exists = "{ $kitName }"이라는 이름의 고정 키트가 이미 존재합니다. 다른 이름을 선택해 주세요.
+config-error-kit-not-found = 편집 중인 키트가 더 이상 존재하지 않습니다.
+config-error-kit-item-not-found = 편집 중인 아이템이 더 이상 이 키트에 없습니다.
 
 # StaticKitItemModal
 config-modal-title-kit-item = 키트 아이템 추가/편집

@@ -206,6 +206,7 @@ config-error-cost-format-invalid = विकल्प में अमान्�
 config-error-cost-amount-invalid = मुद्रा "{ $currency }" के लिए अमान्य राशि "{ $amount }"। राशि एक धनात्मक संख्या होनी चाहिए।
 config-error-unknown-currency = अज्ञात मुद्रा `{ $currency }`। कृपया इस सर्वर के लिए कॉन्फ़िगर की गई वैध मुद्रा का उपयोग करें।
 config-error-item-already-exists = इस दुकान में { $itemName } नाम की वस्तु पहले से मौजूद है।
+config-error-item-not-found-in-stock = जिस वस्तु को संपादित किया जा रहा है वह अब इस दुकान के स्टॉक में नहीं है।
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = JSON द्वारा दुकान अपडेट करें
@@ -241,6 +242,8 @@ config-modal-placeholder-kit-name = उदा., योद्धा स्टा�
 config-modal-label-description = विवरण
 config-modal-placeholder-kit-description = इस किट के लिए वैकल्पिक विवरण
 config-error-kit-name-exists = "{ $kitName }" नाम की स्थिर किट पहले से मौजूद है। कृपया कोई अलग नाम चुनें।
+config-error-kit-not-found = जिस किट को संपादित किया जा रहा है वह अब मौजूद नहीं है।
+config-error-kit-item-not-found = जिस वस्तु को संपादित किया जा रहा है वह अब इस किट में नहीं है।
 
 # StaticKitItemModal
 config-modal-title-kit-item = किट वस्तु जोड़ें/संपादित करें

@@ -83,6 +83,7 @@ class ConfigFields:
     QUEST_WAIT_LIST = 'questWaitList'
     QUEST_ROLE_MODE = 'questRoleMode'
     QUEST_ROLE_ASSIGNMENTS = 'questRoleAssignments'
+    KITS = 'kits'
 
 
 MAX_QUEST_ROLES_PER_GM = 20

@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"}（ID: `{ $postId }`）
 player-embed-field-author = 作者
 player-embed-footer-post-id = 帖子 ID: { $postId }
 player-error-board-channel-not-found = 未找到玩家公告板频道。
+player-error-board-post-not-found = 此玩家公告板帖子已不存在。
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}为 { $characterName } 设置物品栏{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = 物品栏提交已发送
 player-embed-desc-submission-sent =
     您为 {"**"}{ $characterName }{"**"} 的提交已发送至 GM 团队审批！
     审核完成后将通知您。
-    [查看提交 Thread]({ $threadUrl })
+    {"["}查看提交 Thread]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = 已应用初始物品栏

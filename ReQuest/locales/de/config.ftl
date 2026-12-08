@@ -206,6 +206,7 @@ config-error-cost-format-invalid = Ungültiges Kostenformat in Option: "{ $optio
 config-error-cost-amount-invalid = Ungültiger Betrag "{ $amount }" für Währung: "{ $currency }". Der Betrag muss eine positive Zahl sein.
 config-error-unknown-currency = Unbekannte Währung `{ $currency }`. Bitte verwenden Sie eine gültige, für diesen Server konfigurierte Währung.
 config-error-item-already-exists = Ein Gegenstand mit dem Namen { $itemName } existiert bereits in diesem Shop.
+config-error-item-not-found-in-stock = Der bearbeitete Gegenstand ist nicht mehr im Bestand dieses Shops.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Shop via JSON aktualisieren
@@ -241,6 +242,8 @@ config-modal-placeholder-kit-name = z.B. Krieger-Starterpaket
 config-modal-label-description = Beschreibung
 config-modal-placeholder-kit-description = Optionale Beschreibung für dieses Set
 config-error-kit-name-exists = Ein statisches Set mit dem Namen "{ $kitName }" existiert bereits. Bitte wählen Sie einen anderen Namen.
+config-error-kit-not-found = Das bearbeitete Set existiert nicht mehr.
+config-error-kit-item-not-found = Der bearbeitete Gegenstand ist nicht mehr in diesem Set.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Set-Gegenstand hinzufügen/bearbeiten

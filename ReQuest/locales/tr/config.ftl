@@ -206,6 +206,7 @@ config-error-cost-format-invalid = Seçenekte geçersiz maliyet biçimi: "{ $opt
 config-error-cost-amount-invalid = "{ $currency }" para birimi için geçersiz miktar "{ $amount }". Miktar pozitif bir sayı olmalıdır.
 config-error-unknown-currency = Bilinmeyen para birimi `{ $currency }`. Lütfen bu sunucu için yapılandırılmış geçerli bir para birimi kullanın.
 config-error-item-already-exists = Bu mağazada { $itemName } adlı bir eşya zaten mevcut.
+config-error-item-not-found-in-stock = Düzenlenen eşya artık bu mağazanın stoğunda değil.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = JSON ile Mağazayı Güncelle
@@ -241,6 +242,8 @@ config-modal-placeholder-kit-name = ör. Savaşçı Başlangıç Kiti
 config-modal-label-description = Açıklama
 config-modal-placeholder-kit-description = Bu kit için isteğe bağlı açıklama
 config-error-kit-name-exists = "{ $kitName }" adında bir sabit kit zaten mevcut. Lütfen farklı bir ad seçin.
+config-error-kit-not-found = Düzenlenen kit artık mevcut değil.
+config-error-kit-item-not-found = Düzenlenen eşya artık bu kitte değil.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Kit Eşyası Ekle/Düzenle

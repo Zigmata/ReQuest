@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Autor
 player-embed-footer-post-id = ID de Publicación: { $postId }
 player-error-board-channel-not-found = Canal del Tablero de Jugadores no encontrado.
+player-error-board-post-not-found = Esta publicación del Tablero de Jugadores ya no existe.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Configurar Inventario para { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Solicitud de Inventario Enviada
 player-embed-desc-submission-sent =
     ¡Tu solicitud para {"**"}{ $characterName }{"**"} ha sido enviada al equipo de GMs para su aprobación!
     Se te notificará una vez que haya sido revisada.
-    [Ver Hilo de Solicitud]({ $threadUrl })
+    {"["}Ver Hilo de Solicitud]({ $threadUrl })
 
 # Embeds de aplicación directa (sin cola de aprobación)
 player-embed-title-starting-inventory = Inventario Inicial Aplicado

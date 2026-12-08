@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (Kimlik: `{ $postId }`)
 player-embed-field-author = Yazar
 player-embed-footer-post-id = Gönderi ID: { $postId }
 player-error-board-channel-not-found = Oyuncu Panosu kanalı bulunamadı.
+player-error-board-post-not-found = Bu Oyuncu Panosu gönderisi artık mevcut değil.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}{ $characterName } için Envanter Kurulumu{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Envanter Başvurusu Gönderildi
 player-embed-desc-submission-sent =
     {"**"}{ $characterName }{"**"} için başvurunuz GM ekibine onay için gönderildi!
     İncelendikten sonra bilgilendirileceksiniz.
-    [Başvuru Konusunu Görüntüle]({ $threadUrl })
+    {"["}Başvuru Konusunu Görüntüle]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Başlangıç Envanteri Uygulandı

@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Autor
 player-embed-footer-post-id = Beitrags-ID: { $postId }
 player-error-board-channel-not-found = Spielertafel-Kanal nicht gefunden.
+player-error-board-post-not-found = Dieser Beitrag auf der Spielertafel existiert nicht mehr.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Inventar einrichten für { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Inventareinreichung gesendet
 player-embed-desc-submission-sent =
     Ihre Einreichung für {"**"}{ $characterName }{"**"} wurde zur Genehmigung an das GM-Team gesendet!
     Sie werden benachrichtigt, sobald sie geprüft wurde.
-    [Einreichungs-Thread anzeigen]({ $threadUrl })
+    {"["}Einreichungs-Thread anzeigen]({ $threadUrl })
 
 # Direkte Anwendung (keine Genehmigungswarteschlange)
 player-embed-title-starting-inventory = Startinventar angewendet

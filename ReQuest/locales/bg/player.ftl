@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (Идент: `{ $postId }`)
 player-embed-field-author = Автор
 player-embed-footer-post-id = ID на публикация: { $postId }
 player-error-board-channel-not-found = Каналът на дъската за играчи не е намерен.
+player-error-board-post-not-found = Тази публикация в таблото на играчите вече не съществува.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Настройка на инвентар за { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Заявката за инвентар е �
 player-embed-desc-submission-sent =
     Вашата заявка за {"**"}{ $characterName }{"**"} беше изпратена на екипа на GM за одобрение!
     Ще бъдете уведомени, след като бъде прегледана.
-    [Преглед на темата на заявката]({ $threadUrl })
+    {"["}Преглед на темата на заявката]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Приложен начален инвентар

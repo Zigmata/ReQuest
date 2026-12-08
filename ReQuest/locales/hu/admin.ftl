@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     Köszönjük az érdeklődésedet a ReQuest iránt! A szervered nem szerepel a ReQuest engedélyezett tesztszervereinek listáján.
     Kérjük, csatlakozz az alábbi Discord szerverhez, és kérd a fejlesztőcsapatot a teszthozzáférésért.
 
-    [ReQuest Fejlesztői Discord](https://discord.gg/Zq37gj4)
+    {"["}ReQuest Fejlesztői Discord](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = A következő parancsok szinkronizálva lettek a(z) { $guildName } szerverre, ID: { $guildId }
 admin-embed-title-sync-global = A következő parancsok globálisan szinkronizálva lettek
 admin-error-missing-scope = A ReQuest nem rendelkezik a megfelelő hatókörrel a célszerveren. Add hozzá az `applications.commands` jogosultságot, és próbáld újra.

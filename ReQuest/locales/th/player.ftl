@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (รหัส: `{ $postId }`)
 player-embed-field-author = ผู้เขียน
 player-embed-footer-post-id = ID โพสต์: { $postId }
 player-error-board-channel-not-found = ไม่พบช่องกระดานผู้เล่น
+player-error-board-post-not-found = โพสต์บนกระดานผู้เล่นนี้ไม่มีอยู่แล้ว
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}ตั้งค่าคลังไอเทมสำหรับ { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = ส่งคลังไอเทมแล�
 player-embed-desc-submission-sent =
     การส่งของคุณสำหรับ {"**"}{ $characterName }{"**"} ถูกส่งไปยังทีม GM เพื่อรอการอนุมัติแล้ว!
     คุณจะได้รับแจ้งเมื่อมีการตรวจสอบ
-    [ดูเธรดการส่ง]({ $threadUrl })
+    {"["}ดูเธรดการส่ง]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = ใช้คลังไอเทมเริ่มต้นแล้ว

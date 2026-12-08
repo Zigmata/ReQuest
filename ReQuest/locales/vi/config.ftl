@@ -206,6 +206,7 @@ config-error-cost-format-invalid = Định dạng chi phí không hợp lệ tro
 config-error-cost-amount-invalid = Số lượng không hợp lệ "{ $amount }" cho tiền tệ: "{ $currency }". Số lượng phải là số dương.
 config-error-unknown-currency = Tiền tệ không xác định `{ $currency }`. Vui lòng sử dụng tiền tệ hợp lệ đã cấu hình cho máy chủ này.
 config-error-item-already-exists = Vật phẩm có tên { $itemName } đã tồn tại trong cửa hàng này.
+config-error-item-not-found-in-stock = Vật phẩm đang được chỉnh sửa không còn trong kho của cửa hàng này nữa.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Cập nhật cửa hàng qua JSON
@@ -241,6 +242,8 @@ config-modal-placeholder-kit-name = Ví dụ: Bộ trang bị chiến binh
 config-modal-label-description = Mô tả
 config-modal-placeholder-kit-description = Mô tả tùy chọn cho bộ trang bị này
 config-error-kit-name-exists = Bộ trang bị cố định có tên "{ $kitName }" đã tồn tại. Vui lòng chọn tên khác.
+config-error-kit-not-found = Bộ trang bị đang được chỉnh sửa không còn tồn tại nữa.
+config-error-kit-item-not-found = Vật phẩm đang được chỉnh sửa không còn trong bộ trang bị này nữa.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Thêm/Sửa vật phẩm bộ trang bị

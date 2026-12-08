@@ -206,6 +206,7 @@ config-error-cost-format-invalid = Formato de custo inválido na opção: "{ $op
 config-error-cost-amount-invalid = Montante inválido "{ $amount }" para a moeda: "{ $currency }". O montante deve ser um número positivo.
 config-error-unknown-currency = Moeda desconhecida `{ $currency }`. Use uma moeda válida configurada para este servidor.
 config-error-item-already-exists = Um item chamado { $itemName } já existe nesta loja.
+config-error-item-not-found-in-stock = O item que está sendo editado não está mais no estoque desta loja.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Atualizar Loja via JSON
@@ -241,6 +242,8 @@ config-modal-placeholder-kit-name = ex.: Kit Iniciante Guerreiro
 config-modal-label-description = Descrição
 config-modal-placeholder-kit-description = Descrição opcional para este kit
 config-error-kit-name-exists = Já existe um kit fixo chamado "{ $kitName }". Escolha outro nome.
+config-error-kit-not-found = O kit que está sendo editado não existe mais.
+config-error-kit-item-not-found = O item que está sendo editado não está mais neste kit.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Adicionar/Editar Item do Kit

@@ -206,6 +206,7 @@ config-error-cost-format-invalid = Μη έγκυρη μορφή κόστους �
 config-error-cost-amount-invalid = Μη έγκυρο ποσό "{ $amount }" για νόμισμα: "{ $currency }". Το ποσό πρέπει να είναι θετικός αριθμός.
 config-error-unknown-currency = Άγνωστο νόμισμα `{ $currency }`. Χρησιμοποιήστε έγκυρο νόμισμα ρυθμισμένο σε αυτόν τον διακομιστή.
 config-error-item-already-exists = Ένα αντικείμενο με το όνομα { $itemName } υπάρχει ήδη σε αυτό το κατάστημα.
+config-error-item-not-found-in-stock = Το αντικείμενο που επεξεργάζεστε δεν υπάρχει πλέον στο απόθεμα αυτού του καταστήματος.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Ενημέρωση Καταστήματος μέσω JSON
@@ -241,6 +242,8 @@ config-modal-placeholder-kit-name = π.χ., Αρχικό Κιτ Πολεμιστ
 config-modal-label-description = Περιγραφή
 config-modal-placeholder-kit-description = Προαιρετική περιγραφή για αυτό το κιτ
 config-error-kit-name-exists = Ένα στατικό κιτ με το όνομα "{ $kitName }" υπάρχει ήδη. Επιλέξτε διαφορετικό όνομα.
+config-error-kit-not-found = Το κιτ που επεξεργάζεστε δεν υπάρχει πλέον.
+config-error-kit-item-not-found = Το αντικείμενο που επεξεργάζεστε δεν υπάρχει πλέον σε αυτό το κιτ.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Προσθήκη/Επεξεργασία Αντικειμένου Κιτ

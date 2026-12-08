@@ -206,6 +206,7 @@ config-error-cost-format-invalid = Neispravan format cijene u opciji: "{ $option
 config-error-cost-amount-invalid = Neispravan iznos "{ $amount }" za valutu: "{ $currency }". Iznos mora biti pozitivan broj.
 config-error-unknown-currency = Nepoznata valuta `{ $currency }`. Koristite valjanu valutu konfiguriranu za ovaj poslužitelj.
 config-error-item-already-exists = Predmet s nazivom { $itemName } već postoji u ovoj trgovini.
+config-error-item-not-found-in-stock = Predmet koji se uređuje više nije na zalihi ove trgovine.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Ažuriraj trgovinu putem JSON-a
@@ -241,6 +242,8 @@ config-modal-placeholder-kit-name = npr. Ratnički početni set
 config-modal-label-description = Opis
 config-modal-placeholder-kit-description = Neobavezni opis ovog seta
 config-error-kit-name-exists = Statički set s nazivom "{ $kitName }" već postoji. Odaberite drugi naziv.
+config-error-kit-not-found = Set koji se uređuje više ne postoji.
+config-error-kit-item-not-found = Predmet koji se uređuje više nije u ovom setu.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Dodaj/Uredi predmet seta

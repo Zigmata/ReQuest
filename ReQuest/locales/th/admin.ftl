@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     ขอบคุณที่สนใจ ReQuest! เซิร์ฟเวอร์ของคุณไม่ได้อยู่ในรายชื่อเซิร์ฟเวอร์ทดสอบที่ได้รับอนุญาตของ ReQuest
     กรุณาเข้าร่วม Discord สนับสนุนด้านล่าง และติดต่อทีมพัฒนาเพื่อขอสิทธิ์การทดสอบ
 
-    [Discord พัฒนา ReQuest](https://discord.gg/Zq37gj4)
+    {"["}Discord พัฒนา ReQuest](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = คำสั่งต่อไปนี้ถูกซิงค์ไปยัง { $guildName }, ID { $guildId }
 admin-embed-title-sync-global = คำสั่งต่อไปนี้ถูกซิงค์ทั่วโลก
 admin-error-missing-scope = ReQuest ไม่มีขอบเขตที่ถูกต้องในกิลด์เป้าหมาย เพิ่มสิทธิ์ `applications.commands` แล้วลองอีกครั้ง

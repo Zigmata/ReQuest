@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Autorius
 player-embed-footer-post-id = Įrašo ID: { $postId }
 player-error-board-channel-not-found = Žaidėjų skelbimų lentos kanalas nerastas.
+player-error-board-post-not-found = Šio žaidėjų lentos įrašo nebėra.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Inventoriaus nustatymas veikėjui { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Inventoriaus pateikimas išsiųstas
 player-embed-desc-submission-sent =
     Jūsų pateikimas veikėjui {"**"}{ $characterName }{"**"} buvo išsiųstas GM komandai patvirtinti!
     Būsite informuoti, kai jis bus peržiūrėtas.
-    [Peržiūrėti pateikimo giją]({ $threadUrl })
+    {"["}Peržiūrėti pateikimo giją]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Pradinis inventorius pritaikytas

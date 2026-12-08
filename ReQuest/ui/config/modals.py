@@ -1250,8 +1250,10 @@ class ShopItemModal(LocaleModal):
                 collection_name=DatabaseCollections.SHOPS,
                 query={CommonFields.ID: guild_id}
             )
-            shop_data = shop_query.get(ShopFields.SHOP_CHANNELS, {}).get(channel_id, {})
-            shop_stock = shop_data.get(ShopFields.SHOP_STOCK, [])
+            shop_data = (shop_query or {}).get(ShopFields.SHOP_CHANNELS, {}).get(channel_id)
+            if not shop_data:
+                raise UserFeedbackError(message_id='config-error-shop-data-not-found')
+            shop_stock = shop_data.setdefault(ShopFields.SHOP_STOCK, [])
 
             if self.existing_item_name:
                 new_stock = []
@@ -1263,7 +1265,7 @@ class ShopItemModal(LocaleModal):
                     else:
                         new_stock.append(item)
                 if not found:
-                    raise Exception('Existing item not found in shop stock.')
+                    raise UserFeedbackError(message_id='config-error-item-not-found-in-stock')
                 shop_data[ShopFields.SHOP_STOCK] = new_stock
             else:
                 for item in shop_stock:
@@ -1561,7 +1563,7 @@ class NewCharacterShopItemModal(LocaleModal):
                     else:
                         new_stock.append(item)
                 if not found:
-                    raise Exception('Existing item not found in shop stock.')
+                    raise UserFeedbackError(message_id='config-error-item-not-found-in-stock')
                 shop_stock = new_stock
             else:
                 for item in shop_stock:
@@ -1807,7 +1809,7 @@ class CreateStaticKitModal(LocaleModal):
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={CommonFields.ID: guild_id}
             )
-            existing_kits = kit_query.get('kits', {}) if kit_query else {}
+            existing_kits = kit_query.get(ConfigFields.KITS, {}) if kit_query else {}
             if existing_kits:
                 for kit_data in existing_kits.values():
                     if kit_name.lower() == kit_data[CommonFields.NAME].lower():
@@ -1828,13 +1830,28 @@ class CreateStaticKitModal(LocaleModal):
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={CommonFields.ID: guild_id},
-                update_data={'$set': {f'kits.{kit_id}': kit_data}}
+                update_data={'$set': {f'{ConfigFields.KITS}.{kit_id}': kit_data}}
             )
 
             await setup_view(self.calling_view, interaction)
             await interaction.response.edit_message(view=self.calling_view)
         except Exception as e:
             await log_exception(e, interaction)
+
+
+def resolve_kit_item_index(items, index, item_name):
+    """
+    Returns the current position of a kit item that was at ``index`` when the menu was built. Uses ``index`` if the
+    item there still has the same name, otherwise the first item with that name.
+
+    :return: The item's index, or None if it is no longer in the kit
+    """
+    if index is not None and 0 <= index < len(items) and items[index].get(CommonFields.NAME) == item_name:
+        return index
+    for i, item in enumerate(items):
+        if item.get(CommonFields.NAME) == item_name:
+            return i
+    return None
 
 
 class StaticKitItemModal(LocaleModal):
@@ -1847,6 +1864,7 @@ class StaticKitItemModal(LocaleModal):
         )
         self.calling_view = calling_view
         self.index = index
+        self.existing_item_name = existing_item.get(CommonFields.NAME) if existing_item else None
 
         name_default = existing_item.get(CommonFields.NAME, '') if existing_item else ''
         description_default = existing_item.get('description', '') if existing_item else ''
@@ -1899,7 +1917,7 @@ class StaticKitItemModal(LocaleModal):
     async def on_submit(self, interaction: discord.Interaction):
         try:
             if not self.item_quantity_text_input.value.isdigit() or int(self.item_quantity_text_input.value) < 1:
-                raise ValueError("Quantity must be a positive integer.")
+                raise UserFeedbackError(message_id='config-error-item-quantity-positive')
 
             item_data = {
                 CommonFields.NAME: self.item_name_text_input.value,
@@ -1916,16 +1934,19 @@ class StaticKitItemModal(LocaleModal):
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={CommonFields.ID: interaction.guild_id}
             )
-            kits = query.get('kits', {})
+            kits = (query or {}).get(ConfigFields.KITS, {})
             current_kit = kits.get(kit_id)
 
             if not current_kit:
-                raise Exception("Kit not found.")
+                raise UserFeedbackError(message_id='config-error-kit-not-found')
 
             items = current_kit.get(CommonFields.ITEMS, [])
 
             if self.index is not None:
-                items[self.index] = item_data
+                edit_index = resolve_kit_item_index(items, self.index, self.existing_item_name)
+                if edit_index is None:
+                    raise UserFeedbackError(message_id='config-error-kit-item-not-found')
+                items[edit_index] = item_data
             else:
                 items.append(item_data)
 
@@ -1934,7 +1955,7 @@ class StaticKitItemModal(LocaleModal):
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={CommonFields.ID: interaction.guild_id},
-                update_data={'$set': {f'kits.{kit_id}.items': items}}
+                update_data={'$set': {f'{ConfigFields.KITS}.{kit_id}.{CommonFields.ITEMS}': items}}
             )
 
             self.calling_view.kit_data[CommonFields.ITEMS] = items
@@ -2037,7 +2058,7 @@ class StaticKitCurrencyModal(LocaleModal):
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={CommonFields.ID: interaction.guild_id},
-                update_data={'$set': {f'kits.{kit_id}.currency.{encoded_currency}': converted_amount}}
+                update_data={'$set': {f'{ConfigFields.KITS}.{kit_id}.currency.{encoded_currency}': converted_amount}}
             )
 
             if CharacterFields.CURRENCY not in self.calling_view.kit_data:

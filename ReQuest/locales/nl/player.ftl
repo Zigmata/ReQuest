@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Auteur
 player-embed-footer-post-id = Bericht-ID: { $postId }
 player-error-board-channel-not-found = Spelerbord-kanaal niet gevonden.
+player-error-board-post-not-found = Dit bericht op het spelersbord bestaat niet meer.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Inventaris instellen voor { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Inventarisinzending verstuurd
 player-embed-desc-submission-sent =
     Je inzending voor {"**"}{ $characterName }{"**"} is ter goedkeuring naar het GM-team gestuurd!
     Je ontvangt een melding zodra deze is beoordeeld.
-    [Inzendingstopic bekijken]({ $threadUrl })
+    {"["}Inzendingstopic bekijken]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Startinventaris toegepast

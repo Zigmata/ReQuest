@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     ReQuest にご興味をお持ちいただきありがとうございます！お使いのサーバーは ReQuest の認可テストサーバーリストに含まれていません。
     以下のサポート Discord にご参加いただき、開発チームにテストアクセスをリクエストしてください。
 
-    [ReQuest 開発 Discord](https://discord.gg/Zq37gj4)
+    {"["}ReQuest 開発 Discord](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = 以下のコマンドが { $guildName }（ID: { $guildId }）に同期されました
 admin-embed-title-sync-global = 以下のコマンドがグローバルに同期されました
 admin-error-missing-scope = 対象ギルドで ReQuest に正しいスコープが設定されていません。`applications.commands` 権限を追加して再試行してください。

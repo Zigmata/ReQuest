@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (Идент: `{ $postId }`)
 player-embed-field-author = Автор
 player-embed-footer-post-id = ID поста: { $postId }
 player-error-board-channel-not-found = Канал доски игроков не найден.
+player-error-board-post-not-found = Эта публикация на доске игроков больше не существует.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Настройка инвентаря для { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Заявка на инвентарь отп
 player-embed-desc-submission-sent =
     Ваша заявка на персонажа {"**"}{ $characterName }{"**"} отправлена команде GM на рассмотрение!
     Вы получите уведомление, когда она будет рассмотрена.
-    [Просмотреть тему заявки]({ $threadUrl })
+    {"["}Просмотреть тему заявки]({ $threadUrl })
 
 # Встраиваемые сообщения прямого применения (без очереди одобрения)
 player-embed-title-starting-inventory = Стартовый инвентарь применён

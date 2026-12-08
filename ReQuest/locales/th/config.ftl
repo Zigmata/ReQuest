@@ -206,6 +206,7 @@ config-error-cost-format-invalid = รูปแบบราคาไม่ถู
 config-error-cost-amount-invalid = จำนวน "{ $amount }" ไม่ถูกต้องสำหรับสกุลเงิน: "{ $currency }" จำนวนต้องเป็นตัวเลขบวก
 config-error-unknown-currency = ไม่รู้จักสกุลเงิน `{ $currency }` กรุณาใช้สกุลเงินที่ตั้งค่าไว้สำหรับเซิร์ฟเวอร์นี้
 config-error-item-already-exists = ไอเทมชื่อ { $itemName } มีอยู่ในร้านค้านี้แล้ว
+config-error-item-not-found-in-stock = ไอเทมที่กำลังแก้ไขไม่มีอยู่ในสต็อกของร้านค้านี้แล้ว
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = อัปเดตร้านค้าผ่าน JSON
@@ -241,6 +242,8 @@ config-modal-placeholder-kit-name = เช่น ชุดเริ่มต้�
 config-modal-label-description = คำอธิบาย
 config-modal-placeholder-kit-description = คำอธิบายเพิ่มเติมสำหรับชุดนี้
 config-error-kit-name-exists = ชุดสำเร็จรูปชื่อ "{ $kitName }" มีอยู่แล้ว กรุณาเลือกชื่ออื่น
+config-error-kit-not-found = ชุดสำเร็จรูปที่กำลังแก้ไขไม่มีอยู่แล้ว
+config-error-kit-item-not-found = ไอเทมที่กำลังแก้ไขไม่มีอยู่ในชุดสำเร็จรูปนี้แล้ว
 
 # StaticKitItemModal
 config-modal-title-kit-item = เพิ่ม/แก้ไขไอเทมในชุด

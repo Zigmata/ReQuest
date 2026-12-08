@@ -19,7 +19,7 @@ from ReQuest.utilities.currency import format_currency_amount
 from ReQuest.utilities.db_cache import (
     get_cached_data, delete_cached_data, update_cached_data, encode_mongo_key, get_xp_config
 )
-from ReQuest.utilities.exceptions import log_exception
+from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
 from ReQuest.utilities.discord_utils import setup_view
 from ReQuest.utilities.shop import remove_item_stock_limit
 
@@ -994,10 +994,10 @@ class DownloadShopJSONButton(Button):
                 collection_name=DatabaseCollections.SHOPS,
                 query={'_id': guild_id}
             )
-            shop_data = query.get(ShopFields.SHOP_CHANNELS, {}).get(channel_id)
+            shop_data = (query or {}).get(ShopFields.SHOP_CHANNELS, {}).get(channel_id)
 
             if not shop_data:
-                raise Exception('Shop data not found.')
+                raise UserFeedbackError(message_id='config-error-shop-data-not-found')
 
             shop_name = shop_data.get(ShopFields.SHOP_NAME, "shop")
             file_name = f"{shop_name.replace(' ', '_')}_{channel_id}.json"
@@ -1400,7 +1400,7 @@ class RemoveStaticKitButton(Button):
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={'_id': interaction.guild_id},
-                update_data={'$unset': {f'kits.{self.kit_id}': ''}}
+                update_data={'$unset': {f'{ConfigFields.KITS}.{self.kit_id}': ''}}
             )
 
             from ReQuest.ui.config.views import ConfigStaticKitsView
@@ -1450,7 +1450,7 @@ class EditKitItemButton(Button):
 
 
 class DeleteKitItemButton(Button):
-    def __init__(self, calling_view, index):
+    def __init__(self, calling_view, item, index):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
         super().__init__(
             label=t(locale, 'common-btn-delete')[:DiscordLimits.BUTTON_LABEL],
@@ -1458,6 +1458,7 @@ class DeleteKitItemButton(Button):
             custom_id=f'del_kit_item_{index}'
         )
         self.calling_view = calling_view
+        self.item_name = item.get(CommonFields.NAME)
         self.index = index
 
     async def callback(self, interaction: discord.Interaction):
@@ -1472,18 +1473,24 @@ class DeleteKitItemButton(Button):
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={'_id': interaction.guild_id}
             )
-            items = query['kits'][kit_id].get(CommonFields.ITEMS, [])
+            current_kit = (query or {}).get(ConfigFields.KITS, {}).get(kit_id)
+            if not current_kit:
+                raise UserFeedbackError(message_id='config-error-kit-not-found')
+            items = current_kit.get(CommonFields.ITEMS, [])
 
-            if 0 <= self.index < len(items):
-                del items[self.index]
-
-            await update_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.STATIC_KITS,
-                query={'_id': interaction.guild_id},
-                update_data={'$set': {f'kits.{kit_id}.{CommonFields.ITEMS}': items}}
-            )
+            delete_index = modals.resolve_kit_item_index(items, self.index, self.item_name)
+            if delete_index is not None:
+                del items[delete_index]
+                result = await update_cached_data(
+                    bot=bot,
+                    mongo_database=bot.gdb,
+                    collection_name=DatabaseCollections.STATIC_KITS,
+                    query={'_id': interaction.guild_id},
+                    update_data={'$set': {f'{ConfigFields.KITS}.{kit_id}.{CommonFields.ITEMS}': items}},
+                    upsert=False
+                )
+                if result.matched_count == 0:
+                    raise UserFeedbackError(message_id='config-error-kit-not-found')
 
             self.calling_view.kit_data[CommonFields.ITEMS] = items
             self.calling_view.items = items
@@ -1532,7 +1539,9 @@ class DeleteKitCurrencyButton(Button):
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={'_id': interaction.guild_id},
-                update_data={'$unset': {f'kits.{kit_id}.currency.{encode_mongo_key(self.currency_name)}': ''}}
+                update_data={
+                    '$unset': {f'{ConfigFields.KITS}.{kit_id}.currency.{encode_mongo_key(self.currency_name)}': ''}
+                }
             )
 
             encoded_currency = encode_mongo_key(self.currency_name)

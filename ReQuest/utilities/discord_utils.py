@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 __all__ = [
     'attempt_delete',
     'check_role_hierarchy',
+    'edit_or_resend',
     'strip_id',
     'truncate_text',
     'escape_markdown',
@@ -121,10 +122,30 @@ async def attempt_delete(message: discord.Message | discord.PartialMessage):
     """
     try:
         await message.delete()
+    except discord.NotFound:
+        logger.debug(f'attempt_delete: message {getattr(message, "id", "?")} already deleted.')
     except discord.HTTPException as e:
         logger.error(f'HTTPException while deleting message: {e}')
     except Exception as e:
         logger.error(f'Unexpected error while deleting message: {e}')
+
+
+async def edit_or_resend(channel, message_id: int, **send_kwargs) -> tuple[int, bool]:
+    """
+    Edit the message at message_id in channel with send_kwargs. If the message is
+    gone, send a fresh one.
+    """
+    message = channel.get_partial_message(message_id)
+    try:
+        await message.edit(**send_kwargs)
+        return message_id, False
+    except discord.NotFound as e:
+        logger.warning(
+            f'edit_or_resend: message {message_id} in channel {getattr(channel, "id", "?")} '
+            f'was not found ({e}); resending.'
+        )
+        new_message = await channel.send(**send_kwargs)
+        return new_message.id, True
 
 
 def check_role_hierarchy(guild: discord.Guild, role: discord.Role):

@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     Kiitos kiinnostuksestasi ReQuestia kohtaan! Palvelimesi ei ole ReQuestin valtuutettujen testipalvelimien listalla.
     Liity alla olevaan tuki-Discordiin ja ota yhteyttä kehitystiimiin pyytääksesi testipääsyä.
 
-    [ReQuest-kehitys-Discord](https://discord.gg/Zq37gj4)
+    {"["}ReQuest-kehitys-Discord](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = Seuraavat komennot synkronoitiin palvelimelle { $guildName }, ID { $guildId }
 admin-embed-title-sync-global = Seuraavat komennot synkronoitiin globaalisti
 admin-error-missing-scope = ReQuestilla ei ole oikeaa laajuutta kohdepalvelimella. Lisää `applications.commands`-oikeus ja yritä uudelleen.

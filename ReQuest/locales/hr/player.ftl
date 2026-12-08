@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Autor
 player-embed-footer-post-id = ID objave: { $postId }
 player-error-board-channel-not-found = Kanal ploče igrača nije pronađen.
+player-error-board-post-not-found = Ova objava na ploči igrača više ne postoji.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Postavljanje inventara za { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Prijava inventara poslana
 player-embed-desc-submission-sent =
     Vaša prijava za {"**"}{ $characterName }{"**"} je poslana GM timu na odobrenje!
     Bit ćete obaviješteni kada bude pregledana.
-    [Pogledaj temu prijave]({ $threadUrl })
+    {"["}Pogledaj temu prijave]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Početni inventar primijenjen

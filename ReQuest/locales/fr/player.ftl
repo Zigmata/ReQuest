@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID : `{ $postId }`)
 player-embed-field-author = Auteur
 player-embed-footer-post-id = ID de publication : { $postId }
 player-error-board-channel-not-found = Canal du tableau des joueurs introuvable.
+player-error-board-post-not-found = Cette publication du tableau des joueurs n'existe plus.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Configurer l'inventaire de { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Soumission d'inventaire envoyée
 player-embed-desc-submission-sent =
     Votre soumission pour {"**"}{ $characterName }{"**"} a été envoyée à l'équipe GM pour approbation !
     Vous serez notifié une fois qu'elle aura été examinée.
-    [Voir le fil de soumission]({ $threadUrl })
+    {"["}Voir le fil de soumission]({ $threadUrl })
 
 # Embeds d'application directe (sans file d'approbation)
 player-embed-title-starting-inventory = Inventaire de départ appliqué

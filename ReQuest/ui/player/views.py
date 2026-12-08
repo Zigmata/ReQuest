@@ -35,7 +35,9 @@ from ReQuest.utilities.db_cache import (
     get_cached_data, update_cached_data, build_cache_key, delete_cached_data, decode_mongo_key, get_xp_config,
     run_in_transaction
 )
-from ReQuest.utilities.discord_utils import setup_view, strip_id, escape_markdown, truncate_text
+from ReQuest.utilities.discord_utils import (
+    setup_view, strip_id, edit_or_resend, escape_markdown, truncate_text, attempt_delete
+)
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
 
 logger = logging.getLogger(__name__)
@@ -1182,39 +1184,49 @@ class PlayerBoardView(LocaleLayoutView):
         try:
             bot = interaction.client
             guild_locale = await resolve_locale(bot=bot, guild_id=interaction.guild_id)
-            await update_cached_data(
+            result = await update_cached_data(
                 bot=bot,
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.PLAYER_BOARD,
                 query={'guildId': interaction.guild_id, 'postId': post['postId']},
                 update_data={'$set': {'title': new_title, 'content': new_content}},
-                cache_id=f'{interaction.guild_id}:{post["postId"]}'
+                cache_id=f'{interaction.guild_id}:{post["postId"]}',
+                upsert=False
             )
+            if result.matched_count == 0:
+                raise UserFeedbackError(message_id='player-error-board-post-not-found')
 
             channel_id = self.player_board_channel_id
             message_id = post['messageId']
             if channel_id:
                 channel = interaction.client.get_channel(channel_id)
                 if channel:
-                    try:
-                        message = channel.get_partial_message(message_id)
+                    embed = discord.Embed(
+                        title=new_title,
+                        description=new_content,
+                        type='rich'
+                    )
+                    embed.add_field(
+                        name=t(guild_locale, 'player-embed-field-author'),
+                        value=interaction.user.mention
+                    )
+                    embed.set_footer(text=t(guild_locale, 'player-embed-footer-post-id', postId=post['postId']))
 
-                        embed = discord.Embed(
-                            title=new_title,
-                            description=new_content,
-                            type='rich'
+                    new_message_id, was_resent = await edit_or_resend(channel, message_id, embed=embed)
+                    if was_resent:
+                        result = await update_cached_data(
+                            bot=bot,
+                            mongo_database=bot.gdb,
+                            collection_name=DatabaseCollections.PLAYER_BOARD,
+                            query={'guildId': interaction.guild_id, 'postId': post['postId']},
+                            update_data={'$set': {'messageId': new_message_id}},
+                            cache_id=f'{interaction.guild_id}:{post["postId"]}',
+                            upsert=False
                         )
-                        embed.add_field(
-                            name=t(guild_locale, 'player-embed-field-author'),
-                            value=interaction.user.mention
-                        )
-                        embed.set_footer(text=t(guild_locale, 'player-embed-footer-post-id', postId=post['postId']))
-
-                        await message.edit(embed=embed)
-                    except discord.NotFound:
-                        logger.error("Player Board message not found for editing.")
-                    except Exception as e:
-                        logger.error(f"Failed to edit Player Board message: {e}")
+                        if result.matched_count == 0:
+                            await attempt_delete(channel.get_partial_message(new_message_id))
+                            raise UserFeedbackError(message_id='player-error-board-post-not-found')
+                        post['messageId'] = new_message_id
 
             cache_id = f'{interaction.guild_id}:{interaction.user.id}'
             redis_key = build_cache_key(interaction.client.gdb.name, cache_id, DatabaseCollections.PLAYER_BOARD)
@@ -1315,12 +1327,13 @@ class ValidationErrorView(LocaleLayoutView):
 
 
 class NewCharacterWizardView(LocaleLayoutView):
-    def __init__(self, pending_character, inventory_type, locale=None):
+    def __init__(self, pending_character, inventory_type, locale=None, existing_items=None):
         super().__init__(timeout=None)
         self.pending_character = pending_character
         self.character_id = pending_character['character_id']
         self.character_name = pending_character['name']
         self.inventory_type = inventory_type
+        self.existing_items = existing_items or {}
         if locale:
             self.locale = locale
 
@@ -1379,7 +1392,7 @@ class StaticKitSelectView(LocaleLayoutView):
             collection_name=DatabaseCollections.STATIC_KITS,
             query={CommonFields.ID: interaction.guild_id}
         )
-        self.kits = query.get('kits', {}) if query else {}
+        self.kits = query.get(ConfigFields.KITS, {}) if query else {}
 
         self.sorted_kits = sorted(self.kits.items(), key=lambda x: x[1].get(CommonFields.NAME, '').lower())
         self.total_pages = math.ceil(len(self.sorted_kits) / self.items_per_page)
@@ -2460,7 +2473,10 @@ class ApprovalPostView(LocaleLayoutView):
             pending_character['submission_id'] = self.submission_id
 
             caller_locale = await resolve_locale(interaction)
-            view = NewCharacterWizardView(pending_character, inventory_type, locale=caller_locale)
+            view = NewCharacterWizardView(
+                pending_character, inventory_type, locale=caller_locale,
+                existing_items=self.submission_data.get(ApprovalFields.ITEMS, {})
+            )
             await interaction.response.send_message(view=view, ephemeral=True)
         except Exception as e:
             await log_exception(e, interaction)
@@ -2534,11 +2550,17 @@ async def _handle_submission(interaction, pending_character, items, currency):
                     thread_id = approval_doc.get(ApprovalFields.THREAD_ID)
                     thread = bot.get_channel(thread_id)
                     if thread:
-                        message = thread.get_partial_message(approval_doc[ApprovalFields.MESSAGE_ID])
                         approval_view = ApprovalPostView(submission_id)
                         approval_view.locale = guild_locale
                         await approval_view.setup(bot)
-                        await message.edit(view=approval_view)
+                        new_message_id, was_resent = await edit_or_resend(
+                            thread, approval_doc[ApprovalFields.MESSAGE_ID], view=approval_view
+                        )
+                        if was_resent:
+                            await bot.gdb[DatabaseCollections.APPROVALS].update_one(
+                                {ApprovalFields.SUBMISSION_ID: submission_id},
+                                {'$set': {ApprovalFields.MESSAGE_ID: new_message_id}}
+                            )
             else:
                 await interaction.response.defer()
 

@@ -206,6 +206,7 @@ config-error-cost-format-invalid = Neplatný formát ceny v možnosti: „{ $opt
 config-error-cost-amount-invalid = Neplatná částka „{ $amount }" pro měnu: „{ $currency }". Částka musí být kladné číslo.
 config-error-unknown-currency = Neznámá měna `{ $currency }`. Použijte prosím platnou měnu nakonfigurovanou pro tento server.
 config-error-item-already-exists = Předmět s názvem { $itemName } již v tomto obchodě existuje.
+config-error-item-not-found-in-stock = Upravovaný předmět se již v tomto obchodě nenachází.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Aktualizovat obchod pomocí JSON
@@ -241,6 +242,8 @@ config-modal-placeholder-kit-name = např. Válečnická startovní sada
 config-modal-label-description = Popis
 config-modal-placeholder-kit-description = Volitelný popis této sady
 config-error-kit-name-exists = Statická sada s názvem „{ $kitName }" již existuje. Zvolte prosím jiný název.
+config-error-kit-not-found = Upravovaná sada již neexistuje.
+config-error-kit-item-not-found = Upravovaný předmět již v této sadě není.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Přidat/Upravit předmět sady

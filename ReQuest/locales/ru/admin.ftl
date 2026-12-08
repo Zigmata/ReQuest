@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     Спасибо за интерес к ReQuest! Ваш сервер не входит в список авторизованных тестовых серверов ReQuest.
     Присоединяйтесь к Discord поддержки и свяжитесь с командой разработки для запроса тестового доступа.
 
-    [Discord разработки ReQuest](https://discord.gg/Zq37gj4)
+    {"["}Discord разработки ReQuest](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = Следующие команды были синхронизированы с { $guildName }, ID { $guildId }
 admin-embed-title-sync-global = Следующие команды были синхронизированы глобально
 admin-error-missing-scope = У ReQuest нет необходимых прав в целевом сервере. Добавьте разрешение `applications.commands` и попробуйте снова.
