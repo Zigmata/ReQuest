@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Author
 player-embed-footer-post-id = Post ID: { $postId }
 player-error-board-channel-not-found = Player Board channel not found.
+player-error-board-post-not-found = This Player Board post no longer exists.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Setup Inventory for { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Inventory Submission Sent
 player-embed-desc-submission-sent =
     Your submission for {"**"}{ $characterName }{"**"} has been sent to the GM team for approval!
     You will be notified once it has been reviewed.
-    [View Submission Thread]({ $threadUrl })
+    {"["}View Submission Thread]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Starting Inventory Applied

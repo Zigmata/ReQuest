@@ -2730,7 +2730,7 @@ class EditStaticKitView(LocaleLayoutView):
 
                     item_actions = ActionRow()
                     item_actions.add_item(buttons.EditKitItemButton(self, item_data, index))
-                    item_actions.add_item(buttons.DeleteKitItemButton(self, index))
+                    item_actions.add_item(buttons.DeleteKitItemButton(self, item_data, index))
 
                     display = t(
                         locale, 'config-label-kit-item',

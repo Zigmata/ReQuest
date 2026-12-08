@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Penulis
 player-embed-footer-post-id = ID Postingan: { $postId }
 player-error-board-channel-not-found = Kanal Papan Pemain tidak ditemukan.
+player-error-board-post-not-found = Postingan Papan Pemain ini sudah tidak ada.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Pengaturan Inventaris untuk { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Pengajuan Inventaris Terkirim
 player-embed-desc-submission-sent =
     Pengajuan Anda untuk {"**"}{ $characterName }{"**"} telah dikirim ke tim GM untuk ditinjau!
     Anda akan diberitahu setelah pengajuan ditinjau.
-    [Lihat Thread Pengajuan]({ $threadUrl })
+    {"["}Lihat Thread Pengajuan]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Inventaris Awal Diterapkan

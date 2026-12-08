@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Autor
 player-embed-footer-post-id = ID da Publicação: { $postId }
 player-error-board-channel-not-found = Canal do Quadro de Jogadores não encontrado.
+player-error-board-post-not-found = Esta publicação do Quadro de Jogadores não existe mais.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Configurar inventário de { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Envio de Inventário Realizado
 player-embed-desc-submission-sent =
     Seu envio para {"**"}{ $characterName }{"**"} foi enviado para o Mestre da equipe para aprovação!
     Você será notificado quando for revisado.
-    [Ver Discussão do Envio]({ $threadUrl })
+    {"["}Ver Discussão do Envio]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Inventário Inicial Aplicado

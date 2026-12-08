@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     Vă mulțumim pentru interesul față de ReQuest! Serverul dumneavoastră nu se află în lista de servere de testare autorizate pentru ReQuest.
     Vă rugăm să vă alăturați Discordului de suport de mai jos și să contactați echipa de dezvoltare pentru a solicita acces la testare.
 
-    [Discord de Dezvoltare ReQuest](https://discord.gg/Zq37gj4)
+    {"["}Discord de Dezvoltare ReQuest](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = Următoarele comenzi au fost sincronizate cu { $guildName }, ID { $guildId }
 admin-embed-title-sync-global = Următoarele comenzi au fost sincronizate global
 admin-error-missing-scope = ReQuest nu are domeniul corect pe serverul vizat. Adăugați permisiunea `applications.commands` și încercați din nou.

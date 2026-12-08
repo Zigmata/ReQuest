@@ -35,7 +35,9 @@ from ReQuest.utilities.db_cache import (
     get_cached_data, update_cached_data, build_cache_key, delete_cached_data, decode_mongo_key, get_xp_config,
     run_in_transaction
 )
-from ReQuest.utilities.discord_utils import setup_view, strip_id, edit_or_resend, escape_markdown, truncate_text
+from ReQuest.utilities.discord_utils import (
+    setup_view, strip_id, edit_or_resend, escape_markdown, truncate_text, attempt_delete
+)
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
 
 logger = logging.getLogger(__name__)
@@ -1182,14 +1184,17 @@ class PlayerBoardView(LocaleLayoutView):
         try:
             bot = interaction.client
             guild_locale = await resolve_locale(bot=bot, guild_id=interaction.guild_id)
-            await update_cached_data(
+            result = await update_cached_data(
                 bot=bot,
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.PLAYER_BOARD,
                 query={'guildId': interaction.guild_id, 'postId': post['postId']},
                 update_data={'$set': {'title': new_title, 'content': new_content}},
-                cache_id=f'{interaction.guild_id}:{post["postId"]}'
+                cache_id=f'{interaction.guild_id}:{post["postId"]}',
+                upsert=False
             )
+            if result.matched_count == 0:
+                raise UserFeedbackError(message_id='player-error-board-post-not-found')
 
             channel_id = self.player_board_channel_id
             message_id = post['messageId']
@@ -1209,14 +1214,18 @@ class PlayerBoardView(LocaleLayoutView):
 
                     new_message_id, was_resent = await edit_or_resend(channel, message_id, embed=embed)
                     if was_resent:
-                        await update_cached_data(
+                        result = await update_cached_data(
                             bot=bot,
                             mongo_database=bot.gdb,
                             collection_name=DatabaseCollections.PLAYER_BOARD,
                             query={'guildId': interaction.guild_id, 'postId': post['postId']},
                             update_data={'$set': {'messageId': new_message_id}},
-                            cache_id=f'{interaction.guild_id}:{post["postId"]}'
+                            cache_id=f'{interaction.guild_id}:{post["postId"]}',
+                            upsert=False
                         )
+                        if result.matched_count == 0:
+                            await attempt_delete(channel.get_partial_message(new_message_id))
+                            raise UserFeedbackError(message_id='player-error-board-post-not-found')
                         post['messageId'] = new_message_id
 
             cache_id = f'{interaction.guild_id}:{interaction.user.id}'

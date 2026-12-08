@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Forfatter
 player-embed-footer-post-id = Opslags-ID: { $postId }
 player-error-board-channel-not-found = Spillertavlekanal ikke fundet.
+player-error-board-post-not-found = Dette opslag på spillertavlen findes ikke længere.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Opsæt inventar for { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Inventarindsendelse sendt
 player-embed-desc-submission-sent =
     Din indsendelse for {"**"}{ $characterName }{"**"} er sendt til GM-teamet til godkendelse!
     Du vil blive underrettet, når den er gennemgået.
-    [Se indsendelsestråd]({ $threadUrl })
+    {"["}Se indsendelsestråd]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Startinventar tilføjet

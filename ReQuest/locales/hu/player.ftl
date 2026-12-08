@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (Azon: `{ $postId }`)
 player-embed-field-author = Szerző
 player-embed-footer-post-id = Bejegyzés ID: { $postId }
 player-error-board-channel-not-found = A Játékos hirdetőtábla csatorna nem található.
+player-error-board-post-not-found = Ez a játékostábla-bejegyzés már nem létezik.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Leltár beállítása: { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Leltár beküldés elküldve
 player-embed-desc-submission-sent =
     A(z) {"**"}{ $characterName }{"**"} beküldésed elküldve a GM csapatnak jóváhagyásra!
     Értesítést kapsz, amint felülvizsgálták.
-    [Beküldés témájának megtekintése]({ $threadUrl })
+    {"["}Beküldés témájának megtekintése]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Kezdő leltár alkalmazva

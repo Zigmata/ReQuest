@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = 作成者
 player-embed-footer-post-id = 投稿 ID: { $postId }
 player-error-board-channel-not-found = プレイヤーボードチャンネルが見つかりません。
+player-error-board-post-not-found = このプレイヤーボードの投稿は存在しません。
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}{ $characterName } のインベントリ設定{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = インベントリ申請送信済み
 player-embed-desc-submission-sent =
     {"**"}{ $characterName }{"**"} の申請が GM チームに送信されました！
     確認が完了次第、通知されます。
-    [申請スレッドを表示]({ $threadUrl })
+    {"["}申請スレッドを表示]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = 初期インベントリ適用済み

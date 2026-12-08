@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Autor
 player-embed-footer-post-id = ID postu: { $postId }
 player-error-board-channel-not-found = Nie znaleziono kanału tablicy graczy.
+player-error-board-post-not-found = Ten wpis na tablicy graczy już nie istnieje.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Konfiguracja ekwipunku dla { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Zgłoszenie ekwipunku wysłane
 player-embed-desc-submission-sent =
     Twoje zgłoszenie dla {"**"}{ $characterName }{"**"} zostało wysłane do zespołu GM do zatwierdzenia!
     Otrzymasz powiadomienie, gdy zostanie przejrzane.
-    [Zobacz wątek zgłoszenia]({ $threadUrl })
+    {"["}Zobacz wątek zgłoszenia]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Ekwipunek startowy zastosowany

@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Tác giả
 player-embed-footer-post-id = ID Bài viết: { $postId }
 player-error-board-channel-not-found = Không tìm thấy kênh Bảng Người chơi.
+player-error-board-post-not-found = Bài đăng trên Bảng người chơi này không còn tồn tại.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Thiết lập Kho đồ cho { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Đã Gửi Đệ trình Kho đồ
 player-embed-desc-submission-sent =
     Đệ trình của bạn cho {"**"}{ $characterName }{"**"} đã được gửi đến đội GM để phê duyệt!
     Bạn sẽ được thông báo khi đã được xem xét.
-    [Xem Luồng Đệ trình]({ $threadUrl })
+    {"["}Xem Luồng Đệ trình]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Đã Áp dụng Kho đồ Khởi đầu

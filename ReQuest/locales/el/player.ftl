@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (Ταυτ: `{ $postId }`)
 player-embed-field-author = Συγγραφέας
 player-embed-footer-post-id = ID Δημοσίευσης: { $postId }
 player-error-board-channel-not-found = Το κανάλι Πίνακα Παικτών δεν βρέθηκε.
+player-error-board-post-not-found = Αυτή η ανάρτηση στον πίνακα παικτών δεν υπάρχει πλέον.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Ρύθμιση Εξοπλισμού για { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Υποβολή Εξοπλισμού Εστ�
 player-embed-desc-submission-sent =
     Η υποβολή σας για τον {"**"}{ $characterName }{"**"} εστάλη στην ομάδα GM για έγκριση!
     Θα ειδοποιηθείτε μόλις εξεταστεί.
-    [Προβολή Νήματος Υποβολής]({ $threadUrl })
+    {"["}Προβολή Νήματος Υποβολής]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Αρχικός Εξοπλισμός Εφαρμόστηκε

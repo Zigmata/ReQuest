@@ -1830,13 +1830,28 @@ class CreateStaticKitModal(LocaleModal):
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={CommonFields.ID: guild_id},
-                update_data={'$set': {f'kits.{kit_id}': kit_data}}
+                update_data={'$set': {f'{ConfigFields.KITS}.{kit_id}': kit_data}}
             )
 
             await setup_view(self.calling_view, interaction)
             await interaction.response.edit_message(view=self.calling_view)
         except Exception as e:
             await log_exception(e, interaction)
+
+
+def resolve_kit_item_index(items, index, item_name):
+    """
+    Returns the current position of a kit item that was at ``index`` when the menu was built. Uses ``index`` if the
+    item there still has the same name, otherwise the first item with that name.
+
+    :return: The item's index, or None if it is no longer in the kit
+    """
+    if index is not None and 0 <= index < len(items) and items[index].get(CommonFields.NAME) == item_name:
+        return index
+    for i, item in enumerate(items):
+        if item.get(CommonFields.NAME) == item_name:
+            return i
+    return None
 
 
 class StaticKitItemModal(LocaleModal):
@@ -1928,7 +1943,10 @@ class StaticKitItemModal(LocaleModal):
             items = current_kit.get(CommonFields.ITEMS, [])
 
             if self.index is not None:
-                items[self._resolve_edit_index(items)] = item_data
+                edit_index = resolve_kit_item_index(items, self.index, self.existing_item_name)
+                if edit_index is None:
+                    raise UserFeedbackError(message_id='config-error-kit-item-not-found')
+                items[edit_index] = item_data
             else:
                 items.append(item_data)
 
@@ -1937,7 +1955,7 @@ class StaticKitItemModal(LocaleModal):
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={CommonFields.ID: interaction.guild_id},
-                update_data={'$set': {f'kits.{kit_id}.items': items}}
+                update_data={'$set': {f'{ConfigFields.KITS}.{kit_id}.{CommonFields.ITEMS}': items}}
             )
 
             self.calling_view.kit_data[CommonFields.ITEMS] = items
@@ -1946,17 +1964,6 @@ class StaticKitItemModal(LocaleModal):
             await interaction.response.edit_message(view=self.calling_view)
         except Exception as e:
             await log_exception(e, interaction)
-
-    def _resolve_edit_index(self, items):
-        """
-        Returns the current position of the item being edited.
-        """
-        if 0 <= self.index < len(items) and items[self.index].get(CommonFields.NAME) == self.existing_item_name:
-            return self.index
-        for i, item in enumerate(items):
-            if item.get(CommonFields.NAME) == self.existing_item_name:
-                return i
-        raise UserFeedbackError(message_id='config-error-kit-item-not-found')
 
 
 class StaticKitCurrencyModal(LocaleModal):
@@ -2051,7 +2058,7 @@ class StaticKitCurrencyModal(LocaleModal):
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={CommonFields.ID: interaction.guild_id},
-                update_data={'$set': {f'kits.{kit_id}.currency.{encoded_currency}': converted_amount}}
+                update_data={'$set': {f'{ConfigFields.KITS}.{kit_id}.currency.{encoded_currency}': converted_amount}}
             )
 
             if CharacterFields.CURRENCY not in self.calling_view.kit_data:

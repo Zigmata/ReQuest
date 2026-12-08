@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (Tunnus: `{ $postId }`)
 player-embed-field-author = Tekijä
 player-embed-footer-post-id = Julkaisun ID: { $postId }
 player-error-board-channel-not-found = Pelaajataulun kanavaa ei löytynyt.
+player-error-board-post-not-found = Tätä pelaajataulun julkaisua ei enää ole olemassa.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Inventaarion asetukset: { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Inventaariohakemus lähetetty
 player-embed-desc-submission-sent =
     Hakemuksesi hahmolle {"**"}{ $characterName }{"**"} on lähetetty GM-tiimille hyväksyttäväksi!
     Saat ilmoituksen, kun se on tarkistettu.
-    [Näytä hakemusketju]({ $threadUrl })
+    {"["}Näytä hakemusketju]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Aloitusinventaario sovellettu

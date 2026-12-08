@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Autor
 player-embed-footer-post-id = ID postare: { $postId }
 player-error-board-channel-not-found = Canalul panoului jucătorilor nu a fost găsit.
+player-error-board-post-not-found = Această postare de pe panoul jucătorilor nu mai există.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Configurare inventar pentru { $characterName }{"**"}
@@ -303,7 +304,7 @@ player-embed-title-submission-sent = Trimitere inventar trimisă
 player-embed-desc-submission-sent =
     Trimiterea dumneavoastră pentru {"**"}{ $characterName }{"**"} a fost trimisă echipei GM pentru aprobare!
     Veți fi notificat odată ce a fost revizuită.
-    [Vezi firul trimiterii]({ $threadUrl })
+    {"["}Vezi firul trimiterii]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Inventar de start aplicat
