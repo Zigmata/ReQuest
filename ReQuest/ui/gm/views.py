@@ -29,11 +29,11 @@ from ReQuest.utilities.constants import (
 from ReQuest.utilities.containers import format_inventory_by_container
 from ReQuest.utilities.db_cache import (
     get_cached_data, delete_cached_data, update_cached_data, replace_cached_data, build_cache_key, get_xp_config,
-    run_in_transaction
+    run_in_transaction, invalidate_quest_list_cache
 )
 from ReQuest.utilities.discord_utils import (
     setup_view, strip_id, attempt_delete, edit_or_resend, escape_markdown, get_guild_member, truncate_text,
-    check_role_hierarchy, sanitize_quest_image_urls,
+    check_role_hierarchy, merge_pending_quest_edits, sanitize_quest_image_urls,
 )
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
@@ -449,6 +449,7 @@ class ManageQuestsView(LocaleLayoutView):
             if result.matched_count == 0:
                 raise UserFeedbackError(message_id='gm-error-quest-not-found')
             quest[QuestFields.LOCK_STATE] = new_lock_state
+            await invalidate_quest_list_cache(bot, quest)
 
             if new_lock_state:
                 guild_name = guild.name
@@ -1174,10 +1175,16 @@ class EditQuestView(LocaleLayoutView):
     def build_view(self):
         self.clear_items()
         locale = getattr(self, 'locale', DEFAULT_LOCALE)
-        quest = self.quest
+        quest = merge_pending_quest_edits(self.quest)
+        has_pending_edits = bool(self.quest.get(QuestFields.PENDING_EDITS))
         not_set = t(locale, 'gm-label-field-not-set')
         container = Container()
 
+        if has_pending_edits:
+            container.add_item(TextDisplay(
+                t(locale, 'gm-label-unpublished-changes', button=t(locale, 'gm-btn-update-post'))
+            ))
+            container.add_item(Separator())
 
         gm = quest.get(QuestFields.GM)
         gm_label = t(locale, 'common-embed-label-gm')
@@ -1243,12 +1250,14 @@ class EditQuestView(LocaleLayoutView):
         container.add_item(action_row)
 
         nav_row = ActionRow()
-        nav_row.add_item(buttons.BackToManageQuestButton(quest, locale=getattr(self, 'locale', DEFAULT_LOCALE)))
+        nav_row.add_item(buttons.BackToManageQuestButton(self.quest, locale=locale))
 
         is_locked = quest.get(QuestFields.LOCK_STATE, False)
         publish_button = buttons.PublishQuestButton(self)
         publish_button.disabled = is_locked
         nav_row.add_item(publish_button)
+        if has_pending_edits:
+            nav_row.add_item(buttons.DiscardQuestEditsButton(self))
         container.add_item(nav_row)
 
         self.add_item(container)

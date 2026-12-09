@@ -19,6 +19,7 @@ gm-modal-title-edit-details = Sửa chi tiết Quest
 gm-modal-title-edit-images = Sửa hình ảnh Quest
 gm-btn-publish = Đăng
 gm-btn-update-post = Cập nhật bài đăng
+gm-btn-discard-changes = Hủy thay đổi
 
 # GM modals
 gm-modal-title-create-quest = Tạo Quest mới
@@ -148,6 +149,7 @@ gm-title-manage-quest = Quản lý Quest - { $questTitle } `{ $questId }`
 gm-desc-edit-quest = Sửa chi tiết quest như tiêu đề, mô tả và số lượng đội hình.
 gm-label-field-not-set = Chưa đặt
 gm-label-description-not-set = Chưa đặt mô tả
+gm-label-unpublished-changes = {"**"}Thay đổi chưa được đăng.{"**"} Người chơi sẽ không thấy cho đến khi bạn nhấp vào {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Đội hình tối đa:{"**"} { $value }
 gm-label-current-party-role = {"**"}Vai trò đội hình:{"**"} { $value }
 gm-desc-toggle-ready = Bật/tắt trạng thái sẵn sàng (Hiện tại: {"**"}{ $status }{"**"})

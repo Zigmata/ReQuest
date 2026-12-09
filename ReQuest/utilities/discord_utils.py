@@ -18,6 +18,7 @@ __all__ = [
     'escape_markdown',
     'get_guild_member',
     'is_valid_image_url',
+    'merge_pending_quest_edits',
     'sanitize_quest_image_urls',
     'setup_view',
 ]
@@ -55,6 +56,17 @@ def _redact_url_for_logging(value) -> str:
             redacted += '?<redacted>'
         return redacted[:200]
     return repr(value[:120])
+
+
+def merge_pending_quest_edits(quest: dict) -> dict:
+    """
+    Returns a copy of the quest as it would look once its unpublished edits are published.
+    """
+    from ReQuest.utilities.constants import QuestFields
+
+    merged = {**quest, **(quest.get(QuestFields.PENDING_EDITS) or {})}
+    merged.pop(QuestFields.PENDING_EDITS, None)
+    return merged
 
 
 async def sanitize_quest_image_urls(bot, quest: dict) -> bool:

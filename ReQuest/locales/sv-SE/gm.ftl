@@ -19,6 +19,7 @@ gm-modal-title-edit-details = Redigera quest-detaljer
 gm-modal-title-edit-images = Redigera quest-bilder
 gm-btn-publish = Publicera
 gm-btn-update-post = Uppdatera inlägg
+gm-btn-discard-changes = Ignorera ändringar
 
 # GM modals
 gm-modal-title-create-quest = Skapa ny quest
@@ -148,6 +149,7 @@ gm-title-manage-quest = Hantera quest - { $questTitle } `{ $questId }`
 gm-desc-edit-quest = Redigera quest-detaljer som titel, beskrivning och gruppstorlek.
 gm-label-field-not-set = Inte angiven
 gm-label-description-not-set = Beskrivning ej angiven
+gm-label-unpublished-changes = {"**"}Opublicerade ändringar.{"**"} Spelarna ser dem inte förrän du klickar på {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Max gruppstorlek:{"**"} { $value }
 gm-label-current-party-role = {"**"}Grupproll:{"**"} { $value }
 gm-desc-toggle-ready = Växla redo-status (Nuvarande: {"**"}{ $status }{"**"})

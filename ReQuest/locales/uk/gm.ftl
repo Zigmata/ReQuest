@@ -19,6 +19,7 @@ gm-modal-title-edit-details = Редагування деталей квесту
 gm-modal-title-edit-images = Редагування зображень квесту
 gm-btn-publish = Опублікувати
 gm-btn-update-post = Оновити публікацію
+gm-btn-discard-changes = Скасувати зміни
 
 # Модальні вікна GM
 gm-modal-title-create-quest = Створити новий квест
@@ -148,6 +149,7 @@ gm-title-manage-quest = Керування квестом - { $questTitle } `{ $
 gm-desc-edit-quest = Редагувати деталі квесту, такі як назва, опис та розмір групи.
 gm-label-field-not-set = Не задано
 gm-label-description-not-set = Опис не задано
+gm-label-unpublished-changes = {"**"}Неопубліковані зміни.{"**"} Гравці не побачать їх, доки ви не натиснете {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Максимальний розмір групи:{"**"} { $value }
 gm-label-current-party-role = {"**"}Роль групи:{"**"} { $value }
 gm-desc-toggle-ready = Перемкнути стан готовності (Поточний: {"**"}{ $status }{"**"})

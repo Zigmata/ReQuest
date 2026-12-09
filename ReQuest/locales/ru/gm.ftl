@@ -19,6 +19,7 @@ gm-modal-title-edit-details = Редактирование деталей кве
 gm-modal-title-edit-images = Редактирование изображений квеста
 gm-btn-publish = Опубликовать
 gm-btn-update-post = Обновить публикацию
+gm-btn-discard-changes = Отменить изменения
 
 # Модальные окна GM
 gm-modal-title-create-quest = Создание нового квеста
@@ -148,6 +149,7 @@ gm-title-manage-quest = Управление квестом - { $questTitle } `{
 gm-desc-edit-quest = Редактировать детали квеста: название, описание и размер отряда.
 gm-label-field-not-set = Не задано
 gm-label-description-not-set = Описание не задано
+gm-label-unpublished-changes = {"**"}Неопубликованные изменения.{"**"} Игроки не увидят их, пока вы не нажмёте {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Максимальный размер отряда:{"**"} { $value }
 gm-label-current-party-role = {"**"}Роль отряда:{"**"} { $value }
 gm-desc-toggle-ready = Переключить состояние готовности (Текущее: {"**"}{ $status }{"**"})

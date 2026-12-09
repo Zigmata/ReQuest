@@ -19,6 +19,7 @@ gm-modal-title-edit-details = Edit Quest Details
 gm-modal-title-edit-images = Edit Quest Images
 gm-btn-publish = Publish
 gm-btn-update-post = Update Post
+gm-btn-discard-changes = Discard Changes
 
 # GM modals
 gm-modal-title-create-quest = Create New Quest
@@ -144,6 +145,7 @@ gm-title-manage-quest = Manage Quest - { $questTitle } `{ $questId }`
 gm-desc-edit-quest = Edit quest details such as title, description, and party size.
 gm-label-field-not-set = Not set
 gm-label-description-not-set = Description not set
+gm-label-unpublished-changes = {"**"}Unpublished changes.{"**"} Players won't see these until you click {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Max Party Size:{"**"} { $value }
 gm-label-current-party-role = {"**"}Party Role:{"**"} { $value }
 gm-error-party-size-positive = Party size must be a positive number.

@@ -12,8 +12,12 @@ from ReQuest.utilities.constants import (QuestFields, QuestStatus, ConfigFields,
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
 from ReQuest.utilities.character import update_character_inventory, update_character_experience
 from ReQuest.utilities.currency import find_currency_or_denomination, get_denomination_map
-from ReQuest.utilities.db_cache import update_cached_data, get_cached_data, build_cache_key
-from ReQuest.utilities.discord_utils import setup_view, strip_id, escape_markdown, is_valid_image_url
+from ReQuest.utilities.db_cache import (
+    update_cached_data, get_cached_data, build_cache_key, invalidate_quest_list_cache
+)
+from ReQuest.utilities.discord_utils import (
+    setup_view, strip_id, escape_markdown, is_valid_image_url, merge_pending_quest_edits
+)
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
 
 logger = logging.getLogger(__name__)
@@ -86,13 +90,75 @@ class CreateQuestModal(LocaleModal):
             await log_exception(e, interaction)
 
 
+async def _get_live_quest(bot, quest) -> dict:
+    """Loads the current quest record."""
+    guild_id = quest[QuestFields.GUILD_ID]
+    quest_id = quest[QuestFields.QUEST_ID]
+    live_quest = await get_cached_data(
+        bot=bot,
+        mongo_database=bot.gdb,
+        collection_name=DatabaseCollections.QUESTS,
+        query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
+        cache_id=f'{guild_id}:{quest_id}'
+    )
+    if not live_quest:
+        raise UserFeedbackError(message_id='gm-error-quest-not-found')
+    return live_quest
+
+
+async def _save_quest_edits(bot, live_quest, edits) -> dict:
+    """
+    Saves edits straight to a draft quest, or holds them as pending edits on a published one until
+    the GM updates the post. Edits that match the published value are not held.
+
+    :param bot: The bot client
+    :param live_quest: The current quest record
+    :param edits: A dict of quest fields and their new values
+
+    :return: The quest record as saved
+    """
+    guild_id = live_quest[QuestFields.GUILD_ID]
+    quest_id = live_quest[QuestFields.QUEST_ID]
+    saved_quest = dict(live_quest)
+
+    if live_quest.get(QuestFields.STATUS, QuestStatus.PUBLISHED) == QuestStatus.DRAFT:
+        update_data = {'$set': edits}
+        saved_quest.update(edits)
+    else:
+        pending_edits = {
+            field: value
+            for field, value in {**(live_quest.get(QuestFields.PENDING_EDITS) or {}), **edits}.items()
+            if (value or None) != (live_quest.get(field) or None)
+        }
+        if pending_edits:
+            update_data = {'$set': {QuestFields.PENDING_EDITS: pending_edits}}
+            saved_quest[QuestFields.PENDING_EDITS] = pending_edits
+        else:
+            update_data = {'$unset': {QuestFields.PENDING_EDITS: ''}}
+            saved_quest.pop(QuestFields.PENDING_EDITS, None)
+
+    result = await update_cached_data(
+        bot=bot,
+        mongo_database=bot.gdb,
+        collection_name=DatabaseCollections.QUESTS,
+        query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
+        update_data=update_data,
+        cache_id=f'{guild_id}:{quest_id}',
+        upsert=False
+    )
+    if result.matched_count == 0:
+        raise UserFeedbackError(message_id='gm-error-quest-not-found')
+    await invalidate_quest_list_cache(bot, saved_quest)
+    return saved_quest
+
+
 class EditQuestDetailsComboModal(LocaleModal):
     """Combined modal for editing title, restrictions, party size, description, and party role."""
 
     def __init__(self, calling_view):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
         self._locale = locale
-        quest = calling_view.quest
+        quest = merge_pending_quest_edits(calling_view.quest)
         quest_role_mode = getattr(calling_view, 'quest_role_mode', 'disabled')
         assigned_roles = getattr(calling_view, 'assigned_roles', [])
         super().__init__(
@@ -193,10 +259,8 @@ class EditQuestDetailsComboModal(LocaleModal):
         try:
             await interaction.response.defer()
             bot = interaction.client
-            quest = self.calling_view.quest
-            guild_id = quest[QuestFields.GUILD_ID]
-            quest_id = quest[QuestFields.QUEST_ID]
             locale = getattr(self.calling_view, 'locale', DEFAULT_LOCALE)
+            live_quest = await _get_live_quest(bot, self.calling_view.quest)
 
             party_size_value = self.party_size_input.value.strip()
             if party_size_value:
@@ -212,15 +276,6 @@ class EditQuestDetailsComboModal(LocaleModal):
                         t(locale, 'gm-error-party-size-positive'),
                         message_id='gm-error-party-size-positive'
                     )
-                live_quest = await get_cached_data(
-                    bot=bot,
-                    mongo_database=bot.gdb,
-                    collection_name=DatabaseCollections.QUESTS,
-                    query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
-                    cache_id=f'{guild_id}:{quest_id}'
-                )
-                if not live_quest:
-                    raise UserFeedbackError(message_id='gm-error-quest-not-found')
                 current_party_size = len(live_quest.get(QuestFields.PARTY) or [])
                 if max_party_size < current_party_size:
                     raise UserFeedbackError(
@@ -228,7 +283,7 @@ class EditQuestDetailsComboModal(LocaleModal):
                         currentSize=current_party_size
                     )
             else:
-                max_party_size = quest.get(QuestFields.MAX_PARTY_SIZE, 1)
+                max_party_size = merge_pending_quest_edits(live_quest).get(QuestFields.MAX_PARTY_SIZE, 1)
 
             updates = {
                 QuestFields.TITLE: self.title_input.value,
@@ -244,29 +299,7 @@ class EditQuestDetailsComboModal(LocaleModal):
                 selected_value = self.role_label.component.values[0]
                 updates[QuestFields.PARTY_ROLE_ID] = int(selected_value) if selected_value != 'none' else None
 
-            result = await update_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.QUESTS,
-                query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
-                update_data={'$set': updates},
-                cache_id=f'{guild_id}:{quest_id}',
-                upsert=False
-            )
-            if result.matched_count == 0:
-                raise UserFeedbackError(message_id='gm-error-quest-not-found')
-            quest.update(updates)
-
-            from ReQuest.ui.gm.views import promote_from_wait_list, notify_promoted_players
-            promoted = await promote_from_wait_list(bot, guild_id, quest_id)
-            fresh_quest = await bot.gdb[DatabaseCollections.QUESTS].find_one(
-                {QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id}
-            )
-            if fresh_quest:
-                for field in (QuestFields.PARTY, QuestFields.WAIT_LIST):
-                    if field in fresh_quest:
-                        quest[field] = fresh_quest[field]
-            await notify_promoted_players(bot, interaction.guild, quest, promoted)
+            self.calling_view.quest = await _save_quest_edits(bot, live_quest, updates)
 
             await setup_view(self.calling_view, interaction)
             await interaction.edit_original_response(view=self.calling_view)
@@ -280,7 +313,7 @@ class EditQuestImagesComboModal(LocaleModal):
     def __init__(self, calling_view):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
         self._locale = locale
-        quest = calling_view.quest
+        quest = merge_pending_quest_edits(calling_view.quest)
         super().__init__(
             title=t(locale, 'gm-modal-title-edit-images')[:DiscordLimits.MODAL_TITLE],
             timeout=None
@@ -314,9 +347,6 @@ class EditQuestImagesComboModal(LocaleModal):
         try:
             await interaction.response.defer()
             bot = interaction.client
-            quest = self.calling_view.quest
-            guild_id = quest[QuestFields.GUILD_ID]
-            quest_id = quest[QuestFields.QUEST_ID]
 
             thumbnail = self.thumbnail_input.value.strip() or None
             large_image = self.image_input.value.strip() or None
@@ -338,18 +368,8 @@ class EditQuestImagesComboModal(LocaleModal):
                 QuestFields.LARGE_IMAGE_URL: large_image,
             }
 
-            result = await update_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.QUESTS,
-                query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
-                update_data={'$set': updates},
-                cache_id=f'{guild_id}:{quest_id}',
-                upsert=False
-            )
-            if result.matched_count == 0:
-                raise UserFeedbackError(message_id='gm-error-quest-not-found')
-            quest.update(updates)
+            live_quest = await _get_live_quest(bot, self.calling_view.quest)
+            self.calling_view.quest = await _save_quest_edits(bot, live_quest, updates)
 
             await setup_view(self.calling_view, interaction)
             await interaction.edit_original_response(view=self.calling_view)

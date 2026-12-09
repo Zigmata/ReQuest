@@ -31,6 +31,7 @@ class QuestFields:
     IMAGE_URL = 'imageUrl'
     LARGE_IMAGE_URL = 'largeImageUrl'
     PARTY_ROLE_NAME = 'partyRoleName'
+    PENDING_EDITS = 'pendingEdits'
 
 
 class QuestStatus:

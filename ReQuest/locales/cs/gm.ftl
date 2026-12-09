@@ -19,6 +19,7 @@ gm-modal-title-edit-details = Upravit detaily Questu
 gm-modal-title-edit-images = Upravit obrázky Questu
 gm-btn-publish = Publikovat
 gm-btn-update-post = Aktualizovat příspěvek
+gm-btn-discard-changes = Zahodit změny
 
 # GM modals
 gm-modal-title-create-quest = Vytvořit nový quest
@@ -148,6 +149,7 @@ gm-title-manage-quest = Správa questu - { $questTitle } `{ $questId }`
 gm-desc-edit-quest = Upravte detaily questu, jako je název, popis a velikost skupiny.
 gm-label-field-not-set = Nenastaveno
 gm-label-description-not-set = Popis není nastaven
+gm-label-unpublished-changes = {"**"}Nepublikované změny.{"**"} Hráči je neuvidí, dokud nekliknete na {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Maximální velikost skupiny:{"**"} { $value }
 gm-label-current-party-role = {"**"}Role skupiny:{"**"} { $value }
 gm-desc-toggle-ready = Přepnout stav připravenosti (Aktuální: {"**"}{ $status }{"**"})
