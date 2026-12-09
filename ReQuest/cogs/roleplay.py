@@ -280,8 +280,9 @@ class Roleplay(Cog):
             trigger_reward = False
             reset_count = False
 
+            now = datetime.datetime.now(timezone.utc)
+
             if mode == RoleplayMode.SCHEDULED.value:
-                now = datetime.datetime.now(timezone.utc)
                 current_cycle = self._get_cycle_key(config_data, now)
 
                 result = await collection.find_one_and_update(
@@ -381,7 +382,7 @@ class Roleplay(Cog):
                     items=items,
                     currency=currency,
                     currency_config=currency_config,
-                    now=datetime.datetime.now(timezone.utc)
+                    now=now
                 )
 
         except Exception as e:
