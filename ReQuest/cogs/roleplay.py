@@ -17,7 +17,9 @@ from ReQuest.utilities.constants import (
 )
 from ReQuest.utilities.character import batch_update_character
 from ReQuest.utilities.containers import get_container_name
-from ReQuest.utilities.currency import consolidate_currency_totals, format_consolidated_totals
+from ReQuest.utilities.currency import (
+    consolidate_currency_totals, format_consolidated_totals, find_currency_or_denomination
+)
 from ReQuest.utilities.db_cache import get_cached_data, get_xp_config
 from ReQuest.utilities.discord_utils import escape_markdown, truncate_text
 from ReQuest.utilities.exceptions import log_exception
@@ -159,7 +161,8 @@ class Roleplay(Cog):
 
         if notify_in_channel:
             timeout = rp_config.get(RoleplayFields.NOTIFICATION_TIMEOUT, RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS)
-            can_reply = message.channel.permissions_for(guild.me).read_message_history
+            bot_member = guild.me or guild.get_member(self.bot.user.id)
+            can_reply = bool(bot_member) and message.channel.permissions_for(bot_member).read_message_history
             try:
                 await message.channel.send(
                     view=self._build_notification_view(text),
@@ -178,6 +181,22 @@ class Roleplay(Cog):
                 )
             except discord.HTTPException as e:
                 logger.warning(f'Failed to send RP reward notification in channel {log_channel.id}: {e}')
+
+    @staticmethod
+    def _filter_valid_currency(currency: dict, currency_config: dict | None, guild_id: int) -> dict:
+        """
+        Returns only the currency rewards that match a configured currency or denomination, logging any others.
+        """
+        valid = {}
+        invalid = []
+        for name, amount in currency.items():
+            if find_currency_or_denomination(currency_config, name)[0] is None:
+                invalid.append(name)
+            else:
+                valid[name] = amount
+        if invalid:
+            logger.warning(f'Skipping unknown RP reward currencies in guild {guild_id}: {", ".join(invalid)}')
+        return valid
 
     @staticmethod
     def _build_notification_view(text: str) -> LayoutView:
@@ -333,9 +352,6 @@ class Roleplay(Cog):
                 xp_enabled = await get_xp_config(bot, guild_id)
                 xp_awarded = xp_amount if xp_enabled and xp_amount else None
 
-                if not (xp_awarded or items or currency):
-                    return
-
                 currency_config = None
                 if currency:
                     currency_config = await get_cached_data(
@@ -344,6 +360,10 @@ class Roleplay(Cog):
                         collection_name=DatabaseCollections.CURRENCY,
                         query={CommonFields.ID: guild_id}
                     )
+                    currency = self._filter_valid_currency(currency, currency_config, guild_id)
+
+                if not (xp_awarded or items or currency):
+                    return
 
                 await batch_update_character(
                     bot, user_id, active_char_id,
