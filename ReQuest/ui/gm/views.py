@@ -1225,9 +1225,9 @@ class EditQuestView(LocaleLayoutView):
         if self.quest_role_mode in ('temporary', 'static'):
             party_role_id = quest.get(QuestFields.PARTY_ROLE_ID)
             party_role_name = quest.get(QuestFields.PARTY_ROLE_NAME)
-            if party_role_id:
+            if self.quest_role_mode == 'static' and party_role_id:
                 role_display = f'<@&{party_role_id}>'
-            elif party_role_name:
+            elif self.quest_role_mode == 'temporary' and party_role_name:
                 role_display = party_role_name
             else:
                 role_display = not_set

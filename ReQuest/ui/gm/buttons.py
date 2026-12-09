@@ -164,7 +164,11 @@ class PublishQuestButton(Button):
 
             new_role_id = quest.get(QuestFields.PARTY_ROLE_ID)
             role_name = quest.get(QuestFields.PARTY_ROLE_NAME)
-            old_role_id = quest.get(QuestFields.PARTY_ROLE_ID)
+            owns_party_role = (
+                status != QuestStatus.DRAFT
+                and quest.get(QuestFields.QUEST_ROLE_MODE, 'temporary') == 'temporary'
+            )
+            old_role_id = quest.get(QuestFields.PARTY_ROLE_ID) if owns_party_role else None
 
             if quest_role_mode == 'temporary' and role_name:
                 forbidden_query = await get_cached_data(
@@ -218,8 +222,8 @@ class PublishQuestButton(Button):
                         reason=f'Party role for quest {quest_id}'
                     )
                     new_role_id = new_role.id
-            elif quest_role_mode == 'temporary' and not role_name and old_role_id:
-                old_role = guild.get_role(old_role_id)
+            elif quest_role_mode == 'temporary':
+                old_role = guild.get_role(old_role_id) if old_role_id else None
                 if old_role:
                     await old_role.delete(reason=f'Quest {quest_id}: party role removed')
                 new_role_id = None

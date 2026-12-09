@@ -240,7 +240,6 @@ class EditQuestDetailsComboModal(LocaleModal):
             if self.quest_role_mode == 'temporary' and self.party_role_input:
                 role_name = self.party_role_input.value.strip() if self.party_role_input.value else ''
                 updates[QuestFields.PARTY_ROLE_NAME] = role_name or None
-                updates[QuestFields.PARTY_ROLE_ID] = None
             elif self.quest_role_mode == 'static' and self.role_label:
                 selected_value = self.role_label.component.values[0]
                 updates[QuestFields.PARTY_ROLE_ID] = int(selected_value) if selected_value != 'none' else None
