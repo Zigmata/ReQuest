@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ プレイヤーはロールプ�
 config-wizard-rp-notify-no-channel = - ⚠️ ログチャンネルモードが選択されていますが、通知チャンネルが設定されていません。
 config-wizard-rp-notify-channel-not-found = - ⚠️ 通知チャンネルがサーバーで見つからない/削除されています
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } は次のチャンネルに通知を投稿できません: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ 通貨設定に見つからない報酬通貨（報酬は付与されません）：{ $currencies }
 config-wizard-shops = {"**"}ショップ{"**"}
 config-wizard-shops-count = - 設定済みショップ数: { $count }
 config-wizard-shops-more = - ...他 { $count } 件

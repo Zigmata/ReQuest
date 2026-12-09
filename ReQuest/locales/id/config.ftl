@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ Pemain tidak diberi tahu saat m
 config-wizard-rp-notify-no-channel = - ⚠️ Mode Kanal Log dipilih, tetapi belum ada kanal notifikasi yang dikonfigurasi.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Kanal Notifikasi Tidak Ditemukan/Dihapus dari Server
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } tidak dapat mengirim notifikasi di: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Mata uang hadiah tidak ditemukan di konfigurasi mata uang (hadiah tidak akan diberikan): { $currencies }
 config-wizard-shops = {"**"}Toko{"**"}
 config-wizard-shops-count = - Toko yang Dikonfigurasi: { $count }
 config-wizard-shops-more = - ...dan { $count } lagi

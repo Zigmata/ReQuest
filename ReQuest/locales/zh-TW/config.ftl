@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ 玩家獲得角色扮演獎勵�
 config-wizard-rp-notify-no-channel = - ⚠️ 已選擇紀錄頻道模式，但尚未設定通知頻道。
 config-wizard-rp-notify-channel-not-found = - ⚠️ 通知頻道在伺服器中找不到/已刪除
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } 無法在以下頻道發佈通知：{ $channels }
+config-wizard-rp-invalid-currency = - ⚠️ 貨幣設定中找不到以下獎勵貨幣（獎勵將不會發放）：{ $currencies }
 config-wizard-shops = {"**"}商店{"**"}
 config-wizard-shops-count = - 已設定商店：{ $count }
 config-wizard-shops-more = - ⋯以及其他 { $count } 間

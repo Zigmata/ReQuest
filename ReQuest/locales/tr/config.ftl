@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ Oyunculara rol yapma ödülü k
 config-wizard-rp-notify-no-channel = - ⚠️ Günlük Kanalı modu seçili, ancak bir bildirim kanalı yapılandırılmamış.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Bildirim Kanalı Bulunamadı/Sunucudan Silindi
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } şu kanallarda bildirim yayınlayamıyor: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Ödül para birimleri para birimi yapılandırmasında bulunamadı (ödüller verilmeyecek): { $currencies }
 config-wizard-shops = {"**"}Mağazalar{"**"}
 config-wizard-shops-count = - Yapılandırılmış Mağazalar: { $count }
 config-wizard-shops-more = - ...ve { $count } tane daha

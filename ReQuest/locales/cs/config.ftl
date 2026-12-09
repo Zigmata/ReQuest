@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ Hráči nejsou upozorňováni, 
 config-wizard-rp-notify-no-channel = - ⚠️ Je vybrán režim kanálu protokolu, ale není nakonfigurován žádný kanál oznámení.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Kanál oznámení nebyl nalezen / byl smazán ze serveru
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } nemůže zveřejňovat oznámení v: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Měny odměn nebyly nalezeny v nastavení měn (odměny nebudou uděleny): { $currencies }
 config-wizard-shops = {"**"}Obchody{"**"}
 config-wizard-shops-count = - Nakonfigurované obchody: { $count }
 config-wizard-shops-more = - ...a dalších { $count }

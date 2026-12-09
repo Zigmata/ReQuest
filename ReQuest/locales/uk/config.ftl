@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ Гравці не отриму�
 config-wizard-rp-notify-no-channel = - ⚠️ Обрано режим «Канал журналу», але канал сповіщень не налаштовано.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Канал сповіщень не знайдено/видалено з сервера
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } не може надсилати сповіщення в: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Валюти нагород не знайдено в налаштуваннях валют (нагороди не буде видано): { $currencies }
 config-wizard-shops = {"**"}Магазини{"**"}
 config-wizard-shops-count = - Налаштовані магазини: { $count }
 config-wizard-shops-more = - ...та ще { $count }

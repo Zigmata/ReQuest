@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ Gracze nie są powiadamiani o o
 config-wizard-rp-notify-no-channel = - ⚠️ Wybrano tryb kanału dziennika, ale nie skonfigurowano kanału powiadomień.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Kanał powiadomień nie znaleziony/usunięty z serwera
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } nie może publikować powiadomień na kanałach: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Waluty nagród nie zostały znalezione w konfiguracji walut (nagrody nie zostaną przyznane): { $currencies }
 config-wizard-shops = {"**"}Sklepy{"**"}
 config-wizard-shops-count = - Skonfigurowane sklepy: { $count }
 config-wizard-shops-more = - ...i jeszcze { $count }

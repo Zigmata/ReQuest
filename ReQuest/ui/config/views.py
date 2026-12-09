@@ -32,7 +32,8 @@ from ReQuest.utilities.constants import (
 )
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE
 from ReQuest.utilities.currency import (
-    format_complex_cost, format_price_string, format_consolidated_totals, consolidate_currency_totals
+    format_complex_cost, format_price_string, format_consolidated_totals, consolidate_currency_totals,
+    find_currency_or_denomination
 )
 from ReQuest.utilities.db_cache import get_cached_data, encode_mongo_key, decode_mongo_key, get_xp_config
 from ReQuest.utilities.discord_utils import strip_id, escape_markdown, truncate_text
@@ -788,6 +789,28 @@ class ConfigWizardView(LocaleLayoutView):
 
         return report_lines
 
+    def _format_rp_currency_reward_report(self, roleplay_config, currency_config) -> List[str]:
+        """
+        Returns a warning listing rp currency rewards that do not match any configured currency or denomination.
+        """
+        config = roleplay_config or {}
+        if not config.get(RoleplayFields.ENABLED, False):
+            return []
+
+        reward_currency = config.get(RoleplayFields.REWARDS, {}).get(RoleplayFields.CURRENCY, {})
+        invalid_names = [
+            escape_markdown(titlecase(name)) for name in reward_currency
+            if find_currency_or_denomination(currency_config, name)[0] is None
+        ]
+        if not invalid_names:
+            return []
+
+        locale = self.locale
+        currency_list = ', '.join(invalid_names[:3])
+        if len(invalid_names) > 3:
+            currency_list += t(locale, 'config-wizard-escalation-more', count=str(len(invalid_names) - 3))
+        return [t(locale, 'config-wizard-rp-invalid-currency', currencies=currency_list)]
+
     def validate_dashboard_settings(self, wait_list_query, quest_summary_query, gm_rewards_query,
                                     player_xp_query, currency_config, roleplay_config,
                                     shops_config, inventory_config, new_char_shop, static_kits, guild=None):
@@ -838,6 +861,7 @@ class ConfigWizardView(LocaleLayoutView):
             t(locale, 'config-wizard-rp-channels', count=str(len(rp_channels)))
         ]
         roleplay_section_content.extend(self._format_rp_notification_report(guild, roleplay_config))
+        roleplay_section_content.extend(self._format_rp_currency_reward_report(roleplay_config, currency_config))
         components.append({
             'content': '\n'.join(roleplay_section_content),
             'shortcut_button': MenuViewButton(

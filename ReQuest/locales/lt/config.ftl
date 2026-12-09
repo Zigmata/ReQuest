@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ Žaidėjams nepranešama, kai j
 config-wizard-rp-notify-no-channel = - ⚠️ Pasirinktas žurnalo kanalo režimas, bet pranešimų kanalas nesukonfigūruotas.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Pranešimų kanalas nerastas / ištrintas iš serverio
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } negali skelbti pranešimų šiuose kanaluose: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Atlygio valiutos nerastos valiutų nustatymuose (atlygis nebus suteiktas): { $currencies }
 config-wizard-shops = {"**"}Parduotuvės{"**"}
 config-wizard-shops-count = - Sukonfigūruotos parduotuvės: { $count }
 config-wizard-shops-more = - ...ir dar { $count }

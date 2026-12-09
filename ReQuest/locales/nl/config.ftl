@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ Spelers krijgen geen melding wa
 config-wizard-rp-notify-no-channel = - ⚠️ Logkanaalmodus is geselecteerd, maar er is geen meldingskanaal geconfigureerd.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Meldingskanaal niet gevonden/verwijderd van de server
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } kan geen meldingen plaatsen in: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Beloningsvaluta niet gevonden in de valutaconfiguratie (beloningen worden niet toegekend): { $currencies }
 config-wizard-shops = {"**"}Winkels{"**"}
 config-wizard-shops-count = - Geconfigureerde winkels: { $count }
 config-wizard-shops-more = - ...en { $count } meer

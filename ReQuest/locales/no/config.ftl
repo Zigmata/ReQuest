@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ Spillere varsles ikke når de t
 config-wizard-rp-notify-no-channel = - ⚠️ Loggkanal-modus er valgt, men ingen varslingskanal er konfigurert.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Varslingskanal ikke funnet/slettet fra serveren
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } kan ikke publisere varsler i: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Belønningsvalutaer finnes ikke i valutakonfigurasjonen (belønninger blir ikke gitt): { $currencies }
 config-wizard-shops = {"**"}Butikker{"**"}
 config-wizard-shops-count = - Konfigurerte butikker: { $count }
 config-wizard-shops-more = - ...og { $count } til

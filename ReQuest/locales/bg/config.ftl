@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ Играчите не полу�
 config-wizard-rp-notify-no-channel = - ⚠️ Избран е режим „Канал за дневник“, но не е конфигуриран канал за известия.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Каналът за известия не е намерен/изтрит от сървъра
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } не може да публикува известия в: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Валутите за награди не са намерени в настройките за валути (наградите няма да бъдат дадени): { $currencies }
 config-wizard-shops = {"**"}Магазини{"**"}
 config-wizard-shops-count = - Конфигурирани магазини: { $count }
 config-wizard-shops-more = - ...и още { $count }

@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ Οι παίκτες δεν ει
 config-wizard-rp-notify-no-channel = - ⚠️ Έχει επιλεγεί η λειτουργία Καναλιού Καταγραφής, αλλά δεν έχει ρυθμιστεί κανάλι ειδοποιήσεων.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Το Κανάλι Ειδοποιήσεων Δεν Βρέθηκε/Διαγράφηκε από τον Διακομιστή
 config-wizard-rp-notify-blocked-channels = - ⚠️ Ο { $botMention } δεν μπορεί να δημοσιεύσει ειδοποιήσεις σε: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Τα νομίσματα ανταμοιβής δεν βρέθηκαν στη ρύθμιση νομισμάτων (οι ανταμοιβές δεν θα δοθούν): { $currencies }
 config-wizard-shops = {"**"}Καταστήματα{"**"}
 config-wizard-shops-count = - Ρυθμισμένα Καταστήματα: { $count }
 config-wizard-shops-more = - ...και { $count } ακόμη

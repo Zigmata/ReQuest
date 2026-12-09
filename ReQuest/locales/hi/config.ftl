@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ रोलप्ले पुर
 config-wizard-rp-notify-no-channel = - ⚠️ लॉग चैनल मोड चुना गया है, लेकिन कोई सूचना चैनल कॉन्फ़िगर नहीं है।
 config-wizard-rp-notify-channel-not-found = - ⚠️ सूचना चैनल सर्वर से नहीं मिला/हटा दिया गया
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } इन चैनलों में सूचनाएँ पोस्ट नहीं कर सकता: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ इनाम मुद्राएँ मुद्रा कॉन्फ़िगरेशन में नहीं मिलीं (इनाम नहीं दिए जाएँगे): { $currencies }
 config-wizard-shops = {"**"}दुकानें{"**"}
 config-wizard-shops-count = - कॉन्फ़िगर की गई दुकानें: { $count }
 config-wizard-shops-more = - ...और { $count } अन्य

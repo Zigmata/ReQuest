@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ A játékosok nem kapnak értes
 config-wizard-rp-notify-no-channel = - ⚠️ Naplócsatorna mód van kiválasztva, de nincs értesítési csatorna konfigurálva.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Az értesítési csatorna nem található/törölve lett a szerverről
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } nem tud értesítéseket közzétenni itt: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ A jutalompénznemek nem találhatók a pénznembeállításokban (a jutalmak nem lesznek kiosztva): { $currencies }
 config-wizard-shops = {"**"}Boltok{"**"}
 config-wizard-shops-count = - Konfigurált boltok: { $count }
 config-wizard-shops-more = - ...és még { $count } további

@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ Jucătorii nu sunt notificați 
 config-wizard-rp-notify-no-channel = - ⚠️ Modul Canal de jurnal este selectat, dar nu este configurat niciun canal de notificări.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Canalul de notificări nu a fost găsit/a fost șters de pe server
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } nu poate publica notificări în: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Monedele recompenselor nu au fost găsite în configurația monedelor (recompensele nu vor fi acordate): { $currencies }
 config-wizard-shops = {"**"}Magazine{"**"}
 config-wizard-shops-count = - Magazine configurate: { $count }
 config-wizard-shops-more = - ...și încă { $count }

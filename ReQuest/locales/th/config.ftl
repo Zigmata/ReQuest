@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ ผู้เล่นจะไ�
 config-wizard-rp-notify-no-channel = - ⚠️ เลือกโหมดช่องบันทึกแล้ว แต่ยังไม่ได้ตั้งค่าช่องการแจ้งเตือน
 config-wizard-rp-notify-channel-not-found = - ⚠️ ช่องการแจ้งเตือนไม่พบ/ถูกลบจากเซิร์ฟเวอร์
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } ไม่สามารถโพสต์การแจ้งเตือนใน: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ ไม่พบสกุลเงินรางวัลในการตั้งค่าสกุลเงิน (จะไม่มีการมอบรางวัล): { $currencies }
 config-wizard-shops = {"**"}ร้านค้า{"**"}
 config-wizard-shops-count = - ร้านค้าที่ตั้งค่า: { $count }
 config-wizard-shops-more = - ...และอีก { $count } ร้าน

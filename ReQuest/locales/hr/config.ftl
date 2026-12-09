@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ Igrači ne dobivaju obavijest k
 config-wizard-rp-notify-no-channel = - ⚠️ Odabran je način kanala dnevnika, ali kanal obavijesti nije konfiguriran.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Kanal obavijesti nije pronađen/obrisan s poslužitelja
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } ne može objavljivati obavijesti u: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Valute nagrada nisu pronađene u postavkama valuta (nagrade neće biti dodijeljene): { $currencies }
 config-wizard-shops = {"**"}Trgovine{"**"}
 config-wizard-shops-count = - Konfigurirane trgovine: { $count }
 config-wizard-shops-more = - ...i još { $count }

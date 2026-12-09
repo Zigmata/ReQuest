@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ 플레이어가 롤플레이 �
 config-wizard-rp-notify-no-channel = - ⚠️ 기록 채널 모드가 선택되었지만 알림 채널이 설정되지 않았습니다.
 config-wizard-rp-notify-channel-not-found = - ⚠️ 알림 채널을 서버에서 찾을 수 없거나 삭제되었습니다
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention }이(가) 다음 채널에 알림을 게시할 수 없습니다: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ 화폐 설정에서 찾을 수 없는 보상 화폐 (보상이 지급되지 않음): { $currencies }
 config-wizard-shops = {"**"}상점{"**"}
 config-wizard-shops-count = - 설정된 상점: { $count }
 config-wizard-shops-more = - ...외 { $count }개 더

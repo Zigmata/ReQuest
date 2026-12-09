@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ Người chơi không được 
 config-wizard-rp-notify-no-channel = - ⚠️ Đã chọn chế độ Kênh nhật ký nhưng chưa cấu hình kênh thông báo.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Kênh thông báo không tìm thấy/Đã bị xóa khỏi máy chủ
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } không thể đăng thông báo trong: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Không tìm thấy loại tiền thưởng trong cấu hình tiền tệ (phần thưởng sẽ không được trao): { $currencies }
 config-wizard-shops = {"**"}Cửa hàng{"**"}
 config-wizard-shops-count = - Cửa hàng đã cấu hình: { $count }
 config-wizard-shops-more = - ...và { $count } nữa

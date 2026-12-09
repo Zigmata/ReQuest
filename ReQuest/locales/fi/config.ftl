@@ -543,6 +543,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ Pelaajille ei ilmoiteta, kun he
 config-wizard-rp-notify-no-channel = - ⚠️ Lokikanavatila on valittu, mutta ilmoituskanavaa ei ole määritetty.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Ilmoituskanavaa ei löydy / poistettu palvelimelta
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } ei voi lähettää ilmoituksia kanaville: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Palkintovaluuttoja ei löydy valuuttamäärityksistä (palkintoja ei jaeta): { $currencies }
 config-wizard-shops = {"**"}Kaupat{"**"}
 config-wizard-shops-count = - Määritetyt kaupat: { $count }
 config-wizard-shops-more = - ...ja { $count } lisää

@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ Spieler werden nicht benachrich
 config-wizard-rp-notify-no-channel = - ⚠️ Der Modus Protokollkanal ist ausgewählt, aber es ist kein Benachrichtigungskanal konfiguriert.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Benachrichtigungskanal nicht gefunden/vom Server gelöscht
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } kann keine Benachrichtigungen posten in: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Belohnungswährungen nicht in der Währungskonfiguration gefunden (Belohnungen werden nicht vergeben): { $currencies }
 config-wizard-shops = {"**"}Shops{"**"}
 config-wizard-shops-count = - Konfigurierte Shops: { $count }
 config-wizard-shops-more = - ...und { $count } weitere

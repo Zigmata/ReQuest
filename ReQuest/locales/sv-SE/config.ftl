@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ Spelare aviseras inte när de t
 config-wizard-rp-notify-no-channel = - ⚠️ Loggkanalsläget är valt, men ingen aviseringskanal är konfigurerad.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Aviseringskanal hittades inte/raderad från servern
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } kan inte publicera aviseringar i: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Belöningsvalutor hittades inte i valutakonfigurationen (belöningar delas inte ut): { $currencies }
 config-wizard-shops = {"**"}Butiker{"**"}
 config-wizard-shops-count = - Konfigurerade butiker: { $count }
 config-wizard-shops-more = - ...och { $count } till

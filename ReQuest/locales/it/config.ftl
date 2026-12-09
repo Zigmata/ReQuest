@@ -542,6 +542,7 @@ config-wizard-rp-notify-disabled-hint = - ℹ️ I giocatori non vengono avvisat
 config-wizard-rp-notify-no-channel = - ⚠️ È selezionata la modalità Canale log, ma non è configurato alcun canale notifiche.
 config-wizard-rp-notify-channel-not-found = - ⚠️ Canale notifiche non trovato/eliminato dal server
 config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } non può pubblicare notifiche in: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Valute di ricompensa non trovate nella configurazione delle valute (le ricompense non verranno assegnate): { $currencies }
 config-wizard-shops = {"**"}Negozi{"**"}
 config-wizard-shops-count = - Negozi configurati: { $count }
 config-wizard-shops-more = - ...e altri { $count }
