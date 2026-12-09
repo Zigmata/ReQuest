@@ -75,6 +75,7 @@ config-btn-configure-quests = 配置 Quest
 config-btn-configure-players = 配置玩家
 config-btn-configure-currency = 配置货币
 config-btn-configure-rp-rewards = 配置角色扮演奖励
+config-btn-rp-notification-timeout = 消息超时
 config-btn-configure-shops = 配置商店
 config-btn-new-char-setup = 新角色设置
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = 最短消息长度必须是非负整数。
 config-error-cooldown-invalid = 冷却时间必须是非负整数。
 config-error-threshold-invalid = 消息阈值必须是正整数。
 config-error-frequency-invalid = 频率必须是正整数。
+config-modal-title-rp-notification-timeout = 频道内消息超时
+config-modal-label-rp-notification-timeout = 超时时间（秒）（0 = 永不删除）
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = 消息超时必须是 0 到 999 之间的整数。
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = 配置角色扮演奖励
@@ -351,6 +356,16 @@ config-select-option-scheduled = 定时
 config-select-desc-scheduled = 在指定重置周期内发放一次奖励。
 config-select-option-accrued = 累积
 config-select-desc-accrued = 根据指定的活动水平重复发放奖励。
+config-select-placeholder-rp-notification-mode = 选择通知模式
+config-select-option-rp-notify-disabled = 已禁用
+config-select-desc-rp-notify-disabled = 静默发放奖励。
+config-select-option-rp-notify-channel = 频道内
+config-select-desc-rp-notify-channel = 回复获得奖励的消息。
+config-select-option-rp-notify-log = 日志频道
+config-select-desc-rp-notify-log = 将所有奖励通知发布到同一个频道。
+config-select-option-rp-notify-both = 两者
+config-select-desc-rp-notify-both = 在频道内回复并发布到日志频道。
+config-select-placeholder-rp-notification-channel = 选择通知日志频道
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = 选择重置周期
@@ -521,6 +536,13 @@ config-wizard-rp-rewards = {"**"}角色扮演奖励{"**"}
 config-wizard-rp-status = - 状态：{ $status }
 config-wizard-rp-mode = - 模式：{ $mode }
 config-wizard-rp-channels = - 监控频道：{ $count }
+config-wizard-rp-notifications = - 奖励通知：{ $mode }
+config-wizard-rp-notify-channel = - 通知频道：{ $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ 玩家获得角色扮演奖励时不会收到通知。
+config-wizard-rp-notify-no-channel = - ⚠️ 已选择日志频道模式，但未配置通知频道。
+config-wizard-rp-notify-channel-not-found = - ⚠️ 通知频道未找到/已从服务器删除
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } 无法在以下频道发布通知：{ $channels }
+config-wizard-rp-invalid-currency = - ⚠️ 货币配置中找不到以下奖励货币（奖励将不会发放）：{ $currencies }
 config-wizard-shops = {"**"}商店{"**"}
 config-wizard-shops-count = - 已配置的商店：{ $count }
 config-wizard-shops-more = - ...以及其他 { $count } 个
@@ -812,6 +834,13 @@ config-msg-rp-no-rewards = 未配置。
 config-label-rp-experience = {"**"}经验值：{"**"} { $xp }
 config-label-rp-items = {"**"}物品：{"**"}
 config-label-rp-currency = {"**"}货币：{"**"}
+
+config-label-rp-notifications = {"**"}奖励通知：{"**"} { $mode }
+config-desc-rp-notifications = 当玩家获得角色扮演奖励时通知他们，可在获得奖励的频道中通知，也可在专用日志频道中通知。
+config-label-rp-notification-channel = {"**"}通知频道：{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}频道内消息超时：{"**"} { $seconds } 秒
+config-label-rp-notification-timeout-persist = {"**"}频道内消息超时：{"**"} 无（保留消息）
+config-msg-rp-notification-channel-none = ⚠️ 未配置。选择频道之前不会发送通知。
 
 ## Language View
 config-title-language = {"**"}服务器配置 - 语言{"**"}

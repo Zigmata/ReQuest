@@ -256,6 +256,13 @@ player-embed-field-item = Przedmiot
 player-embed-field-quantity = Ilość
 player-embed-footer-transaction-id = ID transakcji: { $transactionId }
 
+player-rp-reward-title = {"**"}Nagrody za odgrywanie ról{"**"}
+player-rp-reward-recipient = Postać {"**"}{ $characterName }{"**"} gracza { $userMention } otrzymała:
+player-rp-reward-experience = {"**"}Doświadczenie:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Przedmioty{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Waluta:{"**"}
+player-rp-reward-next-reset = -# Następna nagroda dostępna { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Gracz, z którym próbujesz handlować, nie ma postaci!
 player-error-trade-no-active = Gracz, z którym próbujesz handlować, nie ma aktywnej postaci na tym serwerze!

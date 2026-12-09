@@ -3,7 +3,8 @@ import logging
 import discord
 from discord.ui import Select, RoleSelect, ChannelSelect
 
-from ReQuest.ui.common.enums import InventoryType, QuestRoleMode, RoleplayMode, ScheduleType, DayOfWeek
+from ReQuest.ui.common.enums import (InventoryType, QuestRoleMode, RoleplayMode, RoleplayNotificationMode,
+                                     ScheduleType, DayOfWeek)
 from ReQuest.ui.info.selects import (LOCALE_LABELS, LOCALE_DESCRIPTIONS, LOCALE_EMOJI,
                                      LOCALES_PER_PAGE, get_config_locale_total_pages)
 from ReQuest.utilities.constants import (ConfigFields, CommonFields, RoleplayFields,
@@ -492,6 +493,92 @@ class RoleplayResetTimeSelect(Select):
                             int(self.values[0])
                     }
                 }
+            )
+            await setup_view(self.calling_view, interaction)
+            await interaction.edit_original_response(view=self.calling_view)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+
+RP_NOTIFICATION_MODE_LABELS = {
+    RoleplayNotificationMode.DISABLED.value: 'config-select-option-rp-notify-disabled',
+    RoleplayNotificationMode.CHANNEL.value: 'config-select-option-rp-notify-channel',
+    RoleplayNotificationMode.LOG.value: 'config-select-option-rp-notify-log',
+    RoleplayNotificationMode.BOTH.value: 'config-select-option-rp-notify-both',
+}
+
+RP_NOTIFICATION_MODE_DESCRIPTIONS = {
+    RoleplayNotificationMode.DISABLED.value: 'config-select-desc-rp-notify-disabled',
+    RoleplayNotificationMode.CHANNEL.value: 'config-select-desc-rp-notify-channel',
+    RoleplayNotificationMode.LOG.value: 'config-select-desc-rp-notify-log',
+    RoleplayNotificationMode.BOTH.value: 'config-select-desc-rp-notify-both',
+}
+
+
+class RoleplayNotificationModeSelect(Select):
+    def __init__(self, calling_view):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        _label = DiscordLimits.STRING_SELECT_OPTION_LABEL
+        _desc = DiscordLimits.STRING_SELECT_OPTION_DESCRIPTION
+        current_mode = (getattr(calling_view, 'config', None) or {}).get(
+            RoleplayFields.NOTIFICATION_MODE, RoleplayNotificationMode.DISABLED.value
+        )
+        super().__init__(
+            placeholder=t(
+                locale, 'config-select-placeholder-rp-notification-mode'
+            )[:DiscordLimits.SELECT_PLACEHOLDER],
+            options=[
+                discord.SelectOption(
+                    label=t(locale, RP_NOTIFICATION_MODE_LABELS[mode.value])[:_label],
+                    value=mode.value,
+                    description=t(locale, RP_NOTIFICATION_MODE_DESCRIPTIONS[mode.value])[:_desc],
+                    default=(mode.value == current_mode)
+                )
+                for mode in RoleplayNotificationMode
+            ],
+            custom_id='rp_notification_mode_select'
+        )
+        self.calling_view = calling_view
+
+    async def callback(self, interaction: discord.Interaction):
+        try:
+            await interaction.response.defer()
+            bot = interaction.client
+            await update_cached_data(
+                bot=bot,
+                mongo_database=bot.gdb,
+                collection_name=DatabaseCollections.ROLEPLAY_CONFIG,
+                query={'_id': interaction.guild_id},
+                update_data={'$set': {RoleplayFields.NOTIFICATION_MODE: self.values[0]}}
+            )
+            await setup_view(self.calling_view, interaction)
+            await interaction.edit_original_response(view=self.calling_view)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+
+class RoleplayNotificationChannelSelect(ChannelSelect):
+    def __init__(self, calling_view):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        super().__init__(
+            channel_types=[discord.ChannelType.text, discord.ChannelType.news],
+            placeholder=t(
+                locale, 'config-select-placeholder-rp-notification-channel'
+            )[:DiscordLimits.SELECT_PLACEHOLDER],
+            custom_id='rp_notification_channel_select'
+        )
+        self.calling_view = calling_view
+
+    async def callback(self, interaction: discord.Interaction):
+        try:
+            await interaction.response.defer()
+            bot = interaction.client
+            await update_cached_data(
+                bot=bot,
+                mongo_database=bot.gdb,
+                collection_name=DatabaseCollections.ROLEPLAY_CONFIG,
+                query={'_id': interaction.guild_id},
+                update_data={'$set': {RoleplayFields.NOTIFICATION_CHANNEL: str(self.values[0].id)}}
             )
             await setup_view(self.calling_view, interaction)
             await interaction.edit_original_response(view=self.calling_view)

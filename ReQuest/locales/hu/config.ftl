@@ -75,6 +75,7 @@ config-btn-configure-quests = Questek beállítása
 config-btn-configure-players = Játékosok beállítása
 config-btn-configure-currency = Valuta beállítása
 config-btn-configure-rp-rewards = RP jutalmak beállítása
+config-btn-rp-notification-timeout = Üzenet időkorlátja
 config-btn-configure-shops = Boltok beállítása
 config-btn-new-char-setup = Új karakter beáll.
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = A minimális üzenethossznak nemnegatív egés
 config-error-cooldown-invalid = A lehűlési időnek nemnegatív egész számnak kell lennie.
 config-error-threshold-invalid = Az üzenetküszöbnek pozitív egész számnak kell lennie.
 config-error-frequency-invalid = A gyakoriságnak pozitív egész számnak kell lennie.
+config-modal-title-rp-notification-timeout = Csatornán belüli üzenetek időkorlátja
+config-modal-label-rp-notification-timeout = Időkorlát másodpercben (0 = soha ne törölje)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Az üzenet időkorlátjának 0 és 999 közötti egész számnak kell lennie.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Szerepjáték jutalmak beállítása
@@ -351,6 +356,16 @@ config-select-option-scheduled = Ütemezett
 config-select-desc-scheduled = A jutalmak a megadott visszaállítási időszakon belül egyszer kerülnek kiosztásra.
 config-select-option-accrued = Gyűjtött
 config-select-desc-accrued = A jutalmak ismételten kiosztásra kerülnek a megadott aktivitási szintek alapján.
+config-select-placeholder-rp-notification-mode = Válassz értesítési módot
+config-select-option-rp-notify-disabled = Letiltva
+config-select-desc-rp-notify-disabled = A jutalmak értesítés nélkül kerülnek kiosztásra.
+config-select-option-rp-notify-channel = Csatornán belül
+config-select-desc-rp-notify-channel = Válasz a jutalmazott üzenetre.
+config-select-option-rp-notify-log = Naplócsatorna
+config-select-desc-rp-notify-log = Minden jutalomértesítés közzététele egyetlen csatornában.
+config-select-option-rp-notify-both = Mindkettő
+config-select-desc-rp-notify-both = Válasz a csatornán belül és közzététel a naplócsatornában.
+config-select-placeholder-rp-notification-channel = Válassz értesítési naplócsatornát
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Válaszd ki a visszaállítási időszakot
@@ -521,6 +536,13 @@ config-wizard-rp-rewards = {"**"}Szerepjáték jutalmak{"**"}
 config-wizard-rp-status = - Állapot: { $status }
 config-wizard-rp-mode = - Mód: { $mode }
 config-wizard-rp-channels = - Figyelt csatornák: { $count }
+config-wizard-rp-notifications = - Jutalomértesítések: { $mode }
+config-wizard-rp-notify-channel = - Értesítési csatorna: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ A játékosok nem kapnak értesítést, amikor szerepjáték jutalmat szereznek.
+config-wizard-rp-notify-no-channel = - ⚠️ Naplócsatorna mód van kiválasztva, de nincs értesítési csatorna konfigurálva.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Az értesítési csatorna nem található/törölve lett a szerverről
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } nem tud értesítéseket közzétenni itt: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ A jutalompénznemek nem találhatók a pénznembeállításokban (a jutalmak nem lesznek kiosztva): { $currencies }
 config-wizard-shops = {"**"}Boltok{"**"}
 config-wizard-shops-count = - Konfigurált boltok: { $count }
 config-wizard-shops-more = - ...és még { $count } további
@@ -813,6 +835,13 @@ config-msg-rp-no-rewards = Nincs konfigurálva.
 config-label-rp-experience = {"**"}Tapasztalat:{"**"} { $xp }
 config-label-rp-items = {"**"}Tárgyak:{"**"}
 config-label-rp-currency = {"**"}Valuta:{"**"}
+
+config-label-rp-notifications = {"**"}Jutalomértesítések:{"**"} { $mode }
+config-desc-rp-notifications = Értesítsd a játékosokat, amikor szerepjáték jutalmat szereznek, akár abban a csatornában, ahol szerezték, akár egy dedikált naplócsatornában.
+config-label-rp-notification-channel = {"**"}Értesítési csatorna:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Csatornán belüli üzenetek időkorlátja:{"**"} { $seconds } másodperc
+config-label-rp-notification-timeout-persist = {"**"}Csatornán belüli üzenetek időkorlátja:{"**"} Nincs (az üzenetek megmaradnak)
+config-msg-rp-notification-channel-none = ⚠️ Nincs konfigurálva. Amíg nincs kiválasztva csatorna, nem kerülnek kiküldésre értesítések.
 
 ## Language View
 config-title-language = {"**"}Szerver konfiguráció - Nyelv{"**"}

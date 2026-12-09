@@ -75,6 +75,7 @@ config-btn-configure-quests = Quest 설정
 config-btn-configure-players = 플레이어 설정
 config-btn-configure-currency = 화폐 설정
 config-btn-configure-rp-rewards = RP 보상 설정
+config-btn-rp-notification-timeout = 메시지 시간 제한
 config-btn-configure-shops = 상점 설정
 config-btn-new-char-setup = 신규 캐릭터 설정
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = 최소 메시지 길이는 0 이상의 정수�
 config-error-cooldown-invalid = 쿨다운은 0 이상의 정수여야 합니다.
 config-error-threshold-invalid = 메시지 임계값은 양의 정수여야 합니다.
 config-error-frequency-invalid = 빈도는 양의 정수여야 합니다.
+config-modal-title-rp-notification-timeout = 채널 내 메시지 시간 제한
+config-modal-label-rp-notification-timeout = 시간 제한(초) (0 = 삭제 안 함)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = 메시지 시간 제한은 0에서 999 사이의 정수여야 합니다.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = 롤플레이 보상 설정
@@ -351,6 +356,16 @@ config-select-option-scheduled = 예약
 config-select-desc-scheduled = 지정된 초기화 기간 내에 보상이 한 번 지급됩니다.
 config-select-option-accrued = 누적
 config-select-desc-accrued = 지정된 활동 수준에 따라 보상이 반복적으로 지급됩니다.
+config-select-placeholder-rp-notification-mode = 알림 모드 선택
+config-select-option-rp-notify-disabled = 비활성화
+config-select-desc-rp-notify-disabled = 보상이 알림 없이 지급됩니다.
+config-select-option-rp-notify-channel = 채널 내
+config-select-desc-rp-notify-channel = 보상을 받은 메시지에 답장합니다.
+config-select-option-rp-notify-log = 기록 채널
+config-select-desc-rp-notify-log = 모든 보상 알림을 하나의 채널에 게시합니다.
+config-select-option-rp-notify-both = 둘 다
+config-select-desc-rp-notify-both = 채널 내에 답장하고 기록 채널에도 게시합니다.
+config-select-placeholder-rp-notification-channel = 알림 기록 채널 선택
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = 초기화 기간을 선택하세요
@@ -521,6 +536,13 @@ config-wizard-rp-rewards = {"**"}롤플레이 보상{"**"}
 config-wizard-rp-status = - 상태: { $status }
 config-wizard-rp-mode = - 모드: { $mode }
 config-wizard-rp-channels = - 모니터링 채널: { $count }
+config-wizard-rp-notifications = - 보상 알림: { $mode }
+config-wizard-rp-notify-channel = - 알림 채널: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ 플레이어가 롤플레이 보상을 받아도 알림이 전송되지 않습니다.
+config-wizard-rp-notify-no-channel = - ⚠️ 기록 채널 모드가 선택되었지만 알림 채널이 설정되지 않았습니다.
+config-wizard-rp-notify-channel-not-found = - ⚠️ 알림 채널을 서버에서 찾을 수 없거나 삭제되었습니다
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention }이(가) 다음 채널에 알림을 게시할 수 없습니다: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ 화폐 설정에서 찾을 수 없는 보상 화폐 (보상이 지급되지 않음): { $currencies }
 config-wizard-shops = {"**"}상점{"**"}
 config-wizard-shops-count = - 설정된 상점: { $count }
 config-wizard-shops-more = - ...외 { $count }개 더
@@ -813,6 +835,13 @@ config-msg-rp-no-rewards = 설정된 보상이 없습니다.
 config-label-rp-experience = {"**"}경험치:{"**"} { $xp }
 config-label-rp-items = {"**"}아이템:{"**"}
 config-label-rp-currency = {"**"}화폐:{"**"}
+
+config-label-rp-notifications = {"**"}보상 알림:{"**"} { $mode }
+config-desc-rp-notifications = 플레이어가 롤플레이 보상을 받으면 보상을 받은 채널 또는 전용 기록 채널에서 알림을 보냅니다.
+config-label-rp-notification-channel = {"**"}알림 채널:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}채널 내 메시지 시간 제한:{"**"} { $seconds }초
+config-label-rp-notification-timeout-persist = {"**"}채널 내 메시지 시간 제한:{"**"} 없음 (메시지가 유지됩니다)
+config-msg-rp-notification-channel-none = ⚠️ 미설정. 채널을 선택하기 전까지 알림이 전송되지 않습니다.
 
 ## 언어 뷰
 config-title-language = {"**"}서버 설정 - 언어{"**"}

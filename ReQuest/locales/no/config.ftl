@@ -75,6 +75,7 @@ config-btn-configure-quests = Konfigurer quester
 config-btn-configure-players = Konfigurer spillere
 config-btn-configure-currency = Konfigurer valuta
 config-btn-configure-rp-rewards = Konfigurer RP-belønninger
+config-btn-rp-notification-timeout = Tidsgrense for meldinger
 config-btn-configure-shops = Konfigurer butikker
 config-btn-new-char-setup = Oppsett ny karakter
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = Minimum meldingslengde må være et ikke-negat
 config-error-cooldown-invalid = Nedkjøling må være et ikke-negativt heltall.
 config-error-threshold-invalid = Meldingsterskel må være et positivt heltall.
 config-error-frequency-invalid = Frekvens må være et positivt heltall.
+config-modal-title-rp-notification-timeout = Tidsgrense for meldinger i kanalen
+config-modal-label-rp-notification-timeout = Tidsgrense i sekunder (0 = slett aldri)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Tidsgrensen for meldinger må være et heltall fra 0 til 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Konfigurer rollespillbelønninger
@@ -351,6 +356,16 @@ config-select-option-scheduled = Planlagt
 config-select-desc-scheduled = Belønninger gis én gang innenfor en angitt tilbakestillingsperiode.
 config-select-option-accrued = Opptjent
 config-select-desc-accrued = Belønninger gis gjentatte ganger basert på angitte aktivitetsnivåer.
+config-select-placeholder-rp-notification-mode = Velg varslingsmodus
+config-select-option-rp-notify-disabled = Deaktivert
+config-select-desc-rp-notify-disabled = Belønninger gis uten varsel.
+config-select-option-rp-notify-channel = I kanalen
+config-select-desc-rp-notify-channel = Svar på den belønnede meldingen.
+config-select-option-rp-notify-log = Loggkanal
+config-select-desc-rp-notify-log = Publiser alle belønningsvarsler i én kanal.
+config-select-option-rp-notify-both = Begge
+config-select-desc-rp-notify-both = Svar i kanalen og publiser i loggkanalen.
+config-select-placeholder-rp-notification-channel = Velg loggkanal for varsler
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Velg tilbakestillingsperiode
@@ -521,6 +536,13 @@ config-wizard-rp-rewards = {"**"}Rollespillbelønninger{"**"}
 config-wizard-rp-status = - Status: { $status }
 config-wizard-rp-mode = - Modus: { $mode }
 config-wizard-rp-channels = - Overvåkede kanaler: { $count }
+config-wizard-rp-notifications = - Belønningsvarsler: { $mode }
+config-wizard-rp-notify-channel = - Varslingskanal: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Spillere varsles ikke når de tjener rollespillbelønninger.
+config-wizard-rp-notify-no-channel = - ⚠️ Loggkanal-modus er valgt, men ingen varslingskanal er konfigurert.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Varslingskanal ikke funnet/slettet fra serveren
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } kan ikke publisere varsler i: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Belønningsvalutaer finnes ikke i valutakonfigurasjonen (belønninger blir ikke gitt): { $currencies }
 config-wizard-shops = {"**"}Butikker{"**"}
 config-wizard-shops-count = - Konfigurerte butikker: { $count }
 config-wizard-shops-more = - ...og { $count } til
@@ -813,6 +835,13 @@ config-msg-rp-no-rewards = Ingen konfigurert.
 config-label-rp-experience = {"**"}Erfaring:{"**"} { $xp }
 config-label-rp-items = {"**"}Gjenstander:{"**"}
 config-label-rp-currency = {"**"}Valuta:{"**"}
+
+config-label-rp-notifications = {"**"}Belønningsvarsler:{"**"} { $mode }
+config-desc-rp-notifications = Varsle spillere når de tjener rollespillbelønninger, enten i kanalen der de ble opptjent eller i en egen loggkanal.
+config-label-rp-notification-channel = {"**"}Varslingskanal:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Tidsgrense for meldinger i kanalen:{"**"} { $seconds } sekunder
+config-label-rp-notification-timeout-persist = {"**"}Tidsgrense for meldinger i kanalen:{"**"} Ingen (meldinger beholdes)
+config-msg-rp-notification-channel-none = ⚠️ Ikke konfigurert. Varsler sendes ikke før en kanal er valgt.
 
 ## Language View
 config-title-language = {"**"}Serverkonfigurasjon - Språk{"**"}

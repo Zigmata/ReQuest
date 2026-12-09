@@ -172,6 +172,16 @@ def strip_id(mention: str) -> int:
     return parsed_id
 
 
+def get_guild_channel(guild: discord.Guild, channel_id):
+    """
+    Returns the cached guild channel for a stored channel ID, or None if the ID is missing, malformed, or not found.
+    """
+    try:
+        return guild.get_channel(int(channel_id))
+    except (TypeError, ValueError):
+        return None
+
+
 def truncate_text(text: str, max_length: int) -> str:
     """Truncates text to max_length, appending '...' if truncated."""
     if not text:

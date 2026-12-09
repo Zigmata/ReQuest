@@ -256,6 +256,13 @@ player-embed-field-item = アイテム
 player-embed-field-quantity = 数量
 player-embed-footer-transaction-id = 取引 ID: { $transactionId }
 
+player-rp-reward-title = {"**"}ロールプレイ報酬{"**"}
+player-rp-reward-recipient = { $userMention } のキャラクター {"**"}{ $characterName }{"**"} が受け取りました:
+player-rp-reward-experience = {"**"}経験値:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}アイテム{"**"}（{ $location }）:
+player-rp-reward-currency = {"**"}通貨:{"**"}
+player-rp-reward-next-reset = -# 次の報酬は { $time } に獲得可能 ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = トレード相手にはキャラクターがいません！
 player-error-trade-no-active = トレード相手にはこのサーバーで有効なキャラクターがいません！

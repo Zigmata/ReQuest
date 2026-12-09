@@ -75,6 +75,7 @@ config-btn-configure-quests = Cấu hình Quest
 config-btn-configure-players = Cấu hình người chơi
 config-btn-configure-currency = Cấu hình tiền tệ
 config-btn-configure-rp-rewards = Cấu hình phần thưởng RP
+config-btn-rp-notification-timeout = Thời gian tự xóa tin nhắn
 config-btn-configure-shops = Cấu hình cửa hàng
 config-btn-new-char-setup = Thiết lập nhân vật mới
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = Độ dài tin nhắn tối thiểu phải là
 config-error-cooldown-invalid = Thời gian chờ phải là số nguyên không âm.
 config-error-threshold-invalid = Ngưỡng tin nhắn phải là số nguyên dương.
 config-error-frequency-invalid = Tần suất phải là số nguyên dương.
+config-modal-title-rp-notification-timeout = Thời gian tự xóa tin nhắn trong kênh
+config-modal-label-rp-notification-timeout = Số giây trước khi xóa (0 = không bao giờ xóa)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Thời gian tự xóa tin nhắn phải là số nguyên từ 0 đến 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Cấu hình phần thưởng nhập vai
@@ -351,6 +356,16 @@ config-select-option-scheduled = Theo lịch
 config-select-desc-scheduled = Phần thưởng được cấp một lần trong khoảng thời gian đặt lại nhất định.
 config-select-option-accrued = Tích lũy
 config-select-desc-accrued = Phần thưởng được cấp lặp lại dựa trên mức hoạt động nhất định.
+config-select-placeholder-rp-notification-mode = Chọn chế độ thông báo
+config-select-option-rp-notify-disabled = Đã tắt
+config-select-desc-rp-notify-disabled = Phần thưởng được cấp mà không thông báo.
+config-select-option-rp-notify-channel = Trong kênh
+config-select-desc-rp-notify-channel = Trả lời tin nhắn được thưởng.
+config-select-option-rp-notify-log = Kênh nhật ký
+config-select-desc-rp-notify-log = Đăng tất cả thông báo phần thưởng vào một kênh duy nhất.
+config-select-option-rp-notify-both = Cả hai
+config-select-desc-rp-notify-both = Trả lời trong kênh và đăng vào kênh nhật ký.
+config-select-placeholder-rp-notification-channel = Chọn kênh nhật ký thông báo
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Chọn chu kỳ đặt lại
@@ -521,6 +536,13 @@ config-wizard-rp-rewards = {"**"}Phần thưởng nhập vai{"**"}
 config-wizard-rp-status = - Trạng thái: { $status }
 config-wizard-rp-mode = - Chế độ: { $mode }
 config-wizard-rp-channels = - Kênh được giám sát: { $count }
+config-wizard-rp-notifications = - Thông báo phần thưởng: { $mode }
+config-wizard-rp-notify-channel = - Kênh thông báo: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Người chơi không được thông báo khi nhận phần thưởng nhập vai.
+config-wizard-rp-notify-no-channel = - ⚠️ Đã chọn chế độ Kênh nhật ký nhưng chưa cấu hình kênh thông báo.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Kênh thông báo không tìm thấy/Đã bị xóa khỏi máy chủ
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } không thể đăng thông báo trong: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Không tìm thấy loại tiền thưởng trong cấu hình tiền tệ (phần thưởng sẽ không được trao): { $currencies }
 config-wizard-shops = {"**"}Cửa hàng{"**"}
 config-wizard-shops-count = - Cửa hàng đã cấu hình: { $count }
 config-wizard-shops-more = - ...và { $count } nữa
@@ -813,6 +835,13 @@ config-msg-rp-no-rewards = Chưa cấu hình.
 config-label-rp-experience = {"**"}Kinh nghiệm:{"**"} { $xp }
 config-label-rp-items = {"**"}Vật phẩm:{"**"}
 config-label-rp-currency = {"**"}Tiền tệ:{"**"}
+
+config-label-rp-notifications = {"**"}Thông báo phần thưởng:{"**"} { $mode }
+config-desc-rp-notifications = Thông báo cho người chơi khi họ nhận phần thưởng nhập vai, ngay trong kênh nơi họ nhận được hoặc trong một kênh nhật ký riêng.
+config-label-rp-notification-channel = {"**"}Kênh thông báo:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Thời gian tự xóa tin nhắn trong kênh:{"**"} { $seconds } giây
+config-label-rp-notification-timeout-persist = {"**"}Thời gian tự xóa tin nhắn trong kênh:{"**"} Không có (tin nhắn được giữ lại)
+config-msg-rp-notification-channel-none = ⚠️ Chưa cấu hình. Thông báo sẽ không được gửi cho đến khi chọn một kênh.
 
 ## Language View
 config-title-language = {"**"}Cấu hình máy chủ - Ngôn ngữ{"**"}

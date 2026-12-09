@@ -256,6 +256,13 @@ player-embed-field-item = वस्तु
 player-embed-field-quantity = मात्रा
 player-embed-footer-transaction-id = लेन-देन ID: { $transactionId }
 
+player-rp-reward-title = {"**"}रोलप्ले पुरस्कार{"**"}
+player-rp-reward-recipient = { $userMention } के चरित्र {"**"}{ $characterName }{"**"} को प्राप्त हुआ:
+player-rp-reward-experience = {"**"}अनुभव:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}वस्तुएँ{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}मुद्रा:{"**"}
+player-rp-reward-next-reset = -# अगला पुरस्कार { $time } ({ $relative }) उपलब्ध होगा
+
 # Trade errors
 player-error-trade-no-characters = जिस खिलाड़ी के साथ आप व्यापार करने का प्रयास कर रहे हैं उसका कोई चरित्र नहीं है!
 player-error-trade-no-active = जिस खिलाड़ी के साथ आप व्यापार करने का प्रयास कर रहे हैं उसका इस सर्वर पर कोई सक्रिय चरित्र नहीं है!

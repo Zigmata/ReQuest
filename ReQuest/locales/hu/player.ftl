@@ -256,6 +256,13 @@ player-embed-field-item = Tárgy
 player-embed-field-quantity = Mennyiség
 player-embed-footer-transaction-id = Tranzakció ID: { $transactionId }
 
+player-rp-reward-title = {"**"}Szerepjáték jutalmak{"**"}
+player-rp-reward-recipient = { $userMention } karaktere, {"**"}{ $characterName }{"**"}, a következőket kapta:
+player-rp-reward-experience = {"**"}Tapasztalat:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Tárgyak{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Valuta:{"**"}
+player-rp-reward-next-reset = -# Következő jutalom elérhető: { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = A játékosnak, akivel kereskedni próbálsz, nincsenek karakterei!
 player-error-trade-no-active = A játékosnak, akivel kereskedni próbálsz, nincs aktív karaktere ezen a szerveren!

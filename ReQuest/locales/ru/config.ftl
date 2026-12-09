@@ -75,6 +75,7 @@ config-btn-configure-quests = Настроить квесты
 config-btn-configure-players = Настроить игроков
 config-btn-configure-currency = Настроить валюту
 config-btn-configure-rp-rewards = Настроить награды за RP
+config-btn-rp-notification-timeout = Тайм-аут сообщений
 config-btn-configure-shops = Настроить магазины
 config-btn-new-char-setup = Настройка нового персонажа
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = Минимальная длина сообще
 config-error-cooldown-invalid = Перезарядка должна быть неотрицательным целым числом.
 config-error-threshold-invalid = Порог сообщений должен быть положительным целым числом.
 config-error-frequency-invalid = Частота должна быть положительным целым числом.
+config-modal-title-rp-notification-timeout = Тайм-аут сообщений в канале
+config-modal-label-rp-notification-timeout = Тайм-аут в секундах (0 = не удалять)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Тайм-аут сообщений должен быть целым числом от 0 до 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Настройка наград за ролевую игру
@@ -351,6 +356,16 @@ config-select-option-scheduled = По расписанию
 config-select-desc-scheduled = Награды выдаются один раз в указанный период сброса.
 config-select-option-accrued = Накопительный
 config-select-desc-accrued = Награды выдаются многократно на основе уровня активности.
+config-select-placeholder-rp-notification-mode = Выберите режим уведомлений
+config-select-option-rp-notify-disabled = Отключено
+config-select-desc-rp-notify-disabled = Награды выдаются без уведомлений.
+config-select-option-rp-notify-channel = В канале
+config-select-desc-rp-notify-channel = Ответ на сообщение, принёсшее награду.
+config-select-option-rp-notify-log = Канал журнала
+config-select-desc-rp-notify-log = Отправлять все уведомления о наградах в один канал.
+config-select-option-rp-notify-both = Оба
+config-select-desc-rp-notify-both = Ответ в канале и отправка в канал журнала.
+config-select-placeholder-rp-notification-channel = Выберите канал журнала уведомлений
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Выберите период сброса
@@ -521,6 +536,13 @@ config-wizard-rp-rewards = {"**"}Награды за ролевую игру{"**
 config-wizard-rp-status = - Статус: { $status }
 config-wizard-rp-mode = - Режим: { $mode }
 config-wizard-rp-channels = - Отслеживаемые каналы: { $count }
+config-wizard-rp-notifications = - Уведомления о наградах: { $mode }
+config-wizard-rp-notify-channel = - Канал уведомлений: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Игроки не получают уведомлений, когда зарабатывают награды за ролевую игру.
+config-wizard-rp-notify-no-channel = - ⚠️ Выбран режим «Канал журнала», но канал уведомлений не настроен.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Канал уведомлений не найден/удалён с сервера
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } не может отправлять уведомления в: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Валюты наград не найдены в настройках валют (награды не будут выданы): { $currencies }
 config-wizard-shops = {"**"}Магазины{"**"}
 config-wizard-shops-count = - Настроенные магазины: { $count }
 config-wizard-shops-more = - ...и ещё { $count }
@@ -813,6 +835,13 @@ config-msg-rp-no-rewards = Не настроены.
 config-label-rp-experience = {"**"}Опыт:{"**"} { $xp }
 config-label-rp-items = {"**"}Предметы:{"**"}
 config-label-rp-currency = {"**"}Валюта:{"**"}
+
+config-label-rp-notifications = {"**"}Уведомления о наградах:{"**"} { $mode }
+config-desc-rp-notifications = Уведомлять игроков, когда они зарабатывают награды за ролевую игру, — в канале, где они были получены, или в отдельном канале журнала.
+config-label-rp-notification-channel = {"**"}Канал уведомлений:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Тайм-аут сообщений в канале:{"**"} { $seconds } с
+config-label-rp-notification-timeout-persist = {"**"}Тайм-аут сообщений в канале:{"**"} Нет (сообщения сохраняются)
+config-msg-rp-notification-channel-none = ⚠️ Не настроен. Уведомления не будут отправляться, пока не выбран канал.
 
 ## Представление языка
 config-title-language = {"**"}Настройка сервера - Язык{"**"}

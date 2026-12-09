@@ -256,6 +256,13 @@ player-embed-field-item = Barang
 player-embed-field-quantity = Jumlah
 player-embed-footer-transaction-id = ID Transaksi: { $transactionId }
 
+player-rp-reward-title = {"**"}Hadiah Roleplay{"**"}
+player-rp-reward-recipient = Karakter {"**"}{ $characterName }{"**"} milik { $userMention } menerima:
+player-rp-reward-experience = {"**"}Pengalaman:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Barang{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Mata Uang:{"**"}
+player-rp-reward-next-reset = -# Hadiah berikutnya tersedia { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Pemain yang Anda coba ajak berdagang tidak memiliki karakter!
 player-error-trade-no-active = Pemain yang Anda coba ajak berdagang tidak memiliki karakter aktif di server ini!

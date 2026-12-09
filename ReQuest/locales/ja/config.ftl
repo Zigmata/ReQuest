@@ -75,6 +75,7 @@ config-btn-configure-quests = Quest を設定
 config-btn-configure-players = プレイヤーを設定
 config-btn-configure-currency = 通貨を設定
 config-btn-configure-rp-rewards = RP 報酬を設定
+config-btn-rp-notification-timeout = メッセージのタイムアウト
 config-btn-configure-shops = ショップを設定
 config-btn-new-char-setup = 新キャラ設定
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = 最小メッセージ長は0以上の整数で
 config-error-cooldown-invalid = クールダウンは0以上の整数でなければなりません。
 config-error-threshold-invalid = メッセージ閾値は正の整数でなければなりません。
 config-error-frequency-invalid = 頻度は正の整数でなければなりません。
+config-modal-title-rp-notification-timeout = チャンネル内メッセージのタイムアウト
+config-modal-label-rp-notification-timeout = タイムアウト秒数（0 = 削除しない）
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = メッセージのタイムアウトは0から999までの整数でなければなりません。
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = ロールプレイ報酬の設定
@@ -351,6 +356,16 @@ config-select-option-scheduled = スケジュール
 config-select-desc-scheduled = 指定されたリセット期間内に報酬が1回付与されます。
 config-select-option-accrued = アキュムレーション
 config-select-desc-accrued = 指定された活動レベルに基づいて報酬が繰り返し付与されます。
+config-select-placeholder-rp-notification-mode = 通知モードを選択
+config-select-option-rp-notify-disabled = 無効
+config-select-desc-rp-notify-disabled = 報酬は通知なしで付与されます。
+config-select-option-rp-notify-channel = チャンネル内
+config-select-desc-rp-notify-channel = 報酬対象のメッセージに返信します。
+config-select-option-rp-notify-log = ログチャンネル
+config-select-desc-rp-notify-log = すべての報酬通知を1つのチャンネルに投稿します。
+config-select-option-rp-notify-both = 両方
+config-select-desc-rp-notify-both = チャンネル内で返信し、ログチャンネルにも投稿します。
+config-select-placeholder-rp-notification-channel = 通知ログチャンネルを選択
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = リセット期間を選択
@@ -521,6 +536,13 @@ config-wizard-rp-rewards = {"**"}ロールプレイ報酬{"**"}
 config-wizard-rp-status = - ステータス: { $status }
 config-wizard-rp-mode = - モード: { $mode }
 config-wizard-rp-channels = - 監視チャンネル数: { $count }
+config-wizard-rp-notifications = - 報酬通知: { $mode }
+config-wizard-rp-notify-channel = - 通知チャンネル: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ プレイヤーはロールプレイ報酬を獲得しても通知されません。
+config-wizard-rp-notify-no-channel = - ⚠️ ログチャンネルモードが選択されていますが、通知チャンネルが設定されていません。
+config-wizard-rp-notify-channel-not-found = - ⚠️ 通知チャンネルがサーバーで見つからない/削除されています
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } は次のチャンネルに通知を投稿できません: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ 通貨設定に見つからない報酬通貨（報酬は付与されません）：{ $currencies }
 config-wizard-shops = {"**"}ショップ{"**"}
 config-wizard-shops-count = - 設定済みショップ数: { $count }
 config-wizard-shops-more = - ...他 { $count } 件
@@ -811,6 +833,13 @@ config-msg-rp-no-rewards = 設定されていません。
 config-label-rp-experience = {"**"}経験値:{"**"} { $xp }
 config-label-rp-items = {"**"}アイテム:{"**"}
 config-label-rp-currency = {"**"}通貨:{"**"}
+
+config-label-rp-notifications = {"**"}報酬通知:{"**"} { $mode }
+config-desc-rp-notifications = プレイヤーがロールプレイ報酬を獲得したときに、獲得したチャンネルまたは専用のログチャンネルで通知します。
+config-label-rp-notification-channel = {"**"}通知チャンネル:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}チャンネル内メッセージのタイムアウト:{"**"} { $seconds } 秒
+config-label-rp-notification-timeout-persist = {"**"}チャンネル内メッセージのタイムアウト:{"**"} なし（メッセージは保持されます）
+config-msg-rp-notification-channel-none = ⚠️ 未設定です。チャンネルが選択されるまで通知は送信されません。
 
 ## Language View
 config-title-language = {"**"}サーバー設定 - 言語{"**"}

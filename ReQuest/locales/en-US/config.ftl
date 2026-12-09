@@ -75,6 +75,7 @@ config-btn-configure-quests = Configure Quests
 config-btn-configure-players = Configure Players
 config-btn-configure-currency = Configure Currency
 config-btn-configure-rp-rewards = Configure RP Rewards
+config-btn-rp-notification-timeout = Message Timeout
 config-btn-configure-shops = Configure Shops
 config-btn-new-char-setup = New Char Setup
 
@@ -279,6 +280,10 @@ config-error-min-length-invalid = Minimum Message Length must be a non-negative 
 config-error-cooldown-invalid = Cooldown must be a non-negative integer.
 config-error-threshold-invalid = Message Threshold must be a positive integer.
 config-error-frequency-invalid = Frequency must be a positive integer.
+config-modal-title-rp-notification-timeout = In-Channel Message Timeout
+config-modal-label-rp-notification-timeout = Timeout in seconds (0 = never delete)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Message timeout must be a whole number from 0 to 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Configure Roleplay Rewards
@@ -357,6 +362,16 @@ config-select-option-scheduled = Scheduled
 config-select-desc-scheduled = Rewards are granted once within a specified reset period.
 config-select-option-accrued = Accrued
 config-select-desc-accrued = Rewards are repeatedly granted based on specified activity levels.
+config-select-placeholder-rp-notification-mode = Select Notification Mode
+config-select-option-rp-notify-disabled = Disabled
+config-select-desc-rp-notify-disabled = Rewards are issued silently.
+config-select-option-rp-notify-channel = In-Channel
+config-select-desc-rp-notify-channel = Reply to the message that earned the reward.
+config-select-option-rp-notify-log = Log Channel
+config-select-desc-rp-notify-log = Post all reward notifications to a single channel.
+config-select-option-rp-notify-both = Both
+config-select-desc-rp-notify-both = Reply in the channel and post to the log channel.
+config-select-placeholder-rp-notification-channel = Select Notification Log Channel
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Select Reset Period
@@ -527,6 +542,13 @@ config-wizard-rp-rewards = {"**"}Roleplay Rewards{"**"}
 config-wizard-rp-status = - Status: { $status }
 config-wizard-rp-mode = - Mode: { $mode }
 config-wizard-rp-channels = - Monitored Channels: { $count }
+config-wizard-rp-notifications = - Reward Notifications: { $mode }
+config-wizard-rp-notify-channel = - Notification Channel: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Players are not notified when they earn roleplay rewards.
+config-wizard-rp-notify-no-channel = - ⚠️ Log Channel mode is selected, but no notification channel is configured.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Notification Channel Not Found/Deleted from Server
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } cannot post notifications in: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Reward currencies not found in the currency config (rewards will not be granted): { $currencies }
 config-wizard-shops = {"**"}Shops{"**"}
 config-wizard-shops-count = - Configured Shops: { $count }
 config-wizard-shops-more = - ...and { $count } more
@@ -819,6 +841,13 @@ config-msg-rp-no-rewards = None configured.
 config-label-rp-experience = {"**"}Experience:{"**"} { $xp }
 config-label-rp-items = {"**"}Items:{"**"}
 config-label-rp-currency = {"**"}Currency:{"**"}
+
+config-label-rp-notifications = {"**"}Reward Notifications:{"**"} { $mode }
+config-desc-rp-notifications = Notify players when they earn roleplay rewards, either in the channel where they were earned or in a dedicated log channel.
+config-label-rp-notification-channel = {"**"}Notification Channel:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}In-Channel Message Timeout:{"**"} { $seconds } seconds
+config-label-rp-notification-timeout-persist = {"**"}In-Channel Message Timeout:{"**"} None (messages are kept)
+config-msg-rp-notification-channel-none = ⚠️ Not configured. Notifications will not be sent until a channel is selected.
 
 ## Language View
 config-title-language = {"**"}Server Configuration - Language{"**"}

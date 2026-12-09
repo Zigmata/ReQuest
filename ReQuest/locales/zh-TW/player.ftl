@@ -256,6 +256,13 @@ player-embed-field-item = 物品
 player-embed-field-quantity = 數量
 player-embed-footer-transaction-id = 交易 ID：{ $transactionId }
 
+player-rp-reward-title = {"**"}角色扮演獎勵{"**"}
+player-rp-reward-recipient = { $userMention } 的角色 {"**"}{ $characterName }{"**"} 獲得了：
+player-rp-reward-experience = {"**"}經驗值：{"**"} +{ $xp }
+player-rp-reward-items = {"**"}物品{"**"}（{ $location }）：
+player-rp-reward-currency = {"**"}貨幣：{"**"}
+player-rp-reward-next-reset = -# 下次獎勵可領取時間：{ $time }（{ $relative }）
+
 # Trade errors
 player-error-trade-no-characters = 您嘗試交易的對象沒有任何角色！
 player-error-trade-no-active = 您嘗試交易的對象在此伺服器上沒有啟用的角色！

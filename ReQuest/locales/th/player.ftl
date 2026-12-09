@@ -256,6 +256,13 @@ player-embed-field-item = ไอเทม
 player-embed-field-quantity = จำนวน
 player-embed-footer-transaction-id = ID ธุรกรรม: { $transactionId }
 
+player-rp-reward-title = {"**"}รางวัลการเล่นสวมบทบาท{"**"}
+player-rp-reward-recipient = ตัวละคร {"**"}{ $characterName }{"**"} ของ { $userMention } ได้รับ:
+player-rp-reward-experience = {"**"}ประสบการณ์:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}ไอเทม{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}สกุลเงิน:{"**"}
+player-rp-reward-next-reset = -# รางวัลถัดไปพร้อมใช้งาน { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = ผู้เล่นที่คุณพยายามแลกเปลี่ยนด้วยไม่มีตัวละคร!
 player-error-trade-no-active = ผู้เล่นที่คุณพยายามแลกเปลี่ยนด้วยไม่มีตัวละครที่ใช้งานอยู่บนเซิร์ฟเวอร์นี้!

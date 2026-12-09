@@ -75,6 +75,7 @@ config-btn-configure-quests = Ρύθμιση Quests
 config-btn-configure-players = Ρύθμιση Παικτών
 config-btn-configure-currency = Ρύθμιση Νομισμάτων
 config-btn-configure-rp-rewards = Ρύθμιση Ανταμοιβών RP
+config-btn-rp-notification-timeout = Λήξη Χρόνου Μηνύματος
 config-btn-configure-shops = Ρύθμιση Καταστημάτων
 config-btn-new-char-setup = Εγκατάσταση Νέου Χαρ.
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = Το ελάχιστο μήκος μηνύμα�
 config-error-cooldown-invalid = Η περίοδος αναμονής πρέπει να είναι μη αρνητικός ακέραιος.
 config-error-threshold-invalid = Το κατώφλι μηνυμάτων πρέπει να είναι θετικός ακέραιος.
 config-error-frequency-invalid = Η συχνότητα πρέπει να είναι θετικός ακέραιος.
+config-modal-title-rp-notification-timeout = Λήξη Χρόνου Μηνυμάτων στο Κανάλι
+config-modal-label-rp-notification-timeout = Λήξη σε δευτερόλεπτα (0 = χωρίς διαγραφή)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Η λήξη χρόνου μηνύματος πρέπει να είναι ακέραιος από 0 έως 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Ρύθμιση Ανταμοιβών Roleplay
@@ -351,6 +356,16 @@ config-select-option-scheduled = Προγραμματισμένο
 config-select-desc-scheduled = Οι ανταμοιβές χορηγούνται μία φορά εντός καθορισμένης περιόδου επαναφοράς.
 config-select-option-accrued = Σωρευτικό
 config-select-desc-accrued = Οι ανταμοιβές χορηγούνται επαναλαμβανόμενα βάσει καθορισμένων επιπέδων δραστηριότητας.
+config-select-placeholder-rp-notification-mode = Επιλέξτε Λειτουργία Ειδοποιήσεων
+config-select-option-rp-notify-disabled = Απενεργοποιημένο
+config-select-desc-rp-notify-disabled = Οι ανταμοιβές χορηγούνται αθόρυβα.
+config-select-option-rp-notify-channel = Στο Κανάλι
+config-select-desc-rp-notify-channel = Απάντηση στο μήνυμα που ανταμείφθηκε.
+config-select-option-rp-notify-log = Κανάλι Καταγραφής
+config-select-desc-rp-notify-log = Δημοσίευση όλων των ειδοποιήσεων ανταμοιβών σε ένα κανάλι.
+config-select-option-rp-notify-both = Και τα Δύο
+config-select-desc-rp-notify-both = Απάντηση στο κανάλι και δημοσίευση στο κανάλι καταγραφής.
+config-select-placeholder-rp-notification-channel = Επιλέξτε Κανάλι Καταγραφής Ειδοποιήσεων
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Επιλέξτε Περίοδο Επαναφοράς
@@ -521,6 +536,13 @@ config-wizard-rp-rewards = {"**"}Ανταμοιβές Roleplay{"**"}
 config-wizard-rp-status = - Κατάσταση: { $status }
 config-wizard-rp-mode = - Λειτουργία: { $mode }
 config-wizard-rp-channels = - Παρακολουθούμενα Κανάλια: { $count }
+config-wizard-rp-notifications = - Ειδοποιήσεις Ανταμοιβών: { $mode }
+config-wizard-rp-notify-channel = - Κανάλι Ειδοποιήσεων: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Οι παίκτες δεν ειδοποιούνται όταν κερδίζουν ανταμοιβές roleplay.
+config-wizard-rp-notify-no-channel = - ⚠️ Έχει επιλεγεί η λειτουργία Καναλιού Καταγραφής, αλλά δεν έχει ρυθμιστεί κανάλι ειδοποιήσεων.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Το Κανάλι Ειδοποιήσεων Δεν Βρέθηκε/Διαγράφηκε από τον Διακομιστή
+config-wizard-rp-notify-blocked-channels = - ⚠️ Ο { $botMention } δεν μπορεί να δημοσιεύσει ειδοποιήσεις σε: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Τα νομίσματα ανταμοιβής δεν βρέθηκαν στη ρύθμιση νομισμάτων (οι ανταμοιβές δεν θα δοθούν): { $currencies }
 config-wizard-shops = {"**"}Καταστήματα{"**"}
 config-wizard-shops-count = - Ρυθμισμένα Καταστήματα: { $count }
 config-wizard-shops-more = - ...και { $count } ακόμη
@@ -813,6 +835,13 @@ config-msg-rp-no-rewards = Δεν ρυθμίστηκαν.
 config-label-rp-experience = {"**"}Εμπειρία:{"**"} { $xp }
 config-label-rp-items = {"**"}Αντικείμενα:{"**"}
 config-label-rp-currency = {"**"}Νόμισμα:{"**"}
+
+config-label-rp-notifications = {"**"}Ειδοποιήσεις Ανταμοιβών:{"**"} { $mode }
+config-desc-rp-notifications = Ειδοποιήστε τους παίκτες όταν κερδίζουν ανταμοιβές roleplay, είτε στο κανάλι όπου τις κέρδισαν είτε σε ένα αποκλειστικό κανάλι καταγραφής.
+config-label-rp-notification-channel = {"**"}Κανάλι Ειδοποιήσεων:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Λήξη Χρόνου Μηνυμάτων στο Κανάλι:{"**"} { $seconds } δευτερόλεπτα
+config-label-rp-notification-timeout-persist = {"**"}Λήξη Χρόνου Μηνυμάτων στο Κανάλι:{"**"} Καμία (τα μηνύματα διατηρούνται)
+config-msg-rp-notification-channel-none = ⚠️ Δεν έχει ρυθμιστεί. Οι ειδοποιήσεις δεν θα αποστέλλονται μέχρι να επιλεγεί κανάλι.
 
 ## Language View
 config-title-language = {"**"}Ρύθμιση Διακομιστή - Γλώσσα{"**"}

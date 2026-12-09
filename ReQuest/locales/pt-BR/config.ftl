@@ -75,6 +75,7 @@ config-btn-configure-quests = Configurar Quests
 config-btn-configure-players = Configurar Jogadores
 config-btn-configure-currency = Configurar Moeda
 config-btn-configure-rp-rewards = Configurar Recomp. RP
+config-btn-rp-notification-timeout = Tempo Limite da Mensagem
 config-btn-configure-shops = Configurar Lojas
 config-btn-new-char-setup = Config. Novo Personagem
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = O tamanho mínimo da mensagem deve ser um núm
 config-error-cooldown-invalid = O intervalo deve ser um número inteiro não negativo.
 config-error-threshold-invalid = O limite de mensagens deve ser um número inteiro positivo.
 config-error-frequency-invalid = A frequência deve ser um número inteiro positivo.
+config-modal-title-rp-notification-timeout = Tempo Limite da Mensagem No Canal
+config-modal-label-rp-notification-timeout = Tempo em segundos (0 = nunca excluir)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = O tempo limite da mensagem deve ser um número inteiro de 0 a 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Configurar Recompensas de Roleplay
@@ -351,6 +356,16 @@ config-select-option-scheduled = Agendado
 config-select-desc-scheduled = Recompensas são concedidas uma vez dentro de um período de reinício definido.
 config-select-option-accrued = Acumulado
 config-select-desc-accrued = Recompensas são concedidas repetidamente com base nos níveis de atividade especificados.
+config-select-placeholder-rp-notification-mode = Selecione o Modo de Notificação
+config-select-option-rp-notify-disabled = Desativado
+config-select-desc-rp-notify-disabled = As recompensas são concedidas silenciosamente.
+config-select-option-rp-notify-channel = No Canal
+config-select-desc-rp-notify-channel = Responde à mensagem que gerou a recompensa.
+config-select-option-rp-notify-log = Canal de Log
+config-select-desc-rp-notify-log = Publica todas as notificações de recompensa em um único canal.
+config-select-option-rp-notify-both = Ambos
+config-select-desc-rp-notify-both = Responde no canal e publica no canal de log.
+config-select-placeholder-rp-notification-channel = Selecione o Canal de Log de Notificações
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Selecionar Período de Reinício
@@ -521,6 +536,13 @@ config-wizard-rp-rewards = {"**"}Recompensas de Roleplay{"**"}
 config-wizard-rp-status = - Status: { $status }
 config-wizard-rp-mode = - Modo: { $mode }
 config-wizard-rp-channels = - Canais Monitorados: { $count }
+config-wizard-rp-notifications = - Notificações de Recompensa: { $mode }
+config-wizard-rp-notify-channel = - Canal de Notificação: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Os jogadores não são notificados quando ganham recompensas de roleplay.
+config-wizard-rp-notify-no-channel = - ⚠️ O modo Canal de Log está selecionado, mas nenhum canal de notificação está configurado.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Canal de Notificação Não Encontrado/Excluído do Servidor
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } não consegue publicar notificações em: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Moedas de recompensa não encontradas na configuração de moedas (as recompensas não serão concedidas): { $currencies }
 config-wizard-shops = {"**"}Lojas{"**"}
 config-wizard-shops-count = - Lojas Configuradas: { $count }
 config-wizard-shops-more = - ...e mais { $count }
@@ -812,6 +834,13 @@ config-msg-rp-no-rewards = Nenhuma configurada.
 config-label-rp-experience = {"**"}Experiência:{"**"} { $xp }
 config-label-rp-items = {"**"}Itens:{"**"}
 config-label-rp-currency = {"**"}Moeda:{"**"}
+
+config-label-rp-notifications = {"**"}Notificações de Recompensa:{"**"} { $mode }
+config-desc-rp-notifications = Notifica os jogadores quando ganham recompensas de roleplay, no canal onde foram obtidas ou em um canal de log dedicado.
+config-label-rp-notification-channel = {"**"}Canal de Notificação:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Tempo Limite da Mensagem No Canal:{"**"} { $seconds } segundos
+config-label-rp-notification-timeout-persist = {"**"}Tempo Limite da Mensagem No Canal:{"**"} Nenhum (as mensagens são mantidas)
+config-msg-rp-notification-channel-none = ⚠️ Não configurado. As notificações não serão enviadas até que um canal seja selecionado.
 
 ## View de Idioma
 config-title-language = {"**"}Configuração do Servidor - Idioma{"**"}

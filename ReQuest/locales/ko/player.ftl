@@ -256,6 +256,13 @@ player-embed-field-item = 아이템
 player-embed-field-quantity = 수량
 player-embed-footer-transaction-id = 거래 ID: { $transactionId }
 
+player-rp-reward-title = {"**"}롤플레이 보상{"**"}
+player-rp-reward-recipient = { $userMention }님의 캐릭터 {"**"}{ $characterName }{"**"}이(가) 받은 보상:
+player-rp-reward-experience = {"**"}경험치:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}아이템{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}화폐:{"**"}
+player-rp-reward-next-reset = -# 다음 보상 획득 가능 시간: { $time } ({ $relative })
+
 # 교환 오류
 player-error-trade-no-characters = 교환 대상 플레이어에게 캐릭터가 없습니다!
 player-error-trade-no-active = 교환 대상 플레이어가 이 서버에서 활성화된 캐릭터가 없습니다!

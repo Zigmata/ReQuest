@@ -76,6 +76,7 @@ config-btn-configure-quests = Määritä questit
 config-btn-configure-players = Määritä pelaajat
 config-btn-configure-currency = Määritä valuutta
 config-btn-configure-rp-rewards = Määritä RP-palkinnot
+config-btn-rp-notification-timeout = Viestin aikakatkaisu
 config-btn-configure-shops = Määritä kaupat
 config-btn-new-char-setup = Uuden hahmon asetukset
 
@@ -274,6 +275,10 @@ config-error-min-length-invalid = Viestin vähimmäispituuden on oltava ei-negat
 config-error-cooldown-invalid = Jäähdytysajan on oltava ei-negatiivinen kokonaisluku.
 config-error-threshold-invalid = Viestikynnyksen on oltava positiivinen kokonaisluku.
 config-error-frequency-invalid = Tiheyden on oltava positiivinen kokonaisluku.
+config-modal-title-rp-notification-timeout = Kanavaviestien aikakatkaisu
+config-modal-label-rp-notification-timeout = Aikakatkaisu sekunteina (0 = ei poisteta)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Viestin aikakatkaisun on oltava kokonaisluku väliltä 0–999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Määritä roolipelipalkinnot
@@ -352,6 +357,16 @@ config-select-option-scheduled = Ajastettu
 config-select-desc-scheduled = Palkinnot myönnetään kerran määritetyn nollausjakson aikana.
 config-select-option-accrued = Kertyvä
 config-select-desc-accrued = Palkinnot myönnetään toistuvasti määritettyjen aktiivisuustasojen perusteella.
+config-select-placeholder-rp-notification-mode = Valitse ilmoitustila
+config-select-option-rp-notify-disabled = Pois käytöstä
+config-select-desc-rp-notify-disabled = Palkinnot myönnetään ilman ilmoitusta.
+config-select-option-rp-notify-channel = Kanavalla
+config-select-desc-rp-notify-channel = Vastaa palkittuun viestiin.
+config-select-option-rp-notify-log = Lokikanava
+config-select-desc-rp-notify-log = Lähetä kaikki palkintoilmoitukset yhdelle kanavalle.
+config-select-option-rp-notify-both = Molemmat
+config-select-desc-rp-notify-both = Vastaa kanavalla ja lähetä lokikanavalle.
+config-select-placeholder-rp-notification-channel = Valitse ilmoitusten lokikanava
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Valitse nollausjakso
@@ -522,6 +537,13 @@ config-wizard-rp-rewards = {"**"}Roolipelipalkinnot{"**"}
 config-wizard-rp-status = - Tila: { $status }
 config-wizard-rp-mode = - Tila: { $mode }
 config-wizard-rp-channels = - Seurattavat kanavat: { $count }
+config-wizard-rp-notifications = - Palkintoilmoitukset: { $mode }
+config-wizard-rp-notify-channel = - Ilmoituskanava: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Pelaajille ei ilmoiteta, kun he ansaitsevat roolipelipalkintoja.
+config-wizard-rp-notify-no-channel = - ⚠️ Lokikanavatila on valittu, mutta ilmoituskanavaa ei ole määritetty.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Ilmoituskanavaa ei löydy / poistettu palvelimelta
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } ei voi lähettää ilmoituksia kanaville: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Palkintovaluuttoja ei löydy valuuttamäärityksistä (palkintoja ei jaeta): { $currencies }
 config-wizard-shops = {"**"}Kaupat{"**"}
 config-wizard-shops-count = - Määritetyt kaupat: { $count }
 config-wizard-shops-more = - ...ja { $count } lisää
@@ -814,6 +836,13 @@ config-msg-rp-no-rewards = Ei määritetty.
 config-label-rp-experience = {"**"}Kokemus:{"**"} { $xp }
 config-label-rp-items = {"**"}Esineet:{"**"}
 config-label-rp-currency = {"**"}Valuutta:{"**"}
+
+config-label-rp-notifications = {"**"}Palkintoilmoitukset:{"**"} { $mode }
+config-desc-rp-notifications = Ilmoita pelaajille, kun he ansaitsevat roolipelipalkintoja, joko kanavalla, jolla ne ansaittiin, tai erillisellä lokikanavalla.
+config-label-rp-notification-channel = {"**"}Ilmoituskanava:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Kanavaviestien aikakatkaisu:{"**"} { $seconds } sekuntia
+config-label-rp-notification-timeout-persist = {"**"}Kanavaviestien aikakatkaisu:{"**"} Ei mitään (viestit säilytetään)
+config-msg-rp-notification-channel-none = ⚠️ Ei määritetty. Ilmoituksia ei lähetetä, ennen kuin kanava on valittu.
 
 ## Language View
 config-title-language = {"**"}Palvelimen asetukset - Kieli{"**"}

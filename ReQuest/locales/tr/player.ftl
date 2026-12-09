@@ -256,6 +256,13 @@ player-embed-field-item = Eşya
 player-embed-field-quantity = Miktar
 player-embed-footer-transaction-id = İşlem ID: { $transactionId }
 
+player-rp-reward-title = {"**"}Rol Yapma Ödülleri{"**"}
+player-rp-reward-recipient = { $userMention } kullanıcısının karakteri {"**"}{ $characterName }{"**"} şunları aldı:
+player-rp-reward-experience = {"**"}Deneyim:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Eşyalar{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Para Birimi:{"**"}
+player-rp-reward-next-reset = -# Sonraki ödül { $time } tarihinde kullanılabilir ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Takas yapmaya çalıştığınız oyuncunun hiç karakteri yok!
 player-error-trade-no-active = Takas yapmaya çalıştığınız oyuncunun bu sunucuda aktif bir karakteri yok!

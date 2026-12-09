@@ -256,6 +256,13 @@ player-embed-field-item = Предмет
 player-embed-field-quantity = Количество
 player-embed-footer-transaction-id = ID на транзакция: { $transactionId }
 
+player-rp-reward-title = {"**"}Награди за ролева игра{"**"}
+player-rp-reward-recipient = Персонажът {"**"}{ $characterName }{"**"} на { $userMention } получи:
+player-rp-reward-experience = {"**"}Опит:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Предмети{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Валута:{"**"}
+player-rp-reward-next-reset = -# Следващата награда ще бъде достъпна на { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Играчът, с когото се опитвате да търгувате, няма персонажи!
 player-error-trade-no-active = Играчът, с когото се опитвате да търгувате, няма активен персонаж на този сървър!
