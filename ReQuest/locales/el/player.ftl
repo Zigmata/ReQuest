@@ -256,6 +256,13 @@ player-embed-field-item = Αντικείμενο
 player-embed-field-quantity = Ποσότητα
 player-embed-footer-transaction-id = ID Συναλλαγής: { $transactionId }
 
+player-rp-reward-title = {"**"}Ανταμοιβές Roleplay{"**"}
+player-rp-reward-recipient = Ο χαρακτήρας {"**"}{ $characterName }{"**"} του { $userMention } έλαβε:
+player-rp-reward-experience = {"**"}Εμπειρία:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Αντικείμενα{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Νόμισμα:{"**"}
+player-rp-reward-next-reset = -# Επόμενη ανταμοιβή διαθέσιμη { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Ο παίκτης με τον οποίο προσπαθείτε να ανταλλάξετε δεν έχει χαρακτήρες!
 player-error-trade-no-active = Ο παίκτης με τον οποίο προσπαθείτε να ανταλλάξετε δεν έχει ενεργό χαρακτήρα σε αυτόν τον διακομιστή!

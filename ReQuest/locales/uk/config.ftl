@@ -75,6 +75,7 @@ config-btn-configure-quests = Налаштувати квести
 config-btn-configure-players = Налаштувати гравців
 config-btn-configure-currency = Налаштувати валюту
 config-btn-configure-rp-rewards = Налаштувати нагороди за РП
+config-btn-rp-notification-timeout = Тайм-аут повідомлень
 config-btn-configure-shops = Налаштувати магазини
 config-btn-new-char-setup = Налашт. нов. персонажа
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = Мінімальна довжина повід
 config-error-cooldown-invalid = Перезарядка має бути невід'ємним цілим числом.
 config-error-threshold-invalid = Поріг повідомлень має бути додатнім цілим числом.
 config-error-frequency-invalid = Частота має бути додатнім цілим числом.
+config-modal-title-rp-notification-timeout = Тайм-аут повідомлень у каналі
+config-modal-label-rp-notification-timeout = Тайм-аут у секундах (0 = не видаляти)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Тайм-аут повідомлень має бути цілим числом від 0 до 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Налаштувати нагороди за рольову гру
@@ -351,6 +356,16 @@ config-select-option-scheduled = За розкладом
 config-select-desc-scheduled = Нагороди надаються один раз протягом вказаного періоду скидання.
 config-select-option-accrued = Накопичувальний
 config-select-desc-accrued = Нагороди надаються повторно на основі вказаних рівнів активності.
+config-select-placeholder-rp-notification-mode = Оберіть режим сповіщень
+config-select-option-rp-notify-disabled = Вимкнено
+config-select-desc-rp-notify-disabled = Нагороди видаються без сповіщень.
+config-select-option-rp-notify-channel = У каналі
+config-select-desc-rp-notify-channel = Відповідь на повідомлення, що принесло нагороду.
+config-select-option-rp-notify-log = Канал журналу
+config-select-desc-rp-notify-log = Надсилати всі сповіщення про нагороди в один канал.
+config-select-option-rp-notify-both = Обидва
+config-select-desc-rp-notify-both = Відповідь у каналі та надсилання в канал журналу.
+config-select-placeholder-rp-notification-channel = Оберіть канал журналу сповіщень
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Оберіть період скидання
@@ -521,6 +536,12 @@ config-wizard-rp-rewards = {"**"}Нагороди за рольову гру{"**
 config-wizard-rp-status = - Статус: { $status }
 config-wizard-rp-mode = - Режим: { $mode }
 config-wizard-rp-channels = - Відстежувані канали: { $count }
+config-wizard-rp-notifications = - Сповіщення про нагороди: { $mode }
+config-wizard-rp-notify-channel = - Канал сповіщень: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Гравці не отримують сповіщень, коли заробляють нагороди за рольову гру.
+config-wizard-rp-notify-no-channel = - ⚠️ Обрано режим «Канал журналу», але канал сповіщень не налаштовано.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Канал сповіщень не знайдено/видалено з сервера
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } не може надсилати сповіщення в: { $channels }
 config-wizard-shops = {"**"}Магазини{"**"}
 config-wizard-shops-count = - Налаштовані магазини: { $count }
 config-wizard-shops-more = - ...та ще { $count }
@@ -813,6 +834,13 @@ config-msg-rp-no-rewards = Не налаштовано.
 config-label-rp-experience = {"**"}Досвід:{"**"} { $xp }
 config-label-rp-items = {"**"}Предмети:{"**"}
 config-label-rp-currency = {"**"}Валюта:{"**"}
+
+config-label-rp-notifications = {"**"}Сповіщення про нагороди:{"**"} { $mode }
+config-desc-rp-notifications = Сповіщати гравців, коли вони заробляють нагороди за рольову гру, — у каналі, де їх отримано, або в окремому каналі журналу.
+config-label-rp-notification-channel = {"**"}Канал сповіщень:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Тайм-аут повідомлень у каналі:{"**"} { $seconds } с
+config-label-rp-notification-timeout-persist = {"**"}Тайм-аут повідомлень у каналі:{"**"} Немає (повідомлення зберігаються)
+config-msg-rp-notification-channel-none = ⚠️ Не налаштовано. Сповіщення не надсилатимуться, доки не буде обрано канал.
 
 ## Подання мови
 config-title-language = {"**"}Конфігурація сервера - Мова{"**"}

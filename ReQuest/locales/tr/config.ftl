@@ -75,6 +75,7 @@ config-btn-configure-quests = Quest'leri Yapılandır
 config-btn-configure-players = Oyuncuları Yapılandır
 config-btn-configure-currency = Para Birimini Yapılandır
 config-btn-configure-rp-rewards = RP Ödüllerini Yapılandır
+config-btn-rp-notification-timeout = Mesaj Zaman Aşımı
 config-btn-configure-shops = Mağazaları Yapılandır
 config-btn-new-char-setup = Yeni Karakter Kurulumu
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = Minimum Mesaj Uzunluğu negatif olmayan bir ta
 config-error-cooldown-invalid = Bekleme Süresi negatif olmayan bir tam sayı olmalıdır.
 config-error-threshold-invalid = Mesaj Eşiği pozitif bir tam sayı olmalıdır.
 config-error-frequency-invalid = Sıklık pozitif bir tam sayı olmalıdır.
+config-modal-title-rp-notification-timeout = Kanal İçi Mesaj Zaman Aşımı
+config-modal-label-rp-notification-timeout = Zaman aşımı, saniye (0 = asla silinmez)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Mesaj zaman aşımı 0 ile 999 arasında bir tam sayı olmalıdır.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Rol Yapma Ödüllerini Yapılandır
@@ -351,6 +356,16 @@ config-select-option-scheduled = Zamanlanmış
 config-select-desc-scheduled = Ödüller belirtilen sıfırlama periyodunda bir kez verilir.
 config-select-option-accrued = Birikimli
 config-select-desc-accrued = Ödüller belirtilen aktivite seviyelerine göre tekrar tekrar verilir.
+config-select-placeholder-rp-notification-mode = Bildirim Modunu Seçin
+config-select-option-rp-notify-disabled = Devre Dışı
+config-select-desc-rp-notify-disabled = Ödüller bildirim olmadan verilir.
+config-select-option-rp-notify-channel = Kanal İçi
+config-select-desc-rp-notify-channel = Ödüllendirilen mesaja yanıt verir.
+config-select-option-rp-notify-log = Günlük Kanalı
+config-select-desc-rp-notify-log = Tüm ödül bildirimlerini tek bir kanalda yayınlar.
+config-select-option-rp-notify-both = Her İkisi
+config-select-desc-rp-notify-both = Kanalda yanıt verir ve günlük kanalında yayınlar.
+config-select-placeholder-rp-notification-channel = Bildirim Günlük Kanalını Seçin
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Sıfırlama Periyodunu Seçin
@@ -521,6 +536,12 @@ config-wizard-rp-rewards = {"**"}Rol Yapma Ödülleri{"**"}
 config-wizard-rp-status = - Durum: { $status }
 config-wizard-rp-mode = - Mod: { $mode }
 config-wizard-rp-channels = - İzlenen Kanallar: { $count }
+config-wizard-rp-notifications = - Ödül Bildirimleri: { $mode }
+config-wizard-rp-notify-channel = - Bildirim Kanalı: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Oyunculara rol yapma ödülü kazandıklarında bildirim gönderilmez.
+config-wizard-rp-notify-no-channel = - ⚠️ Günlük Kanalı modu seçili, ancak bir bildirim kanalı yapılandırılmamış.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Bildirim Kanalı Bulunamadı/Sunucudan Silindi
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } şu kanallarda bildirim yayınlayamıyor: { $channels }
 config-wizard-shops = {"**"}Mağazalar{"**"}
 config-wizard-shops-count = - Yapılandırılmış Mağazalar: { $count }
 config-wizard-shops-more = - ...ve { $count } tane daha
@@ -813,6 +834,13 @@ config-msg-rp-no-rewards = Yapılandırılmamış.
 config-label-rp-experience = {"**"}Deneyim:{"**"} { $xp }
 config-label-rp-items = {"**"}Eşyalar:{"**"}
 config-label-rp-currency = {"**"}Para Birimi:{"**"}
+
+config-label-rp-notifications = {"**"}Ödül Bildirimleri:{"**"} { $mode }
+config-desc-rp-notifications = Oyuncular rol yapma ödülü kazandığında, ödülün kazanıldığı kanalda veya özel bir günlük kanalında onları bilgilendirin.
+config-label-rp-notification-channel = {"**"}Bildirim Kanalı:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Kanal İçi Mesaj Zaman Aşımı:{"**"} { $seconds } saniye
+config-label-rp-notification-timeout-persist = {"**"}Kanal İçi Mesaj Zaman Aşımı:{"**"} Yok (mesajlar saklanır)
+config-msg-rp-notification-channel-none = ⚠️ Yapılandırılmamış. Bir kanal seçilene kadar bildirim gönderilmeyecek.
 
 ## Language View
 config-title-language = {"**"}Sunucu Yapılandırması - Dil{"**"}

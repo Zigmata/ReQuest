@@ -256,6 +256,13 @@ player-embed-field-item = Predmet
 player-embed-field-quantity = Količina
 player-embed-footer-transaction-id = ID transakcije: { $transactionId }
 
+player-rp-reward-title = {"**"}Nagrade za igranje uloga{"**"}
+player-rp-reward-recipient = Lik {"**"}{ $characterName }{"**"} korisnika { $userMention } primio je:
+player-rp-reward-experience = {"**"}Iskustvo:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Predmeti{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Valuta:{"**"}
+player-rp-reward-next-reset = -# Sljedeća nagrada dostupna { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Igrač s kojim pokušavate trgovati nema likova!
 player-error-trade-no-active = Igrač s kojim pokušavate trgovati nema aktivnog lika na ovom poslužitelju!

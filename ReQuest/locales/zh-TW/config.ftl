@@ -75,6 +75,7 @@ config-btn-configure-quests = 設定 Quest
 config-btn-configure-players = 設定玩家
 config-btn-configure-currency = 設定貨幣
 config-btn-configure-rp-rewards = 設定角色扮演獎勵
+config-btn-rp-notification-timeout = 訊息逾時
 config-btn-configure-shops = 設定商店
 config-btn-new-char-setup = 新角色設定
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = 最低訊息長度必須為非負整數。
 config-error-cooldown-invalid = 冷卻時間必須為非負整數。
 config-error-threshold-invalid = 訊息門檻必須為正整數。
 config-error-frequency-invalid = 頻率必須為正整數。
+config-modal-title-rp-notification-timeout = 頻道內訊息逾時
+config-modal-label-rp-notification-timeout = 逾時秒數（0 = 永不刪除）
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = 訊息逾時必須為 0 到 999 之間的整數。
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = 設定角色扮演獎勵
@@ -351,6 +356,16 @@ config-select-option-scheduled = 排程
 config-select-desc-scheduled = 在指定的重設週期內，獎勵僅發放一次。
 config-select-option-accrued = 累計
 config-select-desc-accrued = 獎勵根據指定的活躍程度重複發放。
+config-select-placeholder-rp-notification-mode = 選擇通知模式
+config-select-option-rp-notify-disabled = 已停用
+config-select-desc-rp-notify-disabled = 獎勵將靜默發放。
+config-select-option-rp-notify-channel = 頻道內
+config-select-desc-rp-notify-channel = 回覆獲得獎勵的訊息。
+config-select-option-rp-notify-log = 紀錄頻道
+config-select-desc-rp-notify-log = 將所有獎勵通知發佈至單一頻道。
+config-select-option-rp-notify-both = 兩者
+config-select-desc-rp-notify-both = 在頻道內回覆並發佈至紀錄頻道。
+config-select-placeholder-rp-notification-channel = 選擇通知紀錄頻道
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = 選擇重設週期
@@ -521,6 +536,12 @@ config-wizard-rp-rewards = {"**"}角色扮演獎勵{"**"}
 config-wizard-rp-status = - 狀態：{ $status }
 config-wizard-rp-mode = - 模式：{ $mode }
 config-wizard-rp-channels = - 監控頻道：{ $count }
+config-wizard-rp-notifications = - 獎勵通知：{ $mode }
+config-wizard-rp-notify-channel = - 通知頻道：{ $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ 玩家獲得角色扮演獎勵時不會收到通知。
+config-wizard-rp-notify-no-channel = - ⚠️ 已選擇紀錄頻道模式，但尚未設定通知頻道。
+config-wizard-rp-notify-channel-not-found = - ⚠️ 通知頻道在伺服器中找不到/已刪除
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } 無法在以下頻道發佈通知：{ $channels }
 config-wizard-shops = {"**"}商店{"**"}
 config-wizard-shops-count = - 已設定商店：{ $count }
 config-wizard-shops-more = - ⋯以及其他 { $count } 間
@@ -813,6 +834,13 @@ config-msg-rp-no-rewards = 未設定。
 config-label-rp-experience = {"**"}經驗值：{"**"} { $xp }
 config-label-rp-items = {"**"}物品：{"**"}
 config-label-rp-currency = {"**"}貨幣：{"**"}
+
+config-label-rp-notifications = {"**"}獎勵通知：{"**"} { $mode }
+config-desc-rp-notifications = 在玩家獲得角色扮演獎勵時通知他們，可於獲得獎勵的頻道內通知，或發佈至專用紀錄頻道。
+config-label-rp-notification-channel = {"**"}通知頻道：{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}頻道內訊息逾時：{"**"} { $seconds } 秒
+config-label-rp-notification-timeout-persist = {"**"}頻道內訊息逾時：{"**"} 無（保留訊息）
+config-msg-rp-notification-channel-none = ⚠️ 尚未設定。選擇頻道前不會傳送通知。
 
 ## Language View
 config-title-language = {"**"}伺服器設定 - 語言{"**"}

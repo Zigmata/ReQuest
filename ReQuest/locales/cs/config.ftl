@@ -75,6 +75,7 @@ config-btn-configure-quests = Konfigurovat questy
 config-btn-configure-players = Konfigurovat hráče
 config-btn-configure-currency = Konfigurovat měnu
 config-btn-configure-rp-rewards = Konfigurovat RP odměny
+config-btn-rp-notification-timeout = Časový limit zprávy
 config-btn-configure-shops = Konfigurovat obchody
 config-btn-new-char-setup = Nastavení nových postav
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = Minimální délka zprávy musí být nezápor
 config-error-cooldown-invalid = Prodleva musí být nezáporné celé číslo.
 config-error-threshold-invalid = Práh zpráv musí být kladné celé číslo.
 config-error-frequency-invalid = Frekvence musí být kladné celé číslo.
+config-modal-title-rp-notification-timeout = Časový limit zpráv v kanálu
+config-modal-label-rp-notification-timeout = Časový limit v sekundách (0 = nikdy nemazat)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Časový limit zprávy musí být celé číslo od 0 do 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Konfigurovat odměny za roleplay
@@ -351,6 +356,16 @@ config-select-option-scheduled = Plánovaný
 config-select-desc-scheduled = Odměny jsou uděleny jednou v rámci stanoveného období resetu.
 config-select-option-accrued = Kumulativní
 config-select-desc-accrued = Odměny jsou opakovaně udělovány na základě stanovené úrovně aktivity.
+config-select-placeholder-rp-notification-mode = Vyberte režim oznámení
+config-select-option-rp-notify-disabled = Vypnuto
+config-select-desc-rp-notify-disabled = Odměny jsou udělovány bez oznámení.
+config-select-option-rp-notify-channel = V kanálu
+config-select-desc-rp-notify-channel = Odpovědět na odměněnou zprávu.
+config-select-option-rp-notify-log = Kanál protokolu
+config-select-desc-rp-notify-log = Zveřejňovat všechna oznámení o odměnách do jednoho kanálu.
+config-select-option-rp-notify-both = Obojí
+config-select-desc-rp-notify-both = Odpovědět v kanálu a zveřejnit do kanálu protokolu.
+config-select-placeholder-rp-notification-channel = Vyberte kanál protokolu oznámení
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Vyberte období resetu
@@ -521,6 +536,12 @@ config-wizard-rp-rewards = {"**"}Odměny za roleplay{"**"}
 config-wizard-rp-status = - Stav: { $status }
 config-wizard-rp-mode = - Režim: { $mode }
 config-wizard-rp-channels = - Sledované kanály: { $count }
+config-wizard-rp-notifications = - Oznámení o odměnách: { $mode }
+config-wizard-rp-notify-channel = - Kanál oznámení: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Hráči nejsou upozorňováni, když získají odměny za roleplay.
+config-wizard-rp-notify-no-channel = - ⚠️ Je vybrán režim kanálu protokolu, ale není nakonfigurován žádný kanál oznámení.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Kanál oznámení nebyl nalezen / byl smazán ze serveru
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } nemůže zveřejňovat oznámení v: { $channels }
 config-wizard-shops = {"**"}Obchody{"**"}
 config-wizard-shops-count = - Nakonfigurované obchody: { $count }
 config-wizard-shops-more = - ...a dalších { $count }
@@ -813,6 +834,13 @@ config-msg-rp-no-rewards = Žádné nejsou nakonfigurovány.
 config-label-rp-experience = {"**"}Zkušenosti:{"**"} { $xp }
 config-label-rp-items = {"**"}Předměty:{"**"}
 config-label-rp-currency = {"**"}Měna:{"**"}
+
+config-label-rp-notifications = {"**"}Oznámení o odměnách:{"**"} { $mode }
+config-desc-rp-notifications = Upozorňovat hráče, když získají odměny za roleplay, a to buď v kanálu, kde je získali, nebo ve vyhrazeném kanálu protokolu.
+config-label-rp-notification-channel = {"**"}Kanál oznámení:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Časový limit zpráv v kanálu:{"**"} { $seconds } sekund
+config-label-rp-notification-timeout-persist = {"**"}Časový limit zpráv v kanálu:{"**"} Žádný (zprávy jsou zachovány)
+config-msg-rp-notification-channel-none = ⚠️ Nenakonfigurováno. Oznámení nebudou odesílána, dokud nebude vybrán kanál.
 
 ## Language View
 config-title-language = {"**"}Konfigurace serveru - Jazyk{"**"}

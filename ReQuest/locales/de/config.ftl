@@ -75,6 +75,7 @@ config-btn-configure-quests = Quests konfigurieren
 config-btn-configure-players = Spieler konfigurieren
 config-btn-configure-currency = Währung konfigurieren
 config-btn-configure-rp-rewards = RP-Belohnungen konfigurieren
+config-btn-rp-notification-timeout = Nachrichten-Timeout
 config-btn-configure-shops = Shops konfigurieren
 config-btn-new-char-setup = Neuer-Charakter-Setup
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = Die Mindestlänge der Nachricht muss eine nich
 config-error-cooldown-invalid = Die Abklingzeit muss eine nicht-negative Ganzzahl sein.
 config-error-threshold-invalid = Die Nachrichtenschwelle muss eine positive Ganzzahl sein.
 config-error-frequency-invalid = Die Häufigkeit muss eine positive Ganzzahl sein.
+config-modal-title-rp-notification-timeout = Timeout für Nachrichten im Kanal
+config-modal-label-rp-notification-timeout = Timeout in Sekunden (0 = nie löschen)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Das Nachrichten-Timeout muss eine ganze Zahl von 0 bis 999 sein.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Rollenspiel-Belohnungen konfigurieren
@@ -351,6 +356,16 @@ config-select-option-scheduled = Geplant
 config-select-desc-scheduled = Belohnungen werden einmal innerhalb eines festgelegten Rücksetzungszeitraums vergeben.
 config-select-option-accrued = Angesammelt
 config-select-desc-accrued = Belohnungen werden wiederholt basierend auf festgelegten Aktivitätsniveaus vergeben.
+config-select-placeholder-rp-notification-mode = Benachrichtigungsmodus auswählen
+config-select-option-rp-notify-disabled = Deaktiviert
+config-select-desc-rp-notify-disabled = Belohnungen werden ohne Benachrichtigung vergeben.
+config-select-option-rp-notify-channel = Im Kanal
+config-select-desc-rp-notify-channel = Antwortet auf die Nachricht, die die Belohnung eingebracht hat.
+config-select-option-rp-notify-log = Protokollkanal
+config-select-desc-rp-notify-log = Alle Belohnungsbenachrichtigungen in einem einzigen Kanal posten.
+config-select-option-rp-notify-both = Beides
+config-select-desc-rp-notify-both = Antwortet im Kanal und postet im Protokollkanal.
+config-select-placeholder-rp-notification-channel = Protokollkanal für Benachrichtigungen auswählen
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Rücksetzungszeitraum auswählen
@@ -521,6 +536,12 @@ config-wizard-rp-rewards = {"**"}Rollenspiel-Belohnungen{"**"}
 config-wizard-rp-status = - Status: { $status }
 config-wizard-rp-mode = - Modus: { $mode }
 config-wizard-rp-channels = - Überwachte Kanäle: { $count }
+config-wizard-rp-notifications = - Belohnungsbenachrichtigungen: { $mode }
+config-wizard-rp-notify-channel = - Benachrichtigungskanal: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Spieler werden nicht benachrichtigt, wenn sie Rollenspiel-Belohnungen erhalten.
+config-wizard-rp-notify-no-channel = - ⚠️ Der Modus Protokollkanal ist ausgewählt, aber es ist kein Benachrichtigungskanal konfiguriert.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Benachrichtigungskanal nicht gefunden/vom Server gelöscht
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } kann keine Benachrichtigungen posten in: { $channels }
 config-wizard-shops = {"**"}Shops{"**"}
 config-wizard-shops-count = - Konfigurierte Shops: { $count }
 config-wizard-shops-more = - ...und { $count } weitere
@@ -813,6 +834,13 @@ config-msg-rp-no-rewards = Keine konfiguriert.
 config-label-rp-experience = {"**"}Erfahrung:{"**"} { $xp }
 config-label-rp-items = {"**"}Gegenstände:{"**"}
 config-label-rp-currency = {"**"}Währung:{"**"}
+
+config-label-rp-notifications = {"**"}Belohnungsbenachrichtigungen:{"**"} { $mode }
+config-desc-rp-notifications = Spieler benachrichtigen, wenn sie Rollenspiel-Belohnungen erhalten, entweder im Kanal, in dem sie verdient wurden, oder in einem eigenen Protokollkanal.
+config-label-rp-notification-channel = {"**"}Benachrichtigungskanal:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Timeout für Nachrichten im Kanal:{"**"} { $seconds } Sekunden
+config-label-rp-notification-timeout-persist = {"**"}Timeout für Nachrichten im Kanal:{"**"} Keins (Nachrichten bleiben erhalten)
+config-msg-rp-notification-channel-none = ⚠️ Nicht konfiguriert. Benachrichtigungen werden erst gesendet, wenn ein Kanal ausgewählt ist.
 
 ## Sprachansicht
 config-title-language = {"**"}Serverkonfiguration - Sprache{"**"}

@@ -75,6 +75,7 @@ config-btn-configure-quests = Konfiguriraj questove
 config-btn-configure-players = Konfiguriraj igrače
 config-btn-configure-currency = Konfiguriraj valutu
 config-btn-configure-rp-rewards = Konfiguriraj RP nagrade
+config-btn-rp-notification-timeout = Istek poruke
 config-btn-configure-shops = Konfiguriraj trgovine
 config-btn-new-char-setup = Postav. novog lika
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = Minimalna duljina poruke mora biti nenegativan
 config-error-cooldown-invalid = Hlađenje mora biti nenegativan cijeli broj.
 config-error-threshold-invalid = Prag poruka mora biti pozitivan cijeli broj.
 config-error-frequency-invalid = Učestalost mora biti pozitivan cijeli broj.
+config-modal-title-rp-notification-timeout = Istek poruke u kanalu
+config-modal-label-rp-notification-timeout = Istek u sekundama (0 = nikad ne briši)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Istek poruke mora biti cijeli broj od 0 do 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Konfiguriraj nagrade za igranje uloga
@@ -351,6 +356,16 @@ config-select-option-scheduled = Zakazano
 config-select-desc-scheduled = Nagrade se dodjeljuju jednom unutar određenog perioda resetiranja.
 config-select-option-accrued = Kumulativno
 config-select-desc-accrued = Nagrade se ponavljajuće dodjeljuju na temelju određenih razina aktivnosti.
+config-select-placeholder-rp-notification-mode = Odaberite način obavijesti
+config-select-option-rp-notify-disabled = Onemogućeno
+config-select-desc-rp-notify-disabled = Nagrade se dodjeljuju bez obavijesti.
+config-select-option-rp-notify-channel = U kanalu
+config-select-desc-rp-notify-channel = Odgovor na nagrađenu poruku.
+config-select-option-rp-notify-log = Kanal dnevnika
+config-select-desc-rp-notify-log = Objavi sve obavijesti o nagradama u jedan kanal.
+config-select-option-rp-notify-both = Oboje
+config-select-desc-rp-notify-both = Odgovor u kanalu i objava u kanal dnevnika.
+config-select-placeholder-rp-notification-channel = Odaberite kanal dnevnika obavijesti
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Odaberite period resetiranja
@@ -521,6 +536,12 @@ config-wizard-rp-rewards = {"**"}Nagrade za igranje uloga{"**"}
 config-wizard-rp-status = - Status: { $status }
 config-wizard-rp-mode = - Način: { $mode }
 config-wizard-rp-channels = - Nadzirani kanali: { $count }
+config-wizard-rp-notifications = - Obavijesti o nagradama: { $mode }
+config-wizard-rp-notify-channel = - Kanal obavijesti: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Igrači ne dobivaju obavijest kada zarade nagrade za igranje uloga.
+config-wizard-rp-notify-no-channel = - ⚠️ Odabran je način kanala dnevnika, ali kanal obavijesti nije konfiguriran.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Kanal obavijesti nije pronađen/obrisan s poslužitelja
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } ne može objavljivati obavijesti u: { $channels }
 config-wizard-shops = {"**"}Trgovine{"**"}
 config-wizard-shops-count = - Konfigurirane trgovine: { $count }
 config-wizard-shops-more = - ...i još { $count }
@@ -813,6 +834,13 @@ config-msg-rp-no-rewards = Nije konfigurirano.
 config-label-rp-experience = {"**"}Iskustvo:{"**"} { $xp }
 config-label-rp-items = {"**"}Predmeti:{"**"}
 config-label-rp-currency = {"**"}Valuta:{"**"}
+
+config-label-rp-notifications = {"**"}Obavijesti o nagradama:{"**"} { $mode }
+config-desc-rp-notifications = Obavijesti igrače kada zarade nagrade za igranje uloga, bilo u kanalu u kojem su ih zaradili ili u namjenskom kanalu dnevnika.
+config-label-rp-notification-channel = {"**"}Kanal obavijesti:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Istek poruke u kanalu:{"**"} { $seconds } sekundi
+config-label-rp-notification-timeout-persist = {"**"}Istek poruke u kanalu:{"**"} Nema (poruke se zadržavaju)
+config-msg-rp-notification-channel-none = ⚠️ Nije konfigurirano. Obavijesti se neće slati dok se ne odabere kanal.
 
 ## Language View
 config-title-language = {"**"}Konfiguracija poslužitelja - Jezik{"**"}

@@ -256,6 +256,13 @@ player-embed-field-item = Item
 player-embed-field-quantity = Quantidade
 player-embed-footer-transaction-id = ID da Transação: { $transactionId }
 
+player-rp-reward-title = {"**"}Recompensas de Roleplay{"**"}
+player-rp-reward-recipient = O personagem {"**"}{ $characterName }{"**"} de { $userMention } recebeu:
+player-rp-reward-experience = {"**"}Experiência:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Itens{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Moeda:{"**"}
+player-rp-reward-next-reset = -# Próxima recompensa disponível em { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = O jogador com quem você está tentando trocar não possui personagens!
 player-error-trade-no-active = O jogador com quem você está tentando trocar não possui um personagem ativo neste servidor!

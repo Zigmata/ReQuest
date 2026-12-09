@@ -256,6 +256,13 @@ player-embed-field-item = Voorwerp
 player-embed-field-quantity = Hoeveelheid
 player-embed-footer-transaction-id = Transactie-ID: { $transactionId }
 
+player-rp-reward-title = {"**"}Roleplay-beloningen{"**"}
+player-rp-reward-recipient = Personage {"**"}{ $characterName }{"**"} van { $userMention } ontving:
+player-rp-reward-experience = {"**"}Ervaring:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Voorwerpen{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Valuta:{"**"}
+player-rp-reward-next-reset = -# Volgende beloning beschikbaar { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = De speler waarmee je probeert te handelen heeft geen personages!
 player-error-trade-no-active = De speler waarmee je probeert te handelen heeft geen actief personage op deze server!

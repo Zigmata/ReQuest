@@ -75,6 +75,7 @@ config-btn-configure-quests = ตั้งค่า Quest
 config-btn-configure-players = ตั้งค่าผู้เล่น
 config-btn-configure-currency = ตั้งค่าสกุลเงิน
 config-btn-configure-rp-rewards = ตั้งค่ารางวัล RP
+config-btn-rp-notification-timeout = ระยะหมดเวลาข้อความ
 config-btn-configure-shops = ตั้งค่าร้านค้า
 config-btn-new-char-setup = ตั้งค่าตัวละครใหม่
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = ความยาวข้อความข�
 config-error-cooldown-invalid = คูลดาวน์ต้องเป็นจำนวนเต็มไม่ติดลบ
 config-error-threshold-invalid = เกณฑ์ข้อความต้องเป็นจำนวนเต็มบวก
 config-error-frequency-invalid = ความถี่ต้องเป็นจำนวนเต็มบวก
+config-modal-title-rp-notification-timeout = ระยะหมดเวลาข้อความในช่อง
+config-modal-label-rp-notification-timeout = หมดเวลาเป็นวินาที (0 = ไม่ลบเลย)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = ระยะหมดเวลาข้อความต้องเป็นจำนวนเต็มตั้งแต่ 0 ถึง 999
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = ตั้งค่ารางวัลการเล่นสวมบทบาท
@@ -351,6 +356,16 @@ config-select-option-scheduled = ตามกำหนด
 config-select-desc-scheduled = รางวัลจะมอบให้ครั้งเดียวภายในช่วงเวลารีเซ็ตที่กำหนด
 config-select-option-accrued = สะสม
 config-select-desc-accrued = รางวัลจะมอบให้ซ้ำตามระดับกิจกรรมที่กำหนด
+config-select-placeholder-rp-notification-mode = เลือกโหมดการแจ้งเตือน
+config-select-option-rp-notify-disabled = ปิดใช้งาน
+config-select-desc-rp-notify-disabled = มอบรางวัลโดยไม่มีการแจ้งเตือน
+config-select-option-rp-notify-channel = ในช่อง
+config-select-desc-rp-notify-channel = ตอบกลับข้อความที่ได้รับรางวัล
+config-select-option-rp-notify-log = ช่องบันทึก
+config-select-desc-rp-notify-log = โพสต์การแจ้งเตือนรางวัลทั้งหมดในช่องเดียว
+config-select-option-rp-notify-both = ทั้งสองแบบ
+config-select-desc-rp-notify-both = ตอบกลับในช่องและโพสต์ในช่องบันทึก
+config-select-placeholder-rp-notification-channel = เลือกช่องบันทึกการแจ้งเตือน
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = เลือกช่วงเวลารีเซ็ต
@@ -521,6 +536,12 @@ config-wizard-rp-rewards = {"**"}รางวัลการเล่นสว�
 config-wizard-rp-status = - สถานะ: { $status }
 config-wizard-rp-mode = - โหมด: { $mode }
 config-wizard-rp-channels = - ช่องที่ติดตาม: { $count }
+config-wizard-rp-notifications = - การแจ้งเตือนรางวัล: { $mode }
+config-wizard-rp-notify-channel = - ช่องการแจ้งเตือน: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ ผู้เล่นจะไม่ได้รับการแจ้งเตือนเมื่อได้รับรางวัลการเล่นสวมบทบาท
+config-wizard-rp-notify-no-channel = - ⚠️ เลือกโหมดช่องบันทึกแล้ว แต่ยังไม่ได้ตั้งค่าช่องการแจ้งเตือน
+config-wizard-rp-notify-channel-not-found = - ⚠️ ช่องการแจ้งเตือนไม่พบ/ถูกลบจากเซิร์ฟเวอร์
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } ไม่สามารถโพสต์การแจ้งเตือนใน: { $channels }
 config-wizard-shops = {"**"}ร้านค้า{"**"}
 config-wizard-shops-count = - ร้านค้าที่ตั้งค่า: { $count }
 config-wizard-shops-more = - ...และอีก { $count } ร้าน
@@ -813,6 +834,13 @@ config-msg-rp-no-rewards = ไม่ได้ตั้งค่า
 config-label-rp-experience = {"**"}ประสบการณ์:{"**"} { $xp }
 config-label-rp-items = {"**"}ไอเทม:{"**"}
 config-label-rp-currency = {"**"}สกุลเงิน:{"**"}
+
+config-label-rp-notifications = {"**"}การแจ้งเตือนรางวัล:{"**"} { $mode }
+config-desc-rp-notifications = แจ้งเตือนผู้เล่นเมื่อได้รับรางวัลการเล่นสวมบทบาท ทั้งในช่องที่ได้รับรางวัลหรือในช่องบันทึกเฉพาะ
+config-label-rp-notification-channel = {"**"}ช่องการแจ้งเตือน:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}ระยะหมดเวลาข้อความในช่อง:{"**"} { $seconds } วินาที
+config-label-rp-notification-timeout-persist = {"**"}ระยะหมดเวลาข้อความในช่อง:{"**"} ไม่มี (เก็บข้อความไว้)
+config-msg-rp-notification-channel-none = ⚠️ ยังไม่ได้ตั้งค่า จะไม่มีการส่งการแจ้งเตือนจนกว่าจะเลือกช่อง
 
 ## Language View
 config-title-language = {"**"}การตั้งค่าเซิร์ฟเวอร์ - ภาษา{"**"}

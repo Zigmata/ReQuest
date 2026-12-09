@@ -256,6 +256,13 @@ player-embed-field-item = Genstand
 player-embed-field-quantity = Antal
 player-embed-footer-transaction-id = Transaktions-ID: { $transactionId }
 
+player-rp-reward-title = {"**"}Rollespilsbelønninger{"**"}
+player-rp-reward-recipient = Karakteren {"**"}{ $characterName }{"**"} tilhørende { $userMention } modtog:
+player-rp-reward-experience = {"**"}Erfaring:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Genstande{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Valuta:{"**"}
+player-rp-reward-next-reset = -# Næste belønning tilgængelig { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Spilleren du forsøger at handle med har ingen karakterer!
 player-error-trade-no-active = Spilleren du forsøger at handle med har ikke en aktiv karakter på denne server!

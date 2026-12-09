@@ -75,6 +75,7 @@ config-btn-configure-quests = Konfigurer quests
 config-btn-configure-players = Konfigurer spillere
 config-btn-configure-currency = Konfigurer valuta
 config-btn-configure-rp-rewards = Konfigurer RP-belønninger
+config-btn-rp-notification-timeout = Beskedtimeout
 config-btn-configure-shops = Konfigurer butikker
 config-btn-new-char-setup = Ny karakter-opsætning
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = Minimum beskedlængde skal være et ikke-negat
 config-error-cooldown-invalid = Afkøling skal være et ikke-negativt heltal.
 config-error-threshold-invalid = Beskedgrænse skal være et positivt heltal.
 config-error-frequency-invalid = Frekvens skal være et positivt heltal.
+config-modal-title-rp-notification-timeout = Timeout for beskeder i kanalen
+config-modal-label-rp-notification-timeout = Timeout i sekunder (0 = slet aldrig)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Beskedtimeout skal være et helt tal fra 0 til 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Konfigurer rollespilsbelønninger
@@ -351,6 +356,16 @@ config-select-option-scheduled = Planlagt
 config-select-desc-scheduled = Belønninger gives én gang inden for en specificeret nulstillingsperiode.
 config-select-option-accrued = Optjent
 config-select-desc-accrued = Belønninger gives gentagne gange baseret på specificerede aktivitetsniveauer.
+config-select-placeholder-rp-notification-mode = Vælg notifikationstilstand
+config-select-option-rp-notify-disabled = Deaktiveret
+config-select-desc-rp-notify-disabled = Belønninger gives uden notifikation.
+config-select-option-rp-notify-channel = I kanalen
+config-select-desc-rp-notify-channel = Svar på den belønnede besked.
+config-select-option-rp-notify-log = Logkanal
+config-select-desc-rp-notify-log = Send alle belønningsnotifikationer til én kanal.
+config-select-option-rp-notify-both = Begge
+config-select-desc-rp-notify-both = Svar i kanalen og send til logkanalen.
+config-select-placeholder-rp-notification-channel = Vælg logkanal til notifikationer
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Vælg nulstillingsperiode
@@ -521,6 +536,12 @@ config-wizard-rp-rewards = {"**"}Rollespilsbelønninger{"**"}
 config-wizard-rp-status = - Status: { $status }
 config-wizard-rp-mode = - Tilstand: { $mode }
 config-wizard-rp-channels = - Overvågede kanaler: { $count }
+config-wizard-rp-notifications = - Belønningsnotifikationer: { $mode }
+config-wizard-rp-notify-channel = - Notifikationskanal: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Spillere får ikke besked, når de optjener rollespilsbelønninger.
+config-wizard-rp-notify-no-channel = - ⚠️ Logkanal-tilstand er valgt, men der er ikke konfigureret nogen notifikationskanal.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Notifikationskanal ikke fundet/slettet fra serveren
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } kan ikke sende notifikationer i: { $channels }
 config-wizard-shops = {"**"}Butikker{"**"}
 config-wizard-shops-count = - Konfigurerede butikker: { $count }
 config-wizard-shops-more = - ...og { $count } mere
@@ -813,6 +834,13 @@ config-msg-rp-no-rewards = Ingen konfigureret.
 config-label-rp-experience = {"**"}Erfaring:{"**"} { $xp }
 config-label-rp-items = {"**"}Genstande:{"**"}
 config-label-rp-currency = {"**"}Valuta:{"**"}
+
+config-label-rp-notifications = {"**"}Belønningsnotifikationer:{"**"} { $mode }
+config-desc-rp-notifications = Giv spillere besked, når de optjener rollespilsbelønninger, enten i kanalen, hvor de blev optjent, eller i en dedikeret logkanal.
+config-label-rp-notification-channel = {"**"}Notifikationskanal:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Timeout for beskeder i kanalen:{"**"} { $seconds } sekunder
+config-label-rp-notification-timeout-persist = {"**"}Timeout for beskeder i kanalen:{"**"} Ingen (beskeder bevares)
+config-msg-rp-notification-channel-none = ⚠️ Ikke konfigureret. Notifikationer sendes ikke, før en kanal er valgt.
 
 ## Language View
 config-title-language = {"**"}Serverkonfiguration - Sprog{"**"}

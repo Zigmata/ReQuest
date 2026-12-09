@@ -75,6 +75,7 @@ config-btn-configure-quests = Configurer les quêtes
 config-btn-configure-players = Configurer les joueurs
 config-btn-configure-currency = Configurer la monnaie
 config-btn-configure-rp-rewards = Configurer les récompenses de RP
+config-btn-rp-notification-timeout = Délai de suppression des messages
 config-btn-configure-shops = Configurer les boutiques
 config-btn-new-char-setup = Config. nouveau perso.
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = La longueur minimale du message doit être un 
 config-error-cooldown-invalid = Le temps de recharge doit être un entier non négatif.
 config-error-threshold-invalid = Le seuil de messages doit être un entier positif.
 config-error-frequency-invalid = La fréquence doit être un entier positif.
+config-modal-title-rp-notification-timeout = Délai de suppression dans le canal
+config-modal-label-rp-notification-timeout = Délai en secondes (0 = ne jamais supprimer)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Le délai de suppression doit être un nombre entier de 0 à 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Configurer les récompenses de jeu de rôle
@@ -351,6 +356,16 @@ config-select-option-scheduled = Planifié
 config-select-desc-scheduled = Les récompenses sont accordées une fois dans une période de réinitialisation définie.
 config-select-option-accrued = Cumulé
 config-select-desc-accrued = Les récompenses sont accordées de manière répétée en fonction des niveaux d'activité définis.
+config-select-placeholder-rp-notification-mode = Sélectionner le mode de notification
+config-select-option-rp-notify-disabled = Désactivé
+config-select-desc-rp-notify-disabled = Les récompenses sont accordées sans notification.
+config-select-option-rp-notify-channel = Dans le canal
+config-select-desc-rp-notify-channel = Répond au message ayant valu la récompense.
+config-select-option-rp-notify-log = Canal de journal
+config-select-desc-rp-notify-log = Publie toutes les notifications de récompense dans un seul canal.
+config-select-option-rp-notify-both = Les deux
+config-select-desc-rp-notify-both = Répond dans le canal et publie dans le canal de journal.
+config-select-placeholder-rp-notification-channel = Sélectionner le canal de journal des notifications
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Sélectionnez la période de réinitialisation
@@ -521,6 +536,12 @@ config-wizard-rp-rewards = {"**"}Récompenses de jeu de rôle{"**"}
 config-wizard-rp-status = - Statut : { $status }
 config-wizard-rp-mode = - Mode : { $mode }
 config-wizard-rp-channels = - Canaux surveillés : { $count }
+config-wizard-rp-notifications = - Notifications de récompense : { $mode }
+config-wizard-rp-notify-channel = - Canal de notification : { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Les joueurs ne sont pas notifiés lorsqu'ils obtiennent des récompenses de jeu de rôle.
+config-wizard-rp-notify-no-channel = - ⚠️ Le mode Canal de journal est sélectionné, mais aucun canal de notification n'est configuré.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Canal de notification introuvable/supprimé du serveur
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } ne peut pas publier de notifications dans : { $channels }
 config-wizard-shops = {"**"}Boutiques{"**"}
 config-wizard-shops-count = - Boutiques configurées : { $count }
 config-wizard-shops-more = - ...et { $count } de plus
@@ -813,6 +834,13 @@ config-msg-rp-no-rewards = Aucune configurée.
 config-label-rp-experience = {"**"}Expérience :{"**"} { $xp }
 config-label-rp-items = {"**"}Objets :{"**"}
 config-label-rp-currency = {"**"}Monnaie :{"**"}
+
+config-label-rp-notifications = {"**"}Notifications de récompense :{"**"} { $mode }
+config-desc-rp-notifications = Notifie les joueurs lorsqu'ils obtiennent des récompenses de jeu de rôle, soit dans le canal où elles ont été obtenues, soit dans un canal de journal dédié.
+config-label-rp-notification-channel = {"**"}Canal de notification :{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Délai de suppression dans le canal :{"**"} { $seconds } secondes
+config-label-rp-notification-timeout-persist = {"**"}Délai de suppression dans le canal :{"**"} Aucun (les messages sont conservés)
+config-msg-rp-notification-channel-none = ⚠️ Non configuré. Aucune notification ne sera envoyée tant qu'un canal n'aura pas été sélectionné.
 
 ## Vue de la langue
 config-title-language = {"**"}Configuration du serveur - Langue{"**"}

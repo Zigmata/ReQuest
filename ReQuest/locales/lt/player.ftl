@@ -256,6 +256,13 @@ player-embed-field-item = Daiktas
 player-embed-field-quantity = Kiekis
 player-embed-footer-transaction-id = Sandorio ID: { $transactionId }
 
+player-rp-reward-title = {"**"}Vaidmenų žaidimo atlygiai{"**"}
+player-rp-reward-recipient = { $userMention } veikėjas {"**"}{ $characterName }{"**"} gavo:
+player-rp-reward-experience = {"**"}Patirtis:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Daiktai{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Valiuta:{"**"}
+player-rp-reward-next-reset = -# Kitas atlygis bus pasiekiamas { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Žaidėjas, su kuriuo bandote prekiauti, neturi veikėjų!
 player-error-trade-no-active = Žaidėjas, su kuriuo bandote prekiauti, neturi aktyvaus veikėjo šiame serveryje!

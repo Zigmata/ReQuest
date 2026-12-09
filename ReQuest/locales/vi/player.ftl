@@ -256,6 +256,13 @@ player-embed-field-item = Vật phẩm
 player-embed-field-quantity = Số lượng
 player-embed-footer-transaction-id = ID Giao dịch: { $transactionId }
 
+player-rp-reward-title = {"**"}Phần thưởng nhập vai{"**"}
+player-rp-reward-recipient = Nhân vật {"**"}{ $characterName }{"**"} của { $userMention } đã nhận được:
+player-rp-reward-experience = {"**"}Kinh nghiệm:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Vật phẩm{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Tiền tệ:{"**"}
+player-rp-reward-next-reset = -# Phần thưởng tiếp theo khả dụng vào { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Người chơi bạn muốn giao dịch không có nhân vật nào!
 player-error-trade-no-active = Người chơi bạn muốn giao dịch không có nhân vật đang hoạt động trên máy chủ này!

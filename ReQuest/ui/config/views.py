@@ -20,12 +20,15 @@ from titlecase import titlecase
 from ReQuest.ui.common import modals as common_modals, views as common_views
 from ReQuest.ui.common.views import LocaleLayoutView
 from ReQuest.ui.common.buttons import MenuViewButton, BackButton
-from ReQuest.ui.common.enums import QuestRoleMode, ShopChannelType, RestockMode, ScheduleType, RoleplayMode
+from ReQuest.ui.common.enums import (
+    QuestRoleMode, ShopChannelType, RestockMode, ScheduleType, RoleplayMode, RoleplayNotificationMode
+)
 from ReQuest.ui.config import buttons, selects
 from ReQuest.ui.config.buttons import AddShopJSONButton
 from ReQuest.utilities.constants import (
     ConfigFields, CurrencyFields, ShopFields, RestockFields, RoleplayFields, CommonFields,
-    DatabaseCollections, DiscordLimits, DisplayLimits, MAX_QUEST_ROLES_PER_GM
+    DatabaseCollections, DiscordLimits, DisplayLimits, MAX_QUEST_ROLES_PER_GM,
+    RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS
 )
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE
 from ReQuest.utilities.currency import (
@@ -720,9 +723,74 @@ class ConfigWizardView(LocaleLayoutView):
             'sections': components
         }
 
+    def _format_rp_notification_report(self, guild, roleplay_config) -> List[str]:
+        """
+        Returns the rp reward notification mode, and any relevant warnings.
+        """
+        locale = self.locale
+        config = roleplay_config or {}
+        mode = config.get(RoleplayFields.NOTIFICATION_MODE, RoleplayNotificationMode.DISABLED.value)
+        if mode not in selects.RP_NOTIFICATION_MODE_LABELS:
+            mode = RoleplayNotificationMode.DISABLED.value
+
+        report_lines = [
+            t(locale, 'config-wizard-rp-notifications', mode=t(locale, selects.RP_NOTIFICATION_MODE_LABELS[mode]))
+        ]
+
+        if not config.get(RoleplayFields.ENABLED, False) or guild is None:
+            return report_lines
+
+        bot_member = guild.me
+
+        if mode == RoleplayNotificationMode.DISABLED.value:
+            report_lines.append(t(locale, 'config-wizard-rp-notify-disabled-hint'))
+            return report_lines
+
+        if mode in (RoleplayNotificationMode.LOG.value, RoleplayNotificationMode.BOTH.value):
+            channel_id = config.get(RoleplayFields.NOTIFICATION_CHANNEL)
+            channel = guild.get_channel(int(channel_id)) if channel_id else None
+            if not channel_id:
+                report_lines.append(t(locale, 'config-wizard-rp-notify-no-channel'))
+            elif not channel:
+                report_lines.append(t(locale, 'config-wizard-rp-notify-channel-not-found'))
+            else:
+                report_lines.append(t(locale, 'config-wizard-rp-notify-channel', channelMention=channel.mention))
+                permissions = channel.permissions_for(bot_member)
+                if not permissions.view_channel:
+                    report_lines.append(t(locale, 'config-wizard-bot-cannot-view', botMention=bot_member.mention))
+                if not permissions.send_messages:
+                    report_lines.append(t(locale, 'config-wizard-bot-cannot-send', botMention=bot_member.mention))
+
+        if mode in (RoleplayNotificationMode.CHANNEL.value, RoleplayNotificationMode.BOTH.value):
+            blocked_channels = []
+            for channel_id in config.get(RoleplayFields.CHANNELS, []):
+                channel = guild.get_channel(int(channel_id))
+                if not channel:
+                    continue
+                permissions = channel.permissions_for(bot_member)
+                if channel.type == discord.ChannelType.forum:
+                    can_send = permissions.send_messages_in_threads
+                else:
+                    can_send = permissions.send_messages
+                if not (permissions.view_channel and can_send):
+                    blocked_channels.append(channel.mention)
+
+            if blocked_channels:
+                channel_list = ', '.join(blocked_channels[:3])
+                if len(blocked_channels) > 3:
+                    channel_list += t(
+                        locale, 'config-wizard-escalation-more', count=str(len(blocked_channels) - 3)
+                    )
+                report_lines.append(t(
+                    locale, 'config-wizard-rp-notify-blocked-channels',
+                    botMention=bot_member.mention, channels=channel_list
+                ))
+
+        return report_lines
+
     def validate_dashboard_settings(self, wait_list_query, quest_summary_query, gm_rewards_query,
                                     player_xp_query, currency_config, roleplay_config,
-                                    shops_config, inventory_config, new_char_shop, static_kits):
+                                    shops_config, inventory_config, new_char_shop, static_kits, guild=None):
         locale = self.locale
         xp_enabled = player_xp_query.get(ConfigFields.PLAYER_EXPERIENCE, False) if player_xp_query else False
 
@@ -769,6 +837,7 @@ class ConfigWizardView(LocaleLayoutView):
             t(locale, 'config-wizard-rp-mode', mode=rp_mode.capitalize()),
             t(locale, 'config-wizard-rp-channels', count=str(len(rp_channels)))
         ]
+        roleplay_section_content.extend(self._format_rp_notification_report(guild, roleplay_config))
         components.append({
             'content': '\n'.join(roleplay_section_content),
             'shortcut_button': MenuViewButton(
@@ -1057,7 +1126,8 @@ class ConfigWizardView(LocaleLayoutView):
 
             dashboard_data = self.validate_dashboard_settings(
                 wait_list_query, quest_summary_query, gm_rewards_query, player_xp_query, currency_config_query,
-                roleplay_config_query, shops_query, inventory_config_query, new_char_shop_query, static_kits_query
+                roleplay_config_query, shops_query, inventory_config_query, new_char_shop_query, static_kits_query,
+                guild=guild
             )
 
             quest_page_data = self.validate_quest_settings(
@@ -3950,6 +4020,45 @@ class ConfigRoleplayView(LocaleLayoutView):
         channel_select_row.add_item(self.channel_select)
         container.add_item(channel_section)
         container.add_item(channel_select_row)
+        container.add_item(Separator())
+
+        notification_mode = self.config.get(
+            RoleplayFields.NOTIFICATION_MODE, RoleplayNotificationMode.DISABLED.value
+        )
+        if notification_mode not in selects.RP_NOTIFICATION_MODE_LABELS:
+            notification_mode = RoleplayNotificationMode.DISABLED.value
+        notification_lines = [
+            t(locale, 'config-label-rp-notifications',
+              mode=t(locale, selects.RP_NOTIFICATION_MODE_LABELS[notification_mode])),
+            t(locale, 'config-desc-rp-notifications')
+        ]
+        notify_in_channel = notification_mode in (
+            RoleplayNotificationMode.CHANNEL.value, RoleplayNotificationMode.BOTH.value
+        )
+        notify_in_log = notification_mode in (RoleplayNotificationMode.LOG.value, RoleplayNotificationMode.BOTH.value)
+        if notify_in_channel:
+            timeout = self.config.get(RoleplayFields.NOTIFICATION_TIMEOUT, RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS)
+            if timeout and timeout > 0:
+                notification_lines.append(t(locale, 'config-label-rp-notification-timeout', seconds=str(timeout)))
+            else:
+                notification_lines.append(t(locale, 'config-label-rp-notification-timeout-persist'))
+        if notify_in_log:
+            notification_channel = self.config.get(RoleplayFields.NOTIFICATION_CHANNEL)
+            notification_lines.append(t(
+                locale, 'config-label-rp-notification-channel',
+                channel=f'<#{notification_channel}>' if notification_channel
+                else t(locale, 'config-msg-rp-notification-channel-none')
+            ))
+        notification_text = TextDisplay('\n'.join(notification_lines))
+        if notify_in_channel:
+            notification_section = Section(accessory=buttons.RoleplayNotificationTimeoutButton(self))
+            notification_section.add_item(notification_text)
+            container.add_item(notification_section)
+        else:
+            container.add_item(notification_text)
+        container.add_item(ActionRow(selects.RoleplayNotificationModeSelect(self)))
+        if notify_in_log:
+            container.add_item(ActionRow(selects.RoleplayNotificationChannelSelect(self)))
         container.add_item(Separator())
 
         rewards_text = t(locale, 'config-label-rp-rewards') + '\n'

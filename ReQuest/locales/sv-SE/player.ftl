@@ -256,6 +256,13 @@ player-embed-field-item = Föremål
 player-embed-field-quantity = Antal
 player-embed-footer-transaction-id = Transaktions-ID: { $transactionId }
 
+player-rp-reward-title = {"**"}Rollspelsbelöningar{"**"}
+player-rp-reward-recipient = { $userMention }s karaktär {"**"}{ $characterName }{"**"} fick:
+player-rp-reward-experience = {"**"}Erfarenhet:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Föremål{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Valuta:{"**"}
+player-rp-reward-next-reset = -# Nästa belöning tillgänglig { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Spelaren du försöker byta med har inga karaktärer!
 player-error-trade-no-active = Spelaren du försöker byta med har ingen aktiv karaktär på denna server!

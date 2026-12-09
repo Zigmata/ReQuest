@@ -256,6 +256,13 @@ player-embed-field-item = Gegenstand
 player-embed-field-quantity = Menge
 player-embed-footer-transaction-id = Transaktions-ID: { $transactionId }
 
+player-rp-reward-title = {"**"}Rollenspiel-Belohnungen{"**"}
+player-rp-reward-recipient = Der Charakter {"**"}{ $characterName }{"**"} von { $userMention } hat erhalten:
+player-rp-reward-experience = {"**"}Erfahrung:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Gegenstände{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Währung:{"**"}
+player-rp-reward-next-reset = -# Nächste Belohnung verfügbar am { $time } ({ $relative })
+
 # Handelsfehler
 player-error-trade-no-characters = Der Spieler, mit dem Sie handeln möchten, hat keine Charaktere!
 player-error-trade-no-active = Der Spieler, mit dem Sie handeln möchten, hat keinen aktiven Charakter auf diesem Server!

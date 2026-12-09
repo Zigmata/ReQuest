@@ -256,6 +256,13 @@ player-embed-field-item = Obiect
 player-embed-field-quantity = Cantitate
 player-embed-footer-transaction-id = ID tranzacție: { $transactionId }
 
+player-rp-reward-title = {"**"}Recompense roleplay{"**"}
+player-rp-reward-recipient = Personajul {"**"}{ $characterName }{"**"} al lui { $userMention } a primit:
+player-rp-reward-experience = {"**"}Experiență:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Obiecte{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Monedă:{"**"}
+player-rp-reward-next-reset = -# Următoarea recompensă disponibilă { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Jucătorul cu care încercați să faceți schimb nu are personaje!
 player-error-trade-no-active = Jucătorul cu care încercați să faceți schimb nu are un personaj activ pe acest server!

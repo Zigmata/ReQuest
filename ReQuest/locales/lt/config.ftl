@@ -75,6 +75,7 @@ config-btn-configure-quests = Konfigūruoti quest'us
 config-btn-configure-players = Konfigūruoti žaidėjus
 config-btn-configure-currency = Konfigūruoti valiutą
 config-btn-configure-rp-rewards = Konfigūruoti RP atlygius
+config-btn-rp-notification-timeout = Žinučių laiko limitas
 config-btn-configure-shops = Konfigūruoti parduotuves
 config-btn-new-char-setup = Naujo pers. sąranka
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = Minimalus žinutės ilgis turi būti neneigiam
 config-error-cooldown-invalid = Atvėsimo laikas turi būti neneigiamas sveikasis skaičius.
 config-error-threshold-invalid = Žinučių slenkstis turi būti teigiamas sveikasis skaičius.
 config-error-frequency-invalid = Dažnis turi būti teigiamas sveikasis skaičius.
+config-modal-title-rp-notification-timeout = Žinučių kanale laiko limitas
+config-modal-label-rp-notification-timeout = Limitas sekundėmis (0 = niekada nešalinti)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Žinučių laiko limitas turi būti sveikasis skaičius nuo 0 iki 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Konfigūruoti vaidmenų žaidimo atlygius
@@ -351,6 +356,16 @@ config-select-option-scheduled = Suplanuotas
 config-select-desc-scheduled = Atlygiai skiriami vieną kartą per nurodytą atstatymo laikotarpį.
 config-select-option-accrued = Kaupiamas
 config-select-desc-accrued = Atlygiai skiriami pakartotinai pagal nurodytus aktyvumo lygius.
+config-select-placeholder-rp-notification-mode = Pasirinkite pranešimų režimą
+config-select-option-rp-notify-disabled = Išjungta
+config-select-desc-rp-notify-disabled = Atlygiai skiriami be pranešimų.
+config-select-option-rp-notify-channel = Kanale
+config-select-desc-rp-notify-channel = Atsakyti į apdovanotą žinutę.
+config-select-option-rp-notify-log = Žurnalo kanalas
+config-select-desc-rp-notify-log = Skelbti visus pranešimus apie atlygius viename kanale.
+config-select-option-rp-notify-both = Abu
+config-select-desc-rp-notify-both = Atsakyti kanale ir skelbti žurnalo kanale.
+config-select-placeholder-rp-notification-channel = Pasirinkite pranešimų žurnalo kanalą
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Pasirinkite atstatymo laikotarpį
@@ -521,6 +536,12 @@ config-wizard-rp-rewards = {"**"}Vaidmenų žaidimo atlygiai{"**"}
 config-wizard-rp-status = - Būsena: { $status }
 config-wizard-rp-mode = - Režimas: { $mode }
 config-wizard-rp-channels = - Stebimi kanalai: { $count }
+config-wizard-rp-notifications = - Pranešimai apie atlygius: { $mode }
+config-wizard-rp-notify-channel = - Pranešimų kanalas: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Žaidėjams nepranešama, kai jie gauna vaidmenų žaidimo atlygius.
+config-wizard-rp-notify-no-channel = - ⚠️ Pasirinktas žurnalo kanalo režimas, bet pranešimų kanalas nesukonfigūruotas.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Pranešimų kanalas nerastas / ištrintas iš serverio
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } negali skelbti pranešimų šiuose kanaluose: { $channels }
 config-wizard-shops = {"**"}Parduotuvės{"**"}
 config-wizard-shops-count = - Sukonfigūruotos parduotuvės: { $count }
 config-wizard-shops-more = - ...ir dar { $count }
@@ -813,6 +834,13 @@ config-msg-rp-no-rewards = Nesukonfigūruota.
 config-label-rp-experience = {"**"}Patirtis:{"**"} { $xp }
 config-label-rp-items = {"**"}Daiktai:{"**"}
 config-label-rp-currency = {"**"}Valiuta:{"**"}
+
+config-label-rp-notifications = {"**"}Pranešimai apie atlygius:{"**"} { $mode }
+config-desc-rp-notifications = Pranešti žaidėjams, kai jie gauna vaidmenų žaidimo atlygius, kanale, kuriame jie buvo gauti, arba atskirame žurnalo kanale.
+config-label-rp-notification-channel = {"**"}Pranešimų kanalas:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Žinučių kanale laiko limitas:{"**"} { $seconds } sek.
+config-label-rp-notification-timeout-persist = {"**"}Žinučių kanale laiko limitas:{"**"} Nėra (žinutės išsaugomos)
+config-msg-rp-notification-channel-none = ⚠️ Nesukonfigūruota. Pranešimai nebus siunčiami, kol nebus pasirinktas kanalas.
 
 ## Language View
 config-title-language = {"**"}Serverio konfigūracija - Kalba{"**"}

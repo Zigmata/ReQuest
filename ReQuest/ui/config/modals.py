@@ -23,7 +23,7 @@ from ReQuest.ui.common.modals import LocaleModal
 from ReQuest.utilities.constants import (
     CharacterFields, ConfigFields, CurrencyFields, QuestFields, ShopFields,
     RestockFields, RoleplayFields, CommonFields, DatabaseCollections,
-    DiscordLimits, DisplayLimits
+    DiscordLimits, DisplayLimits, RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS
 )
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE
 from ReQuest.utilities.currency import (
@@ -2202,6 +2202,68 @@ class RoleplaySettingsModal(LocaleModal):
                 collection_name=DatabaseCollections.ROLEPLAY_CONFIG,
                 query={CommonFields.ID: interaction.guild_id},
                 update_data={'$set': {RoleplayFields.CONFIG: new_config}}
+            )
+
+            await setup_view(self.calling_view, interaction)
+            await interaction.response.edit_message(view=self.calling_view)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+
+class RoleplayNotificationTimeoutModal(LocaleModal):
+    def __init__(self, calling_view):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        self._locale = locale
+        super().__init__(
+            title=t(locale, 'config-modal-title-rp-notification-timeout')[:DiscordLimits.MODAL_TITLE]
+        )
+        self.calling_view = calling_view
+        current_timeout = (calling_view.config or {}).get(
+            RoleplayFields.NOTIFICATION_TIMEOUT, RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS
+        )
+
+        self.timeout_text_input = discord.ui.TextInput(
+            placeholder=t(
+                locale, 'config-modal-placeholder-rp-notification-timeout'
+            )[:DiscordLimits.TEXT_INPUT_PLACEHOLDER],
+            default=str(current_timeout),
+            max_length=3
+        )
+        self.timeout_label = discord.ui.Label(
+            text=t(locale, 'config-modal-label-rp-notification-timeout')[:DiscordLimits.LABEL_LABEL],
+            component=self.timeout_text_input
+        )
+        self.add_item(self.timeout_label)
+
+    @staticmethod
+    def parse_timeout(value: str) -> int:
+        """
+        Parses a notification timeout in seconds. Raises ValueError unless the value is an integer from 0 to 999.
+        """
+        timeout = int(value.strip())
+        if not 0 <= timeout <= 999:
+            raise ValueError
+        return timeout
+
+    async def on_submit(self, interaction: discord.Interaction):
+        try:
+            locale = self._locale
+            bot = interaction.client
+
+            try:
+                timeout = self.parse_timeout(self.timeout_text_input.value)
+            except ValueError:
+                raise UserFeedbackError(
+                    t(locale, 'config-error-rp-notification-timeout-invalid'),
+                    message_id='config-error-rp-notification-timeout-invalid'
+                )
+
+            await update_cached_data(
+                bot=bot,
+                mongo_database=bot.gdb,
+                collection_name=DatabaseCollections.ROLEPLAY_CONFIG,
+                query={CommonFields.ID: interaction.guild_id},
+                update_data={'$set': {RoleplayFields.NOTIFICATION_TIMEOUT: timeout}}
             )
 
             await setup_view(self.calling_view, interaction)

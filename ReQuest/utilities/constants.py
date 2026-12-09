@@ -109,6 +109,12 @@ class RoleplayFields:
     ITEMS = 'items'
     CURRENCY = 'currency'
     XP = 'xp'
+    NOTIFICATION_MODE = 'notificationMode'
+    NOTIFICATION_CHANNEL = 'notificationChannel'
+    NOTIFICATION_TIMEOUT = 'notificationTimeout'
+
+
+RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS = 60
 
 
 class RestockFields:

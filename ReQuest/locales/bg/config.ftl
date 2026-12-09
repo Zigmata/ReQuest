@@ -75,6 +75,7 @@ config-btn-configure-quests = Конфигуриране на куестове
 config-btn-configure-players = Конфигуриране на играчи
 config-btn-configure-currency = Конфигуриране на валута
 config-btn-configure-rp-rewards = Конфигуриране на RP награди
+config-btn-rp-notification-timeout = Таймаут на съобщенията
 config-btn-configure-shops = Конфигуриране на магазини
 config-btn-new-char-setup = Настройка на нов персонаж
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = Минималната дължина на с�
 config-error-cooldown-invalid = Времето на изчакване трябва да е неотрицателно цяло число.
 config-error-threshold-invalid = Прагът на съобщенията трябва да е положително цяло число.
 config-error-frequency-invalid = Честотата трябва да е положително цяло число.
+config-modal-title-rp-notification-timeout = Таймаут на съобщенията в канала
+config-modal-label-rp-notification-timeout = Таймаут в секунди (0 = без изтриване)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Таймаутът на съобщенията трябва да е цяло число от 0 до 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Конфигуриране на награди за ролева игра
@@ -351,6 +356,16 @@ config-select-option-scheduled = По график
 config-select-desc-scheduled = Наградите се раздават еднократно в рамките на определен период.
 config-select-option-accrued = Натрупващ
 config-select-desc-accrued = Наградите се раздават многократно въз основа на определени нива на активност.
+config-select-placeholder-rp-notification-mode = Изберете режим на известяване
+config-select-option-rp-notify-disabled = Изключено
+config-select-desc-rp-notify-disabled = Наградите се раздават без известие.
+config-select-option-rp-notify-channel = В канала
+config-select-desc-rp-notify-channel = Отговор на съобщението, донесло наградата.
+config-select-option-rp-notify-log = Канал за дневник
+config-select-desc-rp-notify-log = Публикуване на всички известия за награди в един канал.
+config-select-option-rp-notify-both = И двете
+config-select-desc-rp-notify-both = Отговор в канала и публикуване в канала за дневник.
+config-select-placeholder-rp-notification-channel = Изберете канал за дневник на известията
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Изберете период на нулиране
@@ -521,6 +536,12 @@ config-wizard-rp-rewards = {"**"}Награди за ролева игра{"**"}
 config-wizard-rp-status = - Статус: { $status }
 config-wizard-rp-mode = - Режим: { $mode }
 config-wizard-rp-channels = - Наблюдавани канали: { $count }
+config-wizard-rp-notifications = - Известия за награди: { $mode }
+config-wizard-rp-notify-channel = - Канал за известия: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Играчите не получават известия, когато печелят награди за ролева игра.
+config-wizard-rp-notify-no-channel = - ⚠️ Избран е режим „Канал за дневник“, но не е конфигуриран канал за известия.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Каналът за известия не е намерен/изтрит от сървъра
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } не може да публикува известия в: { $channels }
 config-wizard-shops = {"**"}Магазини{"**"}
 config-wizard-shops-count = - Конфигурирани магазини: { $count }
 config-wizard-shops-more = - ...и още { $count }
@@ -813,6 +834,13 @@ config-msg-rp-no-rewards = Няма конфигурирани.
 config-label-rp-experience = {"**"}Опит:{"**"} { $xp }
 config-label-rp-items = {"**"}Предмети:{"**"}
 config-label-rp-currency = {"**"}Валута:{"**"}
+
+config-label-rp-notifications = {"**"}Известия за награди:{"**"} { $mode }
+config-desc-rp-notifications = Известяване на играчите, когато печелят награди за ролева игра — в канала, където са спечелени, или в отделен канал за дневник.
+config-label-rp-notification-channel = {"**"}Канал за известия:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Таймаут на съобщенията в канала:{"**"} { $seconds } сек.
+config-label-rp-notification-timeout-persist = {"**"}Таймаут на съобщенията в канала:{"**"} Няма (съобщенията се запазват)
+config-msg-rp-notification-channel-none = ⚠️ Не е конфигуриран. Известията няма да се изпращат, докато не бъде избран канал.
 
 ## Language View
 config-title-language = {"**"}Конфигурация на сървъра - Език{"**"}

@@ -75,6 +75,7 @@ config-btn-configure-quests = Quest कॉन्फ़िगर करें
 config-btn-configure-players = खिलाड़ी कॉन्फ़िगर करें
 config-btn-configure-currency = मुद्रा कॉन्फ़िगर करें
 config-btn-configure-rp-rewards = RP पुरस्कार कॉन्फ़िगर करें
+config-btn-rp-notification-timeout = संदेश टाइमआउट
 config-btn-configure-shops = दुकानें कॉन्फ़िगर करें
 config-btn-new-char-setup = नया चरित्र सेटअप
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = न्यूनतम संदेश लं�
 config-error-cooldown-invalid = कूलडाउन एक गैर-ऋणात्मक पूर्णांक होना चाहिए।
 config-error-threshold-invalid = संदेश सीमा एक धनात्मक पूर्णांक होनी चाहिए।
 config-error-frequency-invalid = आवृत्ति एक धनात्मक पूर्णांक होनी चाहिए।
+config-modal-title-rp-notification-timeout = चैनल में संदेश टाइमआउट
+config-modal-label-rp-notification-timeout = टाइमआउट सेकंड में (0 = कभी न हटाएँ)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = संदेश टाइमआउट 0 से 999 तक की पूर्ण संख्या होनी चाहिए।
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = रोलप्ले पुरस्कार कॉन्फ़िगर करें
@@ -351,6 +356,16 @@ config-select-option-scheduled = अनुसूचित
 config-select-desc-scheduled = निर्दिष्ट रीसेट अवधि के भीतर एक बार पुरस्कार दिए जाते हैं।
 config-select-option-accrued = संचित
 config-select-desc-accrued = निर्दिष्ट गतिविधि स्तर के आधार पर बार-बार पुरस्कार दिए जाते हैं।
+config-select-placeholder-rp-notification-mode = सूचना मोड चुनें
+config-select-option-rp-notify-disabled = अक्षम
+config-select-desc-rp-notify-disabled = पुरस्कार बिना सूचना के दिए जाते हैं।
+config-select-option-rp-notify-channel = चैनल में
+config-select-desc-rp-notify-channel = पुरस्कृत संदेश का उत्तर दें।
+config-select-option-rp-notify-log = लॉग चैनल
+config-select-desc-rp-notify-log = सभी पुरस्कार सूचनाएँ एक ही चैनल में पोस्ट करें।
+config-select-option-rp-notify-both = दोनों
+config-select-desc-rp-notify-both = चैनल में उत्तर दें और लॉग चैनल में पोस्ट करें।
+config-select-placeholder-rp-notification-channel = सूचना लॉग चैनल चुनें
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = रीसेट अवधि चुनें
@@ -521,6 +536,12 @@ config-wizard-rp-rewards = {"**"}रोलप्ले पुरस्कार{
 config-wizard-rp-status = - स्थिति: { $status }
 config-wizard-rp-mode = - मोड: { $mode }
 config-wizard-rp-channels = - निगरानी किए गए चैनल: { $count }
+config-wizard-rp-notifications = - पुरस्कार सूचनाएँ: { $mode }
+config-wizard-rp-notify-channel = - सूचना चैनल: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ रोलप्ले पुरस्कार अर्जित करने पर खिलाड़ियों को सूचित नहीं किया जाता।
+config-wizard-rp-notify-no-channel = - ⚠️ लॉग चैनल मोड चुना गया है, लेकिन कोई सूचना चैनल कॉन्फ़िगर नहीं है।
+config-wizard-rp-notify-channel-not-found = - ⚠️ सूचना चैनल सर्वर से नहीं मिला/हटा दिया गया
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } इन चैनलों में सूचनाएँ पोस्ट नहीं कर सकता: { $channels }
 config-wizard-shops = {"**"}दुकानें{"**"}
 config-wizard-shops-count = - कॉन्फ़िगर की गई दुकानें: { $count }
 config-wizard-shops-more = - ...और { $count } अन्य
@@ -813,6 +834,13 @@ config-msg-rp-no-rewards = कोई कॉन्फ़िगर नहीं।
 config-label-rp-experience = {"**"}अनुभव:{"**"} { $xp }
 config-label-rp-items = {"**"}वस्तुएँ:{"**"}
 config-label-rp-currency = {"**"}मुद्रा:{"**"}
+
+config-label-rp-notifications = {"**"}पुरस्कार सूचनाएँ:{"**"} { $mode }
+config-desc-rp-notifications = खिलाड़ियों को रोलप्ले पुरस्कार अर्जित करने पर सूचित करें, या तो उसी चैनल में जहाँ पुरस्कार अर्जित किए गए या किसी समर्पित लॉग चैनल में।
+config-label-rp-notification-channel = {"**"}सूचना चैनल:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}चैनल में संदेश टाइमआउट:{"**"} { $seconds } सेकंड
+config-label-rp-notification-timeout-persist = {"**"}चैनल में संदेश टाइमआउट:{"**"} कोई नहीं (संदेश रखे जाते हैं)
+config-msg-rp-notification-channel-none = ⚠️ कॉन्फ़िगर नहीं है। चैनल चुने जाने तक सूचनाएँ नहीं भेजी जाएँगी।
 
 ## Language View
 config-title-language = {"**"}सर्वर कॉन्फ़िगरेशन - भाषा{"**"}

@@ -256,6 +256,13 @@ player-embed-field-item = Předmět
 player-embed-field-quantity = Množství
 player-embed-footer-transaction-id = ID transakce: { $transactionId }
 
+player-rp-reward-title = {"**"}Odměny za roleplay{"**"}
+player-rp-reward-recipient = Postava {"**"}{ $characterName }{"**"} uživatele { $userMention } získala:
+player-rp-reward-experience = {"**"}Zkušenosti:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Předměty{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Měna:{"**"}
+player-rp-reward-next-reset = -# Další odměna dostupná { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Hráč, se kterým se pokoušíte obchodovat, nemá žádné postavy!
 player-error-trade-no-active = Hráč, se kterým se pokoušíte obchodovat, nemá na tomto serveru aktivní postavu!

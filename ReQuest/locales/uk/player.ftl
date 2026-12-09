@@ -256,6 +256,13 @@ player-embed-field-item = Предмет
 player-embed-field-quantity = Кількість
 player-embed-footer-transaction-id = ID транзакції: { $transactionId }
 
+player-rp-reward-title = {"**"}Нагороди за рольову гру{"**"}
+player-rp-reward-recipient = Персонаж {"**"}{ $characterName }{"**"} гравця { $userMention } отримав:
+player-rp-reward-experience = {"**"}Досвід:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Предмети{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Валюта:{"**"}
+player-rp-reward-next-reset = -# Наступна нагорода буде доступна { $time } ({ $relative })
+
 # Помилки обміну
 player-error-trade-no-characters = Гравець, з яким ви намагаєтесь обмінюватись, не має персонажів!
 player-error-trade-no-active = Гравець, з яким ви намагаєтесь обмінюватись, не має активного персонажа на цьому сервері!

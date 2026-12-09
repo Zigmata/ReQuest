@@ -75,6 +75,7 @@ config-btn-configure-quests = Quests configureren
 config-btn-configure-players = Spelers configureren
 config-btn-configure-currency = Valuta configureren
 config-btn-configure-rp-rewards = RP-beloningen configureren
+config-btn-rp-notification-timeout = Berichttime-out
 config-btn-configure-shops = Winkels configureren
 config-btn-new-char-setup = Nieuw pers. instellen
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = Minimale berichtlengte moet een niet-negatief 
 config-error-cooldown-invalid = Afkoeltijd moet een niet-negatief geheel getal zijn.
 config-error-threshold-invalid = Berichtdrempel moet een positief geheel getal zijn.
 config-error-frequency-invalid = Frequentie moet een positief geheel getal zijn.
+config-modal-title-rp-notification-timeout = Time-out voor berichten in kanaal
+config-modal-label-rp-notification-timeout = Time-out in seconden (0 = nooit verwijderen)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Berichttime-out moet een geheel getal van 0 tot en met 999 zijn.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Roleplay-beloningen configureren
@@ -351,6 +356,16 @@ config-select-option-scheduled = Gepland
 config-select-desc-scheduled = Beloningen worden eenmaal uitgereikt binnen een gespecificeerde resetperiode.
 config-select-option-accrued = Opgebouwd
 config-select-desc-accrued = Beloningen worden herhaaldelijk uitgereikt op basis van gespecificeerde activiteitsniveaus.
+config-select-placeholder-rp-notification-mode = Selecteer meldingsmodus
+config-select-option-rp-notify-disabled = Uitgeschakeld
+config-select-desc-rp-notify-disabled = Beloningen worden zonder melding uitgereikt.
+config-select-option-rp-notify-channel = In kanaal
+config-select-desc-rp-notify-channel = Beantwoord het beloonde bericht.
+config-select-option-rp-notify-log = Logkanaal
+config-select-desc-rp-notify-log = Plaats alle beloningsmeldingen in één kanaal.
+config-select-option-rp-notify-both = Beide
+config-select-desc-rp-notify-both = Beantwoord in het kanaal en plaats in het logkanaal.
+config-select-placeholder-rp-notification-channel = Selecteer logkanaal voor meldingen
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Selecteer resetperiode
@@ -521,6 +536,12 @@ config-wizard-rp-rewards = {"**"}Roleplay-beloningen{"**"}
 config-wizard-rp-status = - Status: { $status }
 config-wizard-rp-mode = - Modus: { $mode }
 config-wizard-rp-channels = - Gemonitorde kanalen: { $count }
+config-wizard-rp-notifications = - Beloningsmeldingen: { $mode }
+config-wizard-rp-notify-channel = - Meldingskanaal: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Spelers krijgen geen melding wanneer ze roleplay-beloningen verdienen.
+config-wizard-rp-notify-no-channel = - ⚠️ Logkanaalmodus is geselecteerd, maar er is geen meldingskanaal geconfigureerd.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Meldingskanaal niet gevonden/verwijderd van de server
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } kan geen meldingen plaatsen in: { $channels }
 config-wizard-shops = {"**"}Winkels{"**"}
 config-wizard-shops-count = - Geconfigureerde winkels: { $count }
 config-wizard-shops-more = - ...en { $count } meer
@@ -813,6 +834,13 @@ config-msg-rp-no-rewards = Geen geconfigureerd.
 config-label-rp-experience = {"**"}Ervaring:{"**"} { $xp }
 config-label-rp-items = {"**"}Voorwerpen:{"**"}
 config-label-rp-currency = {"**"}Valuta:{"**"}
+
+config-label-rp-notifications = {"**"}Beloningsmeldingen:{"**"} { $mode }
+config-desc-rp-notifications = Meld spelers wanneer ze roleplay-beloningen verdienen, in het kanaal waar ze zijn verdiend of in een speciaal logkanaal.
+config-label-rp-notification-channel = {"**"}Meldingskanaal:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Time-out voor berichten in kanaal:{"**"} { $seconds } seconden
+config-label-rp-notification-timeout-persist = {"**"}Time-out voor berichten in kanaal:{"**"} Geen (berichten blijven behouden)
+config-msg-rp-notification-channel-none = ⚠️ Niet geconfigureerd. Er worden geen meldingen verstuurd totdat een kanaal is geselecteerd.
 
 ## Language View
 config-title-language = {"**"}Serverconfiguratie - Taal{"**"}

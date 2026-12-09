@@ -256,6 +256,13 @@ player-embed-field-item = Esine
 player-embed-field-quantity = Määrä
 player-embed-footer-transaction-id = Tapahtumatunnus: { $transactionId }
 
+player-rp-reward-title = {"**"}Roolipelipalkinnot{"**"}
+player-rp-reward-recipient = Käyttäjän { $userMention } hahmo {"**"}{ $characterName }{"**"} sai:
+player-rp-reward-experience = {"**"}Kokemus:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Esineet{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Valuutta:{"**"}
+player-rp-reward-next-reset = -# Seuraava palkinto saatavilla { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Pelaajalla, jonka kanssa yrität vaihtaa, ei ole hahmoja!
 player-error-trade-no-active = Pelaajalla, jonka kanssa yrität vaihtaa, ei ole aktiivista hahmoa tällä palvelimella!

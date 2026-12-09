@@ -75,6 +75,7 @@ config-btn-configure-quests = Konfigurasi Quest
 config-btn-configure-players = Konfigurasi Pemain
 config-btn-configure-currency = Konfigurasi Mata Uang
 config-btn-configure-rp-rewards = Konfigurasi Hadiah RP
+config-btn-rp-notification-timeout = Batas Waktu Pesan
 config-btn-configure-shops = Konfigurasi Toko
 config-btn-new-char-setup = Pengaturan Karakter Baru
 
@@ -273,6 +274,10 @@ config-error-min-length-invalid = Panjang Pesan Minimum harus berupa bilangan bu
 config-error-cooldown-invalid = Cooldown harus berupa bilangan bulat non-negatif.
 config-error-threshold-invalid = Ambang Batas Pesan harus berupa bilangan bulat positif.
 config-error-frequency-invalid = Frekuensi harus berupa bilangan bulat positif.
+config-modal-title-rp-notification-timeout = Batas Waktu Pesan Di Kanal
+config-modal-label-rp-notification-timeout = Batas waktu dalam detik (0 = tidak dihapus)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Batas waktu pesan harus berupa bilangan bulat dari 0 hingga 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Konfigurasi Hadiah Roleplay
@@ -351,6 +356,16 @@ config-select-option-scheduled = Terjadwal
 config-select-desc-scheduled = Hadiah diberikan satu kali dalam periode reset yang ditentukan.
 config-select-option-accrued = Akumulasi
 config-select-desc-accrued = Hadiah diberikan berulang kali berdasarkan tingkat aktivitas yang ditentukan.
+config-select-placeholder-rp-notification-mode = Pilih Mode Notifikasi
+config-select-option-rp-notify-disabled = Nonaktif
+config-select-desc-rp-notify-disabled = Hadiah diberikan tanpa pemberitahuan.
+config-select-option-rp-notify-channel = Di Kanal
+config-select-desc-rp-notify-channel = Balas pesan yang diberi hadiah.
+config-select-option-rp-notify-log = Kanal Log
+config-select-desc-rp-notify-log = Kirim semua notifikasi hadiah ke satu kanal.
+config-select-option-rp-notify-both = Keduanya
+config-select-desc-rp-notify-both = Balas di kanal dan kirim ke kanal log.
+config-select-placeholder-rp-notification-channel = Pilih Kanal Log Notifikasi
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Pilih Periode Reset
@@ -521,6 +536,12 @@ config-wizard-rp-rewards = {"**"}Hadiah Roleplay{"**"}
 config-wizard-rp-status = - Status: { $status }
 config-wizard-rp-mode = - Mode: { $mode }
 config-wizard-rp-channels = - Kanal yang Dipantau: { $count }
+config-wizard-rp-notifications = - Notifikasi Hadiah: { $mode }
+config-wizard-rp-notify-channel = - Kanal Notifikasi: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Pemain tidak diberi tahu saat mendapatkan hadiah roleplay.
+config-wizard-rp-notify-no-channel = - ⚠️ Mode Kanal Log dipilih, tetapi belum ada kanal notifikasi yang dikonfigurasi.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Kanal Notifikasi Tidak Ditemukan/Dihapus dari Server
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } tidak dapat mengirim notifikasi di: { $channels }
 config-wizard-shops = {"**"}Toko{"**"}
 config-wizard-shops-count = - Toko yang Dikonfigurasi: { $count }
 config-wizard-shops-more = - ...dan { $count } lagi
@@ -813,6 +834,13 @@ config-msg-rp-no-rewards = Belum dikonfigurasi.
 config-label-rp-experience = {"**"}Pengalaman:{"**"} { $xp }
 config-label-rp-items = {"**"}Barang:{"**"}
 config-label-rp-currency = {"**"}Mata Uang:{"**"}
+
+config-label-rp-notifications = {"**"}Notifikasi Hadiah:{"**"} { $mode }
+config-desc-rp-notifications = Beri tahu pemain saat mereka mendapatkan hadiah roleplay, baik di kanal tempat hadiah diperoleh maupun di kanal log khusus.
+config-label-rp-notification-channel = {"**"}Kanal Notifikasi:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Batas Waktu Pesan Di Kanal:{"**"} { $seconds } detik
+config-label-rp-notification-timeout-persist = {"**"}Batas Waktu Pesan Di Kanal:{"**"} Tidak ada (pesan tetap disimpan)
+config-msg-rp-notification-channel-none = ⚠️ Belum dikonfigurasi. Notifikasi tidak akan dikirim sampai kanal dipilih.
 
 ## Language View
 config-title-language = {"**"}Konfigurasi Server - Bahasa{"**"}

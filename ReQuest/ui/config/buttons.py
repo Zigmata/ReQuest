@@ -1625,6 +1625,23 @@ class RoleplaySettingsButton(Button):
             await log_exception(e, interaction)
 
 
+class RoleplayNotificationTimeoutButton(Button):
+    def __init__(self, calling_view):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        super().__init__(
+            label=t(locale, 'config-btn-rp-notification-timeout')[:DiscordLimits.BUTTON_LABEL],
+            style=ButtonStyle.primary,
+            custom_id='rp_notification_timeout_button'
+        )
+        self.calling_view = calling_view
+
+    async def callback(self, interaction: discord.Interaction):
+        try:
+            await interaction.response.send_modal(modals.RoleplayNotificationTimeoutModal(self.calling_view))
+        except Exception as e:
+            await log_exception(e, interaction)
+
+
 class RoleplayRewardsButton(Button):
     def __init__(self, calling_view):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
