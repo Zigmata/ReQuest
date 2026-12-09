@@ -603,7 +603,7 @@ config-msg-no-gm-roles = ไม่มีบทบาท GM ที่ตั้ง
 config-title-channels = {"**"}การตั้งค่าเซิร์ฟเวอร์ - ช่อง{"**"}
 
 config-label-quest-board = {"**"}กระดาน Quest:{"**"} { $channel }
-config-desc-quest-board = ช่องที่จะโพสต์ Quest ใหม่/ที่ใช้งานอยู่
+config-desc-quest-board = ช่องที่จะโพสต์ Quest ใหม่/ที่ใช้งานอยู่ หากเลือกมากกว่าหนึ่งช่อง GM จะเลือกกระดานสำหรับแต่ละ Quest
 config-label-quest-board-default = {"**"}กระดาน Quest:{"**"} ไม่ได้ตั้งค่า
 
 config-label-player-board = {"**"}กระดานผู้เล่น:{"**"} { $channel }

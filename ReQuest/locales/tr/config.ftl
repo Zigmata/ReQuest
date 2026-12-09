@@ -603,7 +603,7 @@ config-msg-no-gm-roles = GM rolleri yapılandırılmamış.
 config-title-channels = {"**"}Sunucu Yapılandırması - Kanallar{"**"}
 
 config-label-quest-board = {"**"}Quest Panosu:{"**"} { $channel }
-config-desc-quest-board = Yeni/aktif quest'lerin yayınlanacağı kanal.
+config-desc-quest-board = Yeni/aktif quest'lerin yayınlanacağı kanallar. Birden fazla seçerseniz GM'ler her quest için bir pano seçer.
 config-label-quest-board-default = {"**"}Quest Panosu:{"**"} Yapılandırılmamış
 
 config-label-player-board = {"**"}Oyuncu Panosu:{"**"} { $channel }

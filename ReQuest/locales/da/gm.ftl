@@ -15,6 +15,7 @@ gm-btn-complete-quest = Afslut quest
 gm-btn-edit-details-modal = Rediger detaljer
 gm-btn-edit-images = Rediger billeder
 gm-select-placeholder-party-role = Vælg en grupperolle...
+gm-select-placeholder-quest-board = Vælg en quest-tavle...
 gm-modal-title-edit-details = Rediger Quest-detaljer
 gm-modal-title-edit-images = Rediger Quest-billeder
 gm-btn-publish = Publicer
@@ -64,7 +65,8 @@ gm-error-quest-locked = Fejl ved tilmelding til quest {"**"}{ $questTitle }{"**"
 gm-error-quest-full = Fejl ved tilmelding til quest {"**"}{ $questTitle }{"**"}: Quest-holdet er fuldt!
 gm-error-not-signed-up = Du er ikke tilmeldt denne quest.
 gm-error-quest-not-found = Questen findes ikke længere.
-gm-error-quest-channel-not-set = Quest-kanal er ikke indstillet!
+gm-error-choose-quest-board = Vælg en quest-tavle, før du slår denne quest op.
+gm-error-quest-board-missing = Opslaget for denne quest kunne ikke opdateres, fordi dets kanal ikke længere findes. For at slå den op igen skal du sikre dig, at questen er låst op, åbne {"**"}{ gm-btn-edit-details }{"**"} og klikke på {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Du kan ikke afslutte en quest med en tom deltagerliste. Prøv at annullere i stedet.
 gm-error-invalid-xp-value = XP-værdi skal være et positivt heltal!
 gm-error-party-size-positive = Gruppestørrelse skal være et positivt tal.
@@ -152,6 +154,7 @@ gm-label-description-not-set = Beskrivelse ikke angivet
 gm-label-unpublished-changes = {"**"}Ikke-publicerede ændringer.{"**"} Spillerne ser dem først, når du klikker på {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Maks. gruppestørrelse:{"**"} { $value }
 gm-label-current-party-role = {"**"}Grupperolle:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Quest-tavle:{"**"} { $value }
 gm-desc-toggle-ready = Skift klar-status (nuværende: {"**"}{ $status }{"**"})
     - Låser quest-holdet og underretter gruppemedlemmer om, at questen snart begynder. Hvis en rolle er konfigureret, tildeles den til gruppemedlemmer ved låsning.
     - Låser holdet op, når det sættes til Åben.

@@ -18,6 +18,7 @@ gm-btn-publish = Közzététel
 gm-btn-update-post = Bejegyzés frissítése
 gm-btn-discard-changes = Módosítások elvetése
 gm-select-placeholder-party-role = Válassz csapatszerepet...
+gm-select-placeholder-quest-board = Válassz quest hirdetőtáblát...
 gm-modal-title-edit-details = Quest részleteinek szerkesztése
 gm-modal-title-edit-images = Quest képeinek szerkesztése
 
@@ -64,7 +65,8 @@ gm-error-quest-locked = Hiba a(z) {"**"}{ $questTitle }{"**"} questhez való csa
 gm-error-quest-full = Hiba a(z) {"**"}{ $questTitle }{"**"} questhez való csatlakozásnál: A quest létszáma betelt!
 gm-error-not-signed-up = Nem vagy feliratkozva erre a questre.
 gm-error-quest-not-found = A küldetés már nem létezik.
-gm-error-quest-channel-not-set = A quest csatorna nincs beállítva!
+gm-error-choose-quest-board = Válassz quest hirdetőtáblát a quest közzététele előtt.
+gm-error-quest-board-missing = A quest bejegyzése nem frissíthető, mert a csatornája már nem létezik. Az újbóli közzétételhez győződj meg róla, hogy a quest fel van oldva, nyisd meg a(z) {"**"}{ gm-btn-edit-details }{"**"} menüt, majd kattints a(z) {"**"}{ gm-btn-update-post }{"**"} gombra.
 gm-error-empty-roster = Nem fejezhetsz be egy questet üres névsorral. Próbáld meg inkább törölni.
 gm-error-invalid-xp-value = A tapasztalatpont értéknek pozitív egész számnak kell lennie!
 gm-error-party-size-positive = A csapatméretnek pozitív számnak kell lennie.
@@ -151,6 +153,7 @@ gm-label-description-not-set = Leírás nincs beállítva
 gm-label-unpublished-changes = {"**"}Közzé nem tett módosítások.{"**"} A játékosok csak akkor látják őket, ha a következőre kattintasz: {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Max csapatméret:{"**"} { $value }
 gm-label-current-party-role = {"**"}Csapat szerep:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Quest hirdetőtábla:{"**"} { $value }
 gm-desc-toggle-ready = Készenléti állapot váltása (Jelenlegi: {"**"}{ $status }{"**"})
     - Zárolja a quest névsort és értesíti a csapattagokat, hogy a quest hamarosan elkezdődik. Ha szerep van konfigurálva, az zároláskor hozzárendelésre kerül a csapattagokhoz.
     - Feloldja a névsort, ha Nyitottra van állítva.

@@ -603,7 +603,7 @@ config-msg-no-gm-roles = Ingen GM-roller konfigureret.
 config-title-channels = {"**"}Serverkonfiguration - Kanaler{"**"}
 
 config-label-quest-board = {"**"}Quest-tavle:{"**"} { $channel }
-config-desc-quest-board = Kanalen hvor nye/aktive quests vil blive opslået.
+config-desc-quest-board = Kanalerne hvor nye/aktive quests vil blive opslået. Hvis du vælger flere, vælger GM'er en quest-tavle for hver quest.
 config-label-quest-board-default = {"**"}Quest-tavle:{"**"} Ikke konfigureret
 
 config-label-player-board = {"**"}Spillertavle:{"**"} { $channel }

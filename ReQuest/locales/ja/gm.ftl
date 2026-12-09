@@ -18,6 +18,7 @@ gm-btn-publish = 公開
 gm-btn-update-post = 投稿を更新
 gm-btn-discard-changes = 変更を破棄
 gm-select-placeholder-party-role = パーティーロールを選択...
+gm-select-placeholder-quest-board = Quest ボードを選択...
 gm-modal-title-edit-details = Quest 詳細を編集
 gm-modal-title-edit-images = Quest 画像を編集
 
@@ -64,7 +65,8 @@ gm-error-quest-locked = Quest {"**"}{ $questTitle }{"**"} への参加エラー�
 gm-error-quest-full = Quest {"**"}{ $questTitle }{"**"} への参加エラー：Quest の定員が満員です！
 gm-error-not-signed-up = あなたはこの Quest に登録されていません。
 gm-error-quest-not-found = クエストは存在しません。
-gm-error-quest-channel-not-set = Quest チャンネルが設定されていません！
+gm-error-choose-quest-board = この Quest を投稿する前に Quest ボードを選択してください。
+gm-error-quest-board-missing = チャンネルが存在しないため、この Quest の投稿を更新できませんでした。再投稿するには、Quest のロックが解除されていることを確認し、{"**"}{ gm-btn-edit-details }{"**"}を開いて{"**"}{ gm-btn-update-post }{"**"}をクリックしてください。
 gm-error-empty-roster = 空の名簿で Quest を完了することはできません。代わりにキャンセルしてください。
 gm-error-invalid-xp-value = 経験値は正の整数でなければなりません！
 gm-error-party-size-positive = パーティーサイズは正の数でなければなりません。
@@ -152,6 +154,7 @@ gm-label-description-not-set = 説明が設定されていません
 gm-label-unpublished-changes = {"**"}未公開の変更があります。{"**"} {"**"}{ $button }{"**"}をクリックするまで、プレイヤーには表示されません。
 gm-label-current-party-size = {"**"}最大パーティーサイズ:{"**"} { $value }
 gm-label-current-party-role = {"**"}パーティーロール:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Quest ボード:{"**"} { $value }
 gm-desc-toggle-ready = 準備状態を切り替えます（現在: {"**"}{ $status }{"**"}）
     - Quest の名簿をロックし、パーティーメンバーに Quest がまもなく開始されることを通知します。ロールが設定されている場合、ロック時にパーティーメンバーに割り当てられます。
     - オープンに設定すると名簿のロックが解除されます。

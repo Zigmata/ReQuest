@@ -18,6 +18,7 @@ gm-btn-publish = 게시
 gm-btn-update-post = 게시물 업데이트
 gm-btn-discard-changes = 변경 사항 취소
 gm-select-placeholder-party-role = 파티 역할을 선택하세요...
+gm-select-placeholder-quest-board = Quest 게시판을 선택하세요...
 gm-modal-title-edit-details = Quest 상세 편집
 gm-modal-title-edit-images = Quest 이미지 편집
 
@@ -64,7 +65,8 @@ gm-error-quest-locked = Quest {"**"}{ $questTitle }{"**"} 참가 오류: Quest�
 gm-error-quest-full = Quest {"**"}{ $questTitle }{"**"} 참가 오류: Quest 인원이 가득 찼습니다!
 gm-error-not-signed-up = 이 Quest에 등록되어 있지 않습니다.
 gm-error-quest-not-found = 퀘스트가 더 이상 존재하지 않습니다.
-gm-error-quest-channel-not-set = Quest 채널이 설정되지 않았습니다!
+gm-error-choose-quest-board = 이 Quest를 게시하기 전에 Quest 게시판을 선택하세요.
+gm-error-quest-board-missing = 채널이 더 이상 존재하지 않아 이 Quest의 게시물을 업데이트할 수 없습니다. 다시 게시하려면 Quest 잠금이 해제되어 있는지 확인하고 {"**"}{ gm-btn-edit-details }{"**"}을(를) 연 다음 {"**"}{ gm-btn-update-post }{"**"}을(를) 클릭하세요.
 gm-error-empty-roster = 빈 명단으로는 Quest를 완료할 수 없습니다. 대신 취소를 시도해 보세요.
 gm-error-invalid-xp-value = XP 값은 양의 정수여야 합니다!
 gm-error-party-size-positive = 파티 인원은 양수여야 합니다.
@@ -152,6 +154,7 @@ gm-label-description-not-set = 설명이 설정되지 않음
 gm-label-unpublished-changes = {"**"}게시되지 않은 변경 사항이 있습니다.{"**"} {"**"}{ $button }{"**"} 버튼을 클릭하기 전까지 플레이어에게 표시되지 않습니다.
 gm-label-current-party-size = {"**"}최대 파티 인원:{"**"} { $value }
 gm-label-current-party-role = {"**"}파티 역할:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Quest 게시판:{"**"} { $value }
 gm-desc-toggle-ready = 준비 상태 전환 (현재: {"**"}{ $status }{"**"})
     - Quest 명단을 잠그고 파티 멤버에게 Quest가 곧 시작됨을 알립니다. 역할이 설정된 경우, 잠금 시 파티 멤버에게 할당됩니다.
     - 열림으로 설정하면 명단 잠금이 해제됩니다.

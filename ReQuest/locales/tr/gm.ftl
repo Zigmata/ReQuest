@@ -15,6 +15,7 @@ gm-btn-complete-quest = Quest'i Tamamla
 gm-btn-edit-details-modal = Detayları Düzenle
 gm-btn-edit-images = Görselleri Düzenle
 gm-select-placeholder-party-role = Bir grup rolü seçin...
+gm-select-placeholder-quest-board = Bir quest panosu seçin...
 gm-modal-title-edit-details = Quest Detaylarını Düzenle
 gm-modal-title-edit-images = Quest Görsellerini Düzenle
 gm-btn-publish = Yayınla
@@ -64,7 +65,8 @@ gm-error-quest-locked = {"**"}{ $questTitle }{"**"} quest'ine katılma hatası: 
 gm-error-quest-full = {"**"}{ $questTitle }{"**"} quest'ine katılma hatası: Quest kadrosu dolu!
 gm-error-not-signed-up = Bu quest'e kayıtlı değilsiniz.
 gm-error-quest-not-found = Görev artık mevcut değil.
-gm-error-quest-channel-not-set = Quest kanalı ayarlanmamış!
+gm-error-choose-quest-board = Bu quest'i yayınlamadan önce bir quest panosu seçin.
+gm-error-quest-board-missing = Kanalı artık mevcut olmadığı için bu quest'in gönderisi güncellenemedi. Yeniden yayınlamak için quest'in kilidinin açık olduğundan emin olun, {"**"}{ gm-btn-edit-details }{"**"} menüsünü açın ve {"**"}{ gm-btn-update-post }{"**"} düğmesine tıklayın.
 gm-error-empty-roster = Boş bir kadroyla quest tamamlayamazsınız. Bunun yerine iptal etmeyi deneyin.
 gm-error-invalid-xp-value = XP değeri pozitif bir tam sayı olmalıdır!
 gm-error-role-hierarchy = ReQuest, "{ $roleName }" (ID: { $roleId }) rolünü yönetemiyor çünkü sunucu hiyerarşisinde ReQuest'in en yüksek rolünün üzerinde konumlandırılmış. Lütfen rolü ReQuest'in rolünün altına taşımak veya ReQuest'e daha yüksek bir rol atamak için bir sunucu yöneticisiyle iletişime geçin, ardından işlemi yeniden deneyin.
@@ -152,6 +154,7 @@ gm-label-description-not-set = Açıklama ayarlanmadı
 gm-label-unpublished-changes = {"**"}Yayınlanmamış değişiklikler.{"**"} Siz {"**"}{ $button }{"**"} düğmesine tıklayana kadar oyuncular bunları görmez.
 gm-label-current-party-size = {"**"}Maks Grup Boyutu:{"**"} { $value }
 gm-label-current-party-role = {"**"}Grup Rolü:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Quest Panosu:{"**"} { $value }
 gm-desc-toggle-ready = Hazır durumunu aç/kapat (Mevcut: {"**"}{ $status }{"**"})
     - Quest kadrosunu kilitler ve grup üyelerini quest'in yakında başlayacağı konusunda bilgilendirir. Bir rol yapılandırılmışsa, kilitlendiğinde grup üyelerine atanır.
     - Açık olarak ayarlandığında kadronun kilidini açar.

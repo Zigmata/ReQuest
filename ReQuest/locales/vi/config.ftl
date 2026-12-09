@@ -603,7 +603,7 @@ config-msg-no-gm-roles = Chưa cấu hình vai trò GM.
 config-title-channels = {"**"}Cấu hình máy chủ - Kênh{"**"}
 
 config-label-quest-board = {"**"}Bảng Quest:{"**"} { $channel }
-config-desc-quest-board = Kênh nơi các quest mới/đang hoạt động sẽ được đăng.
+config-desc-quest-board = Các kênh nơi quest mới/đang hoạt động sẽ được đăng. Nếu bạn chọn nhiều kênh, GM sẽ chọn bảng cho từng quest.
 config-label-quest-board-default = {"**"}Bảng Quest:{"**"} Chưa cấu hình
 
 config-label-player-board = {"**"}Bảng người chơi:{"**"} { $channel }

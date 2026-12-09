@@ -603,7 +603,7 @@ config-msg-no-gm-roles = 설정된 GM 역할이 없습니다.
 config-title-channels = {"**"}서버 설정 - 채널{"**"}
 
 config-label-quest-board = {"**"}Quest 게시판:{"**"} { $channel }
-config-desc-quest-board = 새로운/활성 Quest가 게시되는 채널입니다.
+config-desc-quest-board = 새로운/활성 Quest가 게시되는 채널입니다. 두 개 이상 선택하면 GM이 Quest마다 게시판을 선택합니다.
 config-label-quest-board-default = {"**"}Quest 게시판:{"**"} 미설정
 
 config-label-player-board = {"**"}플레이어 게시판:{"**"} { $channel }

@@ -18,6 +18,7 @@ gm-btn-publish = Pubblica
 gm-btn-update-post = Aggiorna pubblicazione
 gm-btn-discard-changes = Annulla modifiche
 gm-select-placeholder-party-role = Seleziona un ruolo del gruppo...
+gm-select-placeholder-quest-board = Seleziona una bacheca quest...
 gm-modal-title-edit-details = Modifica dettagli quest
 gm-modal-title-edit-images = Modifica immagini quest
 
@@ -64,7 +65,8 @@ gm-error-quest-locked = Errore nell'unirsi alla quest {"**"}{ $questTitle }{"**"
 gm-error-quest-full = Errore nell'unirsi alla quest {"**"}{ $questTitle }{"**"}: Il roster della quest è pieno!
 gm-error-not-signed-up = Non sei iscritto a questa quest.
 gm-error-quest-not-found = La missione non esiste più.
-gm-error-quest-channel-not-set = Il canale quest non è stato impostato!
+gm-error-choose-quest-board = Seleziona una bacheca quest prima di pubblicare questa quest.
+gm-error-quest-board-missing = Non è stato possibile aggiornare il post di questa quest perché il suo canale non esiste più. Per ripubblicarla, assicurati che la quest sia sbloccata, apri {"**"}{ gm-btn-edit-details }{"**"} e fai clic su {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Non puoi completare una quest con un roster vuoto. Prova ad annullarla.
 gm-error-invalid-xp-value = Il valore XP deve essere un intero positivo!
 gm-error-party-size-positive = La dimensione del gruppo deve essere un numero positivo.
@@ -151,6 +153,7 @@ gm-label-description-not-set = Descrizione non impostata
 gm-label-unpublished-changes = {"**"}Modifiche non pubblicate.{"**"} I giocatori non le vedranno finché non farai clic su {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Dimensione max gruppo:{"**"} { $value }
 gm-label-current-party-role = {"**"}Ruolo del gruppo:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Bacheca quest:{"**"} { $value }
 gm-desc-toggle-ready = Attiva/Disattiva stato pronto (Attuale: {"**"}{ $status }{"**"})
     - Blocca il roster della quest e notifica i membri del gruppo che la quest inizierà a breve. Se un ruolo è configurato, verrà assegnato ai membri del gruppo quando bloccato.
     - Sblocca il roster quando impostato su Aperto.

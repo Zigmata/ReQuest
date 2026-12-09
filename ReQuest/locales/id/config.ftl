@@ -603,7 +603,7 @@ config-msg-no-gm-roles = Peran GM belum dikonfigurasi.
 config-title-channels = {"**"}Konfigurasi Server - Kanal{"**"}
 
 config-label-quest-board = {"**"}Papan Quest:{"**"} { $channel }
-config-desc-quest-board = Kanal tempat quest baru/aktif akan diposting.
+config-desc-quest-board = Kanal tempat quest baru/aktif akan diposting. Jika Anda memilih lebih dari satu, GM memilih papan untuk setiap quest.
 config-label-quest-board-default = {"**"}Papan Quest:{"**"} Belum Dikonfigurasi
 
 config-label-player-board = {"**"}Papan Pemain:{"**"} { $channel }

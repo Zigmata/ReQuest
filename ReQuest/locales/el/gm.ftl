@@ -18,6 +18,7 @@ gm-btn-publish = Δημοσίευση
 gm-btn-update-post = Ενημέρωση Δημοσίευσης
 gm-btn-discard-changes = Απόρριψη Αλλαγών
 gm-select-placeholder-party-role = Επιλέξτε ρόλο ομάδας...
+gm-select-placeholder-quest-board = Επιλέξτε πίνακα quest...
 gm-modal-title-edit-details = Επεξεργασία Λεπτομερειών Quest
 gm-modal-title-edit-images = Επεξεργασία Εικόνων Quest
 
@@ -64,7 +65,8 @@ gm-error-quest-locked = Σφάλμα συμμετοχής στο quest {"**"}{ $
 gm-error-quest-full = Σφάλμα συμμετοχής στο quest {"**"}{ $questTitle }{"**"}: Η λίστα ομάδας είναι γεμάτη!
 gm-error-not-signed-up = Δεν είστε εγγεγραμμένος σε αυτό το quest.
 gm-error-quest-not-found = Η αποστολή δεν υπάρχει πλέον.
-gm-error-quest-channel-not-set = Το κανάλι quest δεν έχει οριστεί!
+gm-error-choose-quest-board = Επιλέξτε πίνακα quest πριν δημοσιεύσετε αυτό το quest.
+gm-error-quest-board-missing = Δεν ήταν δυνατή η ενημέρωση της δημοσίευσης αυτού του quest επειδή το κανάλι της δεν υπάρχει πλέον. Για να το δημοσιεύσετε ξανά, βεβαιωθείτε ότι το quest είναι ξεκλείδωτο, ανοίξτε {"**"}{ gm-btn-edit-details }{"**"} και κάντε κλικ στο {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Δεν μπορείτε να ολοκληρώσετε ένα quest με άδεια λίστα ομάδας. Δοκιμάστε να το ακυρώσετε.
 gm-error-invalid-xp-value = Η τιμή XP πρέπει να είναι θετικός ακέραιος!
 gm-error-party-size-positive = Το μέγεθος ομάδας πρέπει να είναι θετικός αριθμός.
@@ -151,6 +153,7 @@ gm-label-description-not-set = Η περιγραφή δεν έχει οριστ�
 gm-label-unpublished-changes = {"**"}Μη δημοσιευμένες αλλαγές.{"**"} Οι παίκτες δεν θα τις δουν μέχρι να πατήσετε {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Μέγιστο Μέγεθος Ομάδας:{"**"} { $value }
 gm-label-current-party-role = {"**"}Ρόλος Ομάδας:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Πίνακας Quest:{"**"} { $value }
 gm-desc-toggle-ready = Εναλλαγή κατάστασης ετοιμότητας (Τρέχουσα: {"**"}{ $status }{"**"})
     - Κλειδώνει τη λίστα ομάδας του quest και ειδοποιεί τα μέλη ότι το quest θα ξεκινήσει σύντομα. Αν έχει ρυθμιστεί ρόλος, θα ανατεθεί στα μέλη της ομάδας κατά το κλείδωμα.
     - Ξεκλειδώνει τη λίστα όταν ορίζεται σε Ανοιχτό.

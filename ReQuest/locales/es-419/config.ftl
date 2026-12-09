@@ -603,7 +603,7 @@ config-msg-no-gm-roles = No hay roles de GM configurados.
 config-title-channels = {"**"}Configuración del Servidor - Canales{"**"}
 
 config-label-quest-board = {"**"}Tablero de Quests:{"**"} { $channel }
-config-desc-quest-board = El canal donde se publicarán los quests nuevos/activos.
+config-desc-quest-board = Los canales donde se publicarán los quests nuevos/activos. Si eliges más de uno, los GM seleccionan un tablero para cada quest.
 config-label-quest-board-default = {"**"}Tablero de Quests:{"**"} No Configurado
 
 config-label-player-board = {"**"}Tablero de Jugadores:{"**"} { $channel }

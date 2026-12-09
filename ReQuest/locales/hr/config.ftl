@@ -603,7 +603,7 @@ config-msg-no-gm-roles = GM uloge nisu konfigurirane.
 config-title-channels = {"**"}Konfiguracija poslužitelja - Kanali{"**"}
 
 config-label-quest-board = {"**"}Ploča questova:{"**"} { $channel }
-config-desc-quest-board = Kanal u kojem se objavljuju novi/aktivni questovi.
+config-desc-quest-board = Kanali u kojima se objavljuju novi/aktivni questovi. Ako odaberete više kanala, GM-ovi za svaki quest biraju ploču.
 config-label-quest-board-default = {"**"}Ploča questova:{"**"} Nije konfigurirano
 
 config-label-player-board = {"**"}Ploča igrača:{"**"} { $channel }

@@ -18,6 +18,7 @@ gm-btn-publish = Julkaise
 gm-btn-update-post = Päivitä julkaisu
 gm-btn-discard-changes = Hylkää muutokset
 gm-select-placeholder-party-role = Valitse ryhmärooli...
+gm-select-placeholder-quest-board = Valitse quest-taulu...
 gm-modal-title-edit-details = Muokkaa questin tietoja
 gm-modal-title-edit-images = Muokkaa questin kuvia
 
@@ -64,7 +65,8 @@ gm-error-quest-locked = Virhe liittyessä questiin {"**"}{ $questTitle }{"**"}: 
 gm-error-quest-full = Virhe liittyessä questiin {"**"}{ $questTitle }{"**"}: Questin ryhmä on täynnä!
 gm-error-not-signed-up = Et ole ilmoittautunut tähän questiin.
 gm-error-quest-not-found = Tehtävää ei enää ole olemassa.
-gm-error-quest-channel-not-set = Quest-kanavaa ei ole asetettu!
+gm-error-choose-quest-board = Valitse quest-taulu ennen tämän questin julkaisemista.
+gm-error-quest-board-missing = Tämän questin julkaisua ei voitu päivittää, koska sen kanavaa ei enää ole. Julkaise quest uudelleen varmistamalla, että sen lukitus on avattu, avaamalla {"**"}{ gm-btn-edit-details }{"**"} ja napsauttamalla {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Questia ei voi suorittaa tyhjällä ryhmällä. Kokeile peruuttamista sen sijaan.
 gm-error-invalid-xp-value = XP-arvon on oltava positiivinen kokonaisluku!
 gm-error-party-size-positive = Ryhmän koon on oltava positiivinen luku.
@@ -151,6 +153,7 @@ gm-label-description-not-set = Kuvausta ei ole asetettu
 gm-label-unpublished-changes = {"**"}Julkaisemattomia muutoksia.{"**"} Pelaajat näkevät ne vasta, kun napsautat {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Ryhmän enimmäiskoko:{"**"} { $value }
 gm-label-current-party-role = {"**"}Ryhmärooli:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Quest-taulu:{"**"} { $value }
 gm-desc-toggle-ready = Vaihda valmiustila (Nykyinen: {"**"}{ $status }{"**"})
     - Lukitsee questin ryhmän ja ilmoittaa jäsenille, että quest alkaa pian. Jos rooli on määritetty, se annetaan ryhmän jäsenille lukittaessa.
     - Avaa ryhmän lukituksen, kun asetetaan Avoimeksi.

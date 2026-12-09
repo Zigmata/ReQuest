@@ -603,7 +603,7 @@ config-msg-no-gm-roles = GM rolės nesukonfigūruotos.
 config-title-channels = {"**"}Serverio konfigūracija - Kanalai{"**"}
 
 config-label-quest-board = {"**"}Quest lenta:{"**"} { $channel }
-config-desc-quest-board = Kanalas, kuriame bus skelbiami nauji/aktyvūs quest'ai.
+config-desc-quest-board = Kanalai, kuriuose bus skelbiami nauji/aktyvūs quest'ai. Jei pasirinksite kelis, GM kiekvienam quest'ui parinks lentą.
 config-label-quest-board-default = {"**"}Quest lenta:{"**"} Nesukonfigūruota
 
 config-label-player-board = {"**"}Žaidėjų lenta:{"**"} { $channel }

@@ -9,8 +9,45 @@ from ReQuest.utilities.character import find_member_and_character_id_in_lists
 from ReQuest.utilities.exceptions import log_exception
 from ReQuest.utilities.discord_utils import setup_view
 from ReQuest.ui.common import modals as common_modals
+from ReQuest.ui.gm import modals
 
 logger = logging.getLogger(__name__)
+
+
+class QuestBoardSelect(Select):
+    def __init__(self, calling_view, boards, selected_board=None):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        super().__init__(
+            placeholder=t(locale, 'gm-select-placeholder-quest-board')[:DiscordLimits.SELECT_PLACEHOLDER],
+            options=[
+                discord.SelectOption(
+                    label=f'#{board.name}'[:DiscordLimits.STRING_SELECT_OPTION_LABEL],
+                    value=str(board.id),
+                    description=(
+                        board.category.name[:DiscordLimits.STRING_SELECT_OPTION_DESCRIPTION]
+                        if board.category else None
+                    ),
+                    default=board == selected_board
+                )
+                for board in boards
+            ],
+            custom_id='quest_board_select'
+        )
+        self.calling_view = calling_view
+
+    async def callback(self, interaction: discord.Interaction):
+        try:
+            await interaction.response.defer()
+            bot = interaction.client
+            view = self.calling_view
+            live_quest = await modals.get_live_quest(bot, view.quest)
+            view.quest = await modals.save_quest_edits(
+                bot, live_quest, {QuestFields.CHANNEL_ID: int(self.values[0])}
+            )
+            await setup_view(view, interaction)
+            await interaction.edit_original_response(view=view)
+        except Exception as e:
+            await log_exception(e, interaction)
 
 
 class PartyMemberSelect(Select):

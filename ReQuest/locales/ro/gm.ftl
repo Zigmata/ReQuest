@@ -18,6 +18,7 @@ gm-btn-publish = Publică
 gm-btn-update-post = Actualizează postarea
 gm-btn-discard-changes = Renunță la modificări
 gm-select-placeholder-party-role = Selectați un rol de echipă...
+gm-select-placeholder-quest-board = Selectați un panou de quest-uri...
 gm-modal-title-edit-details = Editează detaliile quest-ului
 gm-modal-title-edit-images = Editează imaginile quest-ului
 
@@ -64,7 +65,8 @@ gm-error-quest-locked = Eroare la alăturarea la quest-ul {"**"}{ $questTitle }{
 gm-error-quest-full = Eroare la alăturarea la quest-ul {"**"}{ $questTitle }{"**"}: Lista echipei este plină!
 gm-error-not-signed-up = Nu sunteți înscris pe acest quest.
 gm-error-quest-not-found = Misiunea nu mai există.
-gm-error-quest-channel-not-set = Canalul de quest-uri nu a fost setat!
+gm-error-choose-quest-board = Selectați un panou de quest-uri înainte de a posta acest quest.
+gm-error-quest-board-missing = Postarea acestui quest nu a putut fi actualizată deoarece canalul ei nu mai există. Pentru a-l reposta, asigurați-vă că quest-ul este deblocat, deschideți {"**"}{ gm-btn-edit-details }{"**"} și faceți clic pe {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Nu puteți finaliza un quest cu o listă goală. Încercați să anulați în schimb.
 gm-error-invalid-xp-value = Valoarea XP trebuie să fie un număr întreg pozitiv!
 gm-error-party-size-positive = Dimensiunea echipei trebuie să fie un număr pozitiv.
@@ -152,6 +154,7 @@ gm-label-description-not-set = Descriere nesetată
 gm-label-unpublished-changes = {"**"}Modificări nepublicate.{"**"} Jucătorii nu le vor vedea până când nu apeși pe {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Dimensiune maximă echipă:{"**"} { $value }
 gm-label-current-party-role = {"**"}Rol echipă:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Panou quest-uri:{"**"} { $value }
 gm-desc-toggle-ready = Comutați starea de pregătire (Curent: {"**"}{ $status }{"**"})
     - Blochează lista quest-ului și notifică membrii echipei că quest-ul va începe curând. Dacă un rol este configurat, acesta va fi atribuit membrilor echipei la blocare.
     - Deblochează lista când este setat pe Deschis.

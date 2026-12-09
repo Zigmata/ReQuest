@@ -603,7 +603,7 @@ config-msg-no-gm-roles = Nenhum cargo de Mestre configurado.
 config-title-channels = {"**"}Configuração do Servidor - Canais{"**"}
 
 config-label-quest-board = {"**"}Quadro de Quests:{"**"} { $channel }
-config-desc-quest-board = O canal onde novas quests/quests ativas serão publicadas.
+config-desc-quest-board = Os canais onde novas quests/quests ativas serão publicadas. Se você escolher mais de um, os GMs selecionam um quadro para cada quest.
 config-label-quest-board-default = {"**"}Quadro de Quests:{"**"} Não configurado
 
 config-label-player-board = {"**"}Quadro de Jogadores:{"**"} { $channel }

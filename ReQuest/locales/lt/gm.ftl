@@ -18,6 +18,7 @@ gm-btn-publish = Paskelbti
 gm-btn-update-post = Atnaujinti įrašą
 gm-btn-discard-changes = Atmesti pakeitimus
 gm-select-placeholder-party-role = Pasirinkite grupės rolę...
+gm-select-placeholder-quest-board = Pasirinkite quest'ų lentą...
 gm-modal-title-edit-details = Redaguoti quest'o informaciją
 gm-modal-title-edit-images = Redaguoti quest'o paveikslėlius
 
@@ -64,7 +65,8 @@ gm-error-quest-locked = Klaida prisijungiant prie quest'o {"**"}{ $questTitle }{
 gm-error-quest-full = Klaida prisijungiant prie quest'o {"**"}{ $questTitle }{"**"}: Quest'o sąrašas pilnas!
 gm-error-not-signed-up = Jūs nesate užsiregistravę šiam quest'ui.
 gm-error-quest-not-found = Užduoties nebėra.
-gm-error-quest-channel-not-set = Quest kanalas nenustatytas!
+gm-error-choose-quest-board = Prieš skelbdami šį quest'ą pasirinkite quest'ų lentą.
+gm-error-quest-board-missing = Nepavyko atnaujinti šio quest'o įrašo, nes jo kanalas nebeegzistuoja. Norėdami paskelbti iš naujo, įsitikinkite, kad quest'as atrakintas, atidarykite {"**"}{ gm-btn-edit-details }{"**"} ir spustelėkite {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Negalite užbaigti quest'o su tuščiu sąrašu. Pabandykite atšaukti.
 gm-error-invalid-xp-value = XP reikšmė turi būti teigiamas sveikasis skaičius!
 gm-error-party-size-positive = Grupės dydis turi būti teigiamas skaičius.
@@ -152,6 +154,7 @@ gm-label-description-not-set = Aprašymas nenustatytas
 gm-label-unpublished-changes = {"**"}Nepaskelbti pakeitimai.{"**"} Žaidėjai jų nematys, kol nepaspausite {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Maks. grupės dydis:{"**"} { $value }
 gm-label-current-party-role = {"**"}Grupės rolė:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Quest lenta:{"**"} { $value }
 gm-desc-toggle-ready = Perjungti parengties būseną (Dabartinė: {"**"}{ $status }{"**"})
     - Užrakina quest'o sąrašą ir informuoja grupės narius, kad quest'as netrukus prasidės. Jei sukonfigūruota rolė, ji bus priskirta grupės nariams užrakinus.
     - Atrakina sąrašą, kai nustatoma į „Atvira".

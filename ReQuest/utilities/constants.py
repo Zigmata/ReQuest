@@ -14,6 +14,7 @@ class QuestFields:
     QUEST_ID = 'questId'
     GUILD_ID = 'guildId'
     MESSAGE_ID = 'messageId'
+    CHANNEL_ID = 'channelId'
     TITLE = 'title'
     DESCRIPTION = 'description'
     MAX_PARTY_SIZE = 'maxPartySize'
@@ -69,6 +70,7 @@ class CurrencyFields:
 
 class ConfigFields:
     QUEST_CHANNEL = 'questChannel'
+    QUEST_CHANNELS = 'questChannels'
     PLAYER_BOARD_CHANNEL = 'playerBoardChannel'
     PLAYER_TRANSACTION_LOG_CHANNEL = 'playerTransactionLogChannel'
     GM_TRANSACTION_LOG_CHANNEL = 'gmTransactionLogChannel'

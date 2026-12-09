@@ -603,7 +603,7 @@ config-msg-no-gm-roles = Niciun rol GM configurat.
 config-title-channels = {"**"}Configurare server - Canale{"**"}
 
 config-label-quest-board = {"**"}Panou quest-uri:{"**"} { $channel }
-config-desc-quest-board = Canalul unde quest-urile noi/active vor fi postate.
+config-desc-quest-board = Canalele unde quest-urile noi/active vor fi postate. Dacă alegeți mai multe, GM-ii selectează un panou pentru fiecare quest.
 config-label-quest-board-default = {"**"}Panou quest-uri:{"**"} Neconfigurat
 
 config-label-player-board = {"**"}Panou jucători:{"**"} { $channel }

@@ -17,8 +17,11 @@ __all__ = [
     'truncate_text',
     'escape_markdown',
     'get_guild_member',
+    'get_quest_boards',
+    'get_quest_post_channel',
     'is_valid_image_url',
     'merge_pending_quest_edits',
+    'resolve_quest_board',
     'sanitize_quest_image_urls',
     'setup_view',
 ]
@@ -67,6 +70,53 @@ def merge_pending_quest_edits(quest: dict) -> dict:
     merged = {**quest, **(quest.get(QuestFields.PENDING_EDITS) or {})}
     merged.pop(QuestFields.PENDING_EDITS, None)
     return merged
+
+
+async def get_quest_boards(bot, guild_id) -> list:
+    """
+    Returns the guild's configured quest board channels, leaving out any that have been deleted.
+    """
+    from ReQuest.utilities.constants import CommonFields, ConfigFields, DatabaseCollections
+    from ReQuest.utilities.db_cache import get_cached_data
+
+    config = await get_cached_data(
+        bot=bot,
+        mongo_database=bot.gdb,
+        collection_name=DatabaseCollections.QUEST_CHANNEL,
+        query={CommonFields.ID: guild_id}
+    )
+    channel_ids = (config or {}).get(ConfigFields.QUEST_CHANNELS) or []
+    return [channel for channel_id in channel_ids if (channel := bot.get_channel(channel_id))]
+
+
+def get_quest_post_channel(bot, quest: dict):
+    """
+    Returns the channel a quest is posted in, or None if it has no channel or the channel was deleted.
+    """
+    from ReQuest.utilities.constants import QuestFields
+
+    channel_id = quest.get(QuestFields.CHANNEL_ID)
+    return bot.get_channel(channel_id) if channel_id else None
+
+
+def resolve_quest_board(bot, quest: dict, boards: list):
+    """
+    Returns the channel a quest will be posted in the next time it is published: the GM's choice, else the
+    channel it is already posted in, else the only configured board. Returns None if the GM has to choose.
+
+    :param bot: The bot client
+    :param quest: The quest record, including any pending edits
+    :param boards: The configured quest board channels
+    """
+    from ReQuest.utilities.constants import QuestFields, QuestStatus
+
+    boards_by_id = {board.id: board for board in boards}
+    if quest.get(QuestFields.STATUS, QuestStatus.PUBLISHED) == QuestStatus.DRAFT:
+        chosen = boards_by_id.get(quest.get(QuestFields.CHANNEL_ID))
+    else:
+        staged_id = (quest.get(QuestFields.PENDING_EDITS) or {}).get(QuestFields.CHANNEL_ID)
+        chosen = boards_by_id.get(staged_id) or get_quest_post_channel(bot, quest)
+    return chosen or (boards[0] if len(boards) == 1 else None)
 
 
 async def sanitize_quest_image_urls(bot, quest: dict) -> bool:
