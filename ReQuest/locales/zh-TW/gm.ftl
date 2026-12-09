@@ -19,6 +19,7 @@ gm-modal-title-edit-details = 編輯 Quest 詳情
 gm-modal-title-edit-images = 編輯 Quest 圖片
 gm-btn-publish = 發布
 gm-btn-update-post = 更新貼文
+gm-btn-discard-changes = 捨棄變更
 
 # GM modals
 gm-modal-title-create-quest = 建立新 Quest
@@ -146,6 +147,7 @@ gm-title-manage-quest = 管理 Quest - { $questTitle } `{ $questId }`
 gm-desc-edit-quest = 編輯 Quest 詳情，如標題、描述和隊伍人數。
 gm-label-field-not-set = 未設定
 gm-label-description-not-set = 未設定描述
+gm-label-unpublished-changes = {"**"}有未發布的變更。{"**"} 在您點擊{"**"}{ $button }{"**"}之前，玩家不會看到這些變更。
 gm-label-current-party-size = {"**"}隊伍人數上限：{"**"} { $value }
 gm-label-current-party-role = {"**"}隊伍身分組：{"**"} { $value }
 gm-desc-toggle-ready = 切換就緒狀態（目前：{"**"}{ $status }{"**"}）

@@ -19,6 +19,7 @@ gm-modal-title-edit-details = Rediger Quest-detaljer
 gm-modal-title-edit-images = Rediger Quest-billeder
 gm-btn-publish = Publicer
 gm-btn-update-post = Opdater opslag
+gm-btn-discard-changes = Kassér ændringer
 
 # GM modals
 gm-modal-title-create-quest = Opret ny quest
@@ -148,6 +149,7 @@ gm-title-manage-quest = Administrer quest - { $questTitle } `{ $questId }`
 gm-desc-edit-quest = Rediger quest-detaljer som titel, beskrivelse og gruppestørrelse.
 gm-label-field-not-set = Ikke angivet
 gm-label-description-not-set = Beskrivelse ikke angivet
+gm-label-unpublished-changes = {"**"}Ikke-publicerede ændringer.{"**"} Spillerne ser dem først, når du klikker på {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Maks. gruppestørrelse:{"**"} { $value }
 gm-label-current-party-role = {"**"}Grupperolle:{"**"} { $value }
 gm-desc-toggle-ready = Skift klar-status (nuværende: {"**"}{ $status }{"**"})

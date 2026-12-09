@@ -19,6 +19,7 @@ gm-modal-title-edit-details = Quest Detaylarını Düzenle
 gm-modal-title-edit-images = Quest Görsellerini Düzenle
 gm-btn-publish = Yayınla
 gm-btn-update-post = Gönderiyi Güncelle
+gm-btn-discard-changes = Değişiklikleri At
 
 # GM modals
 gm-modal-title-create-quest = Yeni Quest Oluştur
@@ -148,6 +149,7 @@ gm-title-manage-quest = Quest Yönet - { $questTitle } `{ $questId }`
 gm-desc-edit-quest = Başlık, açıklama ve grup boyutu gibi quest detaylarını düzenleyin.
 gm-label-field-not-set = Ayarlanmadı
 gm-label-description-not-set = Açıklama ayarlanmadı
+gm-label-unpublished-changes = {"**"}Yayınlanmamış değişiklikler.{"**"} Siz {"**"}{ $button }{"**"} düğmesine tıklayana kadar oyuncular bunları görmez.
 gm-label-current-party-size = {"**"}Maks Grup Boyutu:{"**"} { $value }
 gm-label-current-party-role = {"**"}Grup Rolü:{"**"} { $value }
 gm-desc-toggle-ready = Hazır durumunu aç/kapat (Mevcut: {"**"}{ $status }{"**"})

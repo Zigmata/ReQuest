@@ -19,6 +19,7 @@ gm-modal-title-edit-details = Editar Detalhes da Quest
 gm-modal-title-edit-images = Editar Imagens da Quest
 gm-btn-publish = Publicar
 gm-btn-update-post = Atualizar Post
+gm-btn-discard-changes = Descartar Alterações
 
 # GM modals
 gm-modal-title-create-quest = Criar Nova Quest
@@ -144,6 +145,7 @@ gm-title-manage-quest = Gerenciar Quest - { $questTitle } `{ $questId }`
 gm-desc-edit-quest = Editar detalhes da quest como título, descrição e tamanho do grupo.
 gm-label-field-not-set = Não definido
 gm-label-description-not-set = Descrição não definida
+gm-label-unpublished-changes = {"**"}Alterações não publicadas.{"**"} Os jogadores não as verão até você clicar em {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Tamanho Máximo do Grupo:{"**"} { $value }
 gm-label-current-party-role = {"**"}Cargo do Grupo:{"**"} { $value }
 gm-error-party-size-positive = O tamanho do grupo deve ser um número positivo.

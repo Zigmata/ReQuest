@@ -19,6 +19,7 @@ gm-modal-title-edit-details = แก้ไขรายละเอียด Ques
 gm-modal-title-edit-images = แก้ไขรูปภาพ Quest
 gm-btn-publish = เผยแพร่
 gm-btn-update-post = อัปเดตโพสต์
+gm-btn-discard-changes = ยกเลิกการเปลี่ยนแปลง
 
 # GM modals
 gm-modal-title-create-quest = สร้าง Quest ใหม่
@@ -148,6 +149,7 @@ gm-title-manage-quest = จัดการ Quest - { $questTitle } `{ $questId }
 gm-desc-edit-quest = แก้ไขรายละเอียด quest เช่น ชื่อ รายละเอียด และขนาดปาร์ตี้
 gm-label-field-not-set = ไม่ได้ตั้งค่า
 gm-label-description-not-set = ไม่ได้ตั้งค่ารายละเอียด
+gm-label-unpublished-changes = {"**"}มีการเปลี่ยนแปลงที่ยังไม่ได้เผยแพร่{"**"} ผู้เล่นจะไม่เห็นจนกว่าคุณจะคลิก {"**"}{ $button }{"**"}
 gm-label-current-party-size = {"**"}ขนาดปาร์ตี้สูงสุด:{"**"} { $value }
 gm-label-current-party-role = {"**"}บทบาทปาร์ตี้:{"**"} { $value }
 gm-desc-toggle-ready = สลับสถานะพร้อม (ปัจจุบัน: {"**"}{ $status }{"**"})
