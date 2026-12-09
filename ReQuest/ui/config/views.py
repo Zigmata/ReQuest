@@ -36,7 +36,7 @@ from ReQuest.utilities.currency import (
     find_currency_or_denomination
 )
 from ReQuest.utilities.db_cache import get_cached_data, encode_mongo_key, decode_mongo_key, get_xp_config
-from ReQuest.utilities.discord_utils import strip_id, escape_markdown, truncate_text
+from ReQuest.utilities.discord_utils import strip_id, escape_markdown, get_guild_channel, truncate_text
 from ReQuest.utilities.exceptions import log_exception
 from ReQuest.utilities.shop import get_shop_stock
 
@@ -749,23 +749,24 @@ class ConfigWizardView(LocaleLayoutView):
 
         if mode in (RoleplayNotificationMode.LOG.value, RoleplayNotificationMode.BOTH.value):
             channel_id = config.get(RoleplayFields.NOTIFICATION_CHANNEL)
-            channel = guild.get_channel(int(channel_id)) if channel_id else None
+            channel = get_guild_channel(guild, channel_id)
             if not channel_id:
                 report_lines.append(t(locale, 'config-wizard-rp-notify-no-channel'))
             elif not channel:
                 report_lines.append(t(locale, 'config-wizard-rp-notify-channel-not-found'))
             else:
                 report_lines.append(t(locale, 'config-wizard-rp-notify-channel', channelMention=channel.mention))
-                permissions = channel.permissions_for(bot_member)
-                if not permissions.view_channel:
-                    report_lines.append(t(locale, 'config-wizard-bot-cannot-view', botMention=bot_member.mention))
-                if not permissions.send_messages:
-                    report_lines.append(t(locale, 'config-wizard-bot-cannot-send', botMention=bot_member.mention))
+                if bot_member:
+                    permissions = channel.permissions_for(bot_member)
+                    if not permissions.view_channel:
+                        report_lines.append(t(locale, 'config-wizard-bot-cannot-view', botMention=bot_member.mention))
+                    if not permissions.send_messages:
+                        report_lines.append(t(locale, 'config-wizard-bot-cannot-send', botMention=bot_member.mention))
 
-        if mode in (RoleplayNotificationMode.CHANNEL.value, RoleplayNotificationMode.BOTH.value):
+        if bot_member and mode in (RoleplayNotificationMode.CHANNEL.value, RoleplayNotificationMode.BOTH.value):
             blocked_channels = []
             for channel_id in config.get(RoleplayFields.CHANNELS, []):
-                channel = guild.get_channel(int(channel_id))
+                channel = get_guild_channel(guild, channel_id)
                 if not channel:
                     continue
                 permissions = channel.permissions_for(bot_member)

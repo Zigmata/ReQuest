@@ -21,7 +21,7 @@ from ReQuest.utilities.currency import (
     consolidate_currency_totals, format_consolidated_totals, find_currency_or_denomination
 )
 from ReQuest.utilities.db_cache import get_cached_data, get_xp_config
-from ReQuest.utilities.discord_utils import escape_markdown, truncate_text
+from ReQuest.utilities.discord_utils import escape_markdown, get_guild_channel, truncate_text
 from ReQuest.utilities.exceptions import log_exception
 from ReQuest.utilities.localizer import t, resolve_locale
 
@@ -134,7 +134,7 @@ class Roleplay(Cog):
         log_channel = None
         if notify_in_log:
             channel_id = rp_config.get(RoleplayFields.NOTIFICATION_CHANNEL)
-            log_channel = guild.get_channel(int(channel_id)) if channel_id else None
+            log_channel = get_guild_channel(guild, channel_id)
             if not log_channel:
                 logger.warning(f'RP reward notification channel {channel_id} not found in guild {guild.id}.')
 
