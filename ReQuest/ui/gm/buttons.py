@@ -11,7 +11,9 @@ from ReQuest.ui.common.enums import RewardType
 from ReQuest.utilities.constants import (QuestFields, QuestStatus, ConfigFields, CommonFields, DatabaseCollections,
                                          DiscordLimits)
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
-from ReQuest.utilities.db_cache import get_cached_data, update_cached_data, delete_cached_data, build_cache_key
+from ReQuest.utilities.db_cache import (
+    get_cached_data, update_cached_data, delete_cached_data, build_cache_key, invalidate_quest_list_cache
+)
 from ReQuest.utilities.discord_utils import (
     setup_view, strip_id, attempt_delete, edit_or_resend, get_guild_member, check_role_hierarchy,
     merge_pending_quest_edits
@@ -278,12 +280,7 @@ class PublishQuestButton(Button):
             if result.matched_count == 0:
                 raise UserFeedbackError(message_id='gm-error-quest-not-found')
 
-            admin_key = build_cache_key(bot.gdb.name, f'guild_quests:{guild_id}', 'quests')
-            await bot.rdb.delete(admin_key)
-            gm_key = build_cache_key(
-                bot.gdb.name, f'gm_quests:{guild_id}:{interaction.user.id}', 'quests'
-            )
-            await bot.rdb.delete(gm_key)
+            await invalidate_quest_list_cache(bot, quest)
 
             if status != QuestStatus.DRAFT:
                 promoted = await promote_from_wait_list(bot, guild_id, quest_id)
@@ -353,6 +350,7 @@ class DiscardQuestEditsButton(Button):
             if result.matched_count == 0:
                 raise UserFeedbackError(message_id='gm-error-quest-not-found')
             quest.pop(QuestFields.PENDING_EDITS, None)
+            await invalidate_quest_list_cache(bot, quest)
 
             await setup_view(self.calling_view, interaction)
             await interaction.edit_original_response(view=self.calling_view)

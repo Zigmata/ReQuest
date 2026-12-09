@@ -12,7 +12,9 @@ from ReQuest.utilities.constants import (QuestFields, QuestStatus, ConfigFields,
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
 from ReQuest.utilities.character import update_character_inventory, update_character_experience
 from ReQuest.utilities.currency import find_currency_or_denomination, get_denomination_map
-from ReQuest.utilities.db_cache import update_cached_data, get_cached_data, build_cache_key
+from ReQuest.utilities.db_cache import (
+    update_cached_data, get_cached_data, build_cache_key, invalidate_quest_list_cache
+)
 from ReQuest.utilities.discord_utils import (
     setup_view, strip_id, escape_markdown, is_valid_image_url, merge_pending_quest_edits
 )
@@ -146,6 +148,7 @@ async def _save_quest_edits(bot, live_quest, edits) -> dict:
     )
     if result.matched_count == 0:
         raise UserFeedbackError(message_id='gm-error-quest-not-found')
+    await invalidate_quest_list_cache(bot, saved_quest)
     return saved_quest
 
 

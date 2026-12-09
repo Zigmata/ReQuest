@@ -29,7 +29,7 @@ from ReQuest.utilities.constants import (
 from ReQuest.utilities.containers import format_inventory_by_container
 from ReQuest.utilities.db_cache import (
     get_cached_data, delete_cached_data, update_cached_data, replace_cached_data, build_cache_key, get_xp_config,
-    run_in_transaction
+    run_in_transaction, invalidate_quest_list_cache
 )
 from ReQuest.utilities.discord_utils import (
     setup_view, strip_id, attempt_delete, edit_or_resend, escape_markdown, get_guild_member, truncate_text,
@@ -449,6 +449,7 @@ class ManageQuestsView(LocaleLayoutView):
             if result.matched_count == 0:
                 raise UserFeedbackError(message_id='gm-error-quest-not-found')
             quest[QuestFields.LOCK_STATE] = new_lock_state
+            await invalidate_quest_list_cache(bot, quest)
 
             if new_lock_state:
                 guild_name = guild.name
