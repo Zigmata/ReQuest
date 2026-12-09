@@ -603,7 +603,7 @@ config-msg-no-gm-roles = Nincsenek GM szerepek konfigurálva.
 config-title-channels = {"**"}Szerver konfiguráció - Csatornák{"**"}
 
 config-label-quest-board = {"**"}Quest hirdetőtábla:{"**"} { $channel }
-config-desc-quest-board = A csatorna, ahol az új/aktív questek kerülnek közzétételre.
+config-desc-quest-board = A csatornák, ahol az új/aktív questek közzétételre kerülnek. Ha többet választasz, a GM-ek minden questhez kiválasztanak egy hirdetőtáblát.
 config-label-quest-board-default = {"**"}Quest hirdetőtábla:{"**"} Nincs konfigurálva
 
 config-label-player-board = {"**"}Játékos hirdetőtábla:{"**"} { $channel }

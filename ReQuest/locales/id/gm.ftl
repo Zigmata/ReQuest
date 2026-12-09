@@ -18,6 +18,7 @@ gm-btn-publish = Terbitkan
 gm-btn-update-post = Perbarui Posting
 gm-btn-discard-changes = Buang Perubahan
 gm-select-placeholder-party-role = Pilih peran rombongan...
+gm-select-placeholder-quest-board = Pilih papan quest...
 gm-modal-title-edit-details = Edit Detail Quest
 gm-modal-title-edit-images = Edit Gambar Quest
 
@@ -64,7 +65,8 @@ gm-error-quest-locked = Gagal bergabung ke quest {"**"}{ $questTitle }{"**"}: Qu
 gm-error-quest-full = Gagal bergabung ke quest {"**"}{ $questTitle }{"**"}: Daftar rombongan quest sudah penuh!
 gm-error-not-signed-up = Anda tidak terdaftar di quest ini.
 gm-error-quest-not-found = Quest tidak lagi ada.
-gm-error-quest-channel-not-set = Kanal quest belum diatur!
+gm-error-choose-quest-board = Pilih papan quest sebelum memposting quest ini.
+gm-error-quest-board-missing = Postingan quest ini tidak dapat diperbarui karena kanalnya sudah tidak ada. Untuk mempostingnya kembali, pastikan quest tidak terkunci, buka {"**"}{ gm-btn-edit-details }{"**"}, lalu klik {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Anda tidak dapat menyelesaikan quest dengan daftar rombongan kosong. Coba batalkan saja.
 gm-error-invalid-xp-value = Nilai XP harus berupa bilangan bulat positif!
 gm-error-party-size-positive = Ukuran rombongan harus berupa angka positif.
@@ -151,6 +153,7 @@ gm-label-description-not-set = Deskripsi belum diatur
 gm-label-unpublished-changes = {"**"}Perubahan belum diterbitkan.{"**"} Pemain tidak akan melihatnya sampai Anda mengklik {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Ukuran Maks Rombongan:{"**"} { $value }
 gm-label-current-party-role = {"**"}Peran Rombongan:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Papan Quest:{"**"} { $value }
 gm-desc-toggle-ready = Alihkan status kesiapan (Saat ini: {"**"}{ $status }{"**"})
     - Mengunci daftar rombongan quest dan memberi tahu anggota rombongan bahwa quest akan segera dimulai. Jika peran dikonfigurasi, peran akan diberikan kepada anggota rombongan saat dikunci.
     - Membuka daftar rombongan saat diatur ke Terbuka.

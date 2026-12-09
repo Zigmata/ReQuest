@@ -15,6 +15,7 @@ gm-btn-complete-quest = Quest abschließen
 gm-btn-edit-details-modal = Details bearbeiten
 gm-btn-edit-images = Bilder bearbeiten
 gm-select-placeholder-party-role = Wählen Sie eine Gruppenrolle...
+gm-select-placeholder-quest-board = Wählen Sie eine Quest-Tafel...
 gm-modal-title-edit-details = Quest-Details bearbeiten
 gm-modal-title-edit-images = Quest-Bilder bearbeiten
 gm-btn-publish = Veröffentlichen
@@ -64,7 +65,8 @@ gm-error-quest-locked = Fehler beim Beitreten zum Quest {"**"}{ $questTitle }{"*
 gm-error-quest-full = Fehler beim Beitreten zum Quest {"**"}{ $questTitle }{"**"}: Die Quest-Liste ist voll!
 gm-error-not-signed-up = Sie sind nicht für diesen Quest angemeldet.
 gm-error-quest-not-found = Quest existiert nicht mehr.
-gm-error-quest-channel-not-set = Quest-Kanal wurde nicht festgelegt!
+gm-error-choose-quest-board = Wählen Sie eine Quest-Tafel, bevor Sie diese Quest veröffentlichen.
+gm-error-quest-board-missing = Der Beitrag dieser Quest konnte nicht aktualisiert werden, da sein Kanal nicht mehr existiert. Um die Quest erneut zu veröffentlichen, stellen Sie sicher, dass sie entsperrt ist, öffnen Sie {"**"}{ gm-btn-edit-details }{"**"} und klicken Sie auf {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Sie können einen Quest mit leerer Teilnehmerliste nicht abschließen. Versuchen Sie stattdessen, ihn abzubrechen.
 gm-error-invalid-xp-value = XP-Wert muss eine positive Ganzzahl sein!
 gm-error-party-size-positive = Die Gruppengröße muss eine positive Zahl sein.
@@ -152,6 +154,7 @@ gm-label-description-not-set = Beschreibung nicht festgelegt
 gm-label-unpublished-changes = {"**"}Unveröffentlichte Änderungen.{"**"} Spieler sehen sie erst, wenn du auf {"**"}{ $button }{"**"} klickst.
 gm-label-current-party-size = {"**"}Maximale Gruppengröße:{"**"} { $value }
 gm-label-current-party-role = {"**"}Gruppenrolle:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Quest-Tafel:{"**"} { $value }
 gm-desc-toggle-ready = Bereitschaftsstatus umschalten (Aktuell: {"**"}{ $status }{"**"})
     - Sperrt die Quest-Liste und benachrichtigt Gruppenmitglieder, dass der Quest bald beginnt. Wenn eine Rolle konfiguriert ist, wird sie den Gruppenmitgliedern bei Sperrung zugewiesen.
     - Entsperrt die Liste, wenn auf Offen gesetzt.

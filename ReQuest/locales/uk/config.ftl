@@ -603,7 +603,7 @@ config-msg-no-gm-roles = Ролі GM не налаштовано.
 config-title-channels = {"**"}Конфігурація сервера - Канали{"**"}
 
 config-label-quest-board = {"**"}Дошка квестів:{"**"} { $channel }
-config-desc-quest-board = Канал, де будуть публікуватися нові/активні квести.
+config-desc-quest-board = Канали, де будуть публікуватися нові/активні квести. Якщо вибрати кілька, GM обиратимуть дошку для кожного квесту.
 config-label-quest-board-default = {"**"}Дошка квестів:{"**"} Не налаштовано
 
 config-label-player-board = {"**"}Дошка гравців:{"**"} { $channel }

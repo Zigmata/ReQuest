@@ -603,7 +603,7 @@ config-msg-no-gm-roles = कोई GM भूमिका कॉन्फ़ि�
 config-title-channels = {"**"}सर्वर कॉन्फ़िगरेशन - चैनल{"**"}
 
 config-label-quest-board = {"**"}Quest बोर्ड:{"**"} { $channel }
-config-desc-quest-board = वह चैनल जहाँ नए/सक्रिय quest पोस्ट किए जाएँगे।
+config-desc-quest-board = वे चैनल जहाँ नए/सक्रिय quest पोस्ट किए जाएँगे। यदि आप एक से अधिक चुनते हैं, तो GM हर quest के लिए एक बोर्ड चुनते हैं।
 config-label-quest-board-default = {"**"}Quest बोर्ड:{"**"} कॉन्फ़िगर नहीं
 
 config-label-player-board = {"**"}खिलाड़ी बोर्ड:{"**"} { $channel }

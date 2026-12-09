@@ -18,6 +18,7 @@ gm-btn-publish = Publiceren
 gm-btn-update-post = Bericht bijwerken
 gm-btn-discard-changes = Wijzigingen verwerpen
 gm-select-placeholder-party-role = Selecteer een groepsrol...
+gm-select-placeholder-quest-board = Selecteer een quest-bord...
 gm-modal-title-edit-details = Questdetails bewerken
 gm-modal-title-edit-images = Questafbeeldingen bewerken
 
@@ -64,7 +65,8 @@ gm-error-quest-locked = Fout bij deelname aan quest {"**"}{ $questTitle }{"**"}:
 gm-error-quest-full = Fout bij deelname aan quest {"**"}{ $questTitle }{"**"}: De questgroep is vol!
 gm-error-not-signed-up = Je bent niet aangemeld voor deze quest.
 gm-error-quest-not-found = De quest bestaat niet meer.
-gm-error-quest-channel-not-set = Quest-kanaal is niet ingesteld!
+gm-error-choose-quest-board = Selecteer een quest-bord voordat je deze quest plaatst.
+gm-error-quest-board-missing = Het bericht van deze quest kon niet worden bijgewerkt omdat het kanaal niet meer bestaat. Om de quest opnieuw te plaatsen, zorg je dat deze ontgrendeld is, open je {"**"}{ gm-btn-edit-details }{"**"} en klik je op {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Je kunt een quest niet voltooien met een lege groep. Probeer in plaats daarvan te annuleren.
 gm-error-invalid-xp-value = XP-waarde moet een positief geheel getal zijn!
 gm-error-party-size-positive = Groepsgrootte moet een positief getal zijn.
@@ -152,6 +154,7 @@ gm-label-description-not-set = Beschrijving niet ingesteld
 gm-label-unpublished-changes = {"**"}Niet-gepubliceerde wijzigingen.{"**"} Spelers zien deze pas als je op {"**"}{ $button }{"**"} klikt.
 gm-label-current-party-size = {"**"}Maximale groepsgrootte:{"**"} { $value }
 gm-label-current-party-role = {"**"}Groepsrol:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Quest-bord:{"**"} { $value }
 gm-desc-toggle-ready = Gereedheid wisselen (Huidig: {"**"}{ $status }{"**"})
     - Vergrendelt de questgroep en stelt groepsleden op de hoogte dat de quest binnenkort begint. Als er een rol is geconfigureerd, wordt deze toegewezen aan groepsleden bij vergrendeling.
     - Ontgrendelt de groep wanneer ingesteld op Open.

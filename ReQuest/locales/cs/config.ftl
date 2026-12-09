@@ -603,7 +603,7 @@ config-msg-no-gm-roles = Nejsou nakonfigurovány žádné role GM.
 config-title-channels = {"**"}Konfigurace serveru - Kanály{"**"}
 
 config-label-quest-board = {"**"}Nástěnka questů:{"**"} { $channel }
-config-desc-quest-board = Kanál, kde budou zveřejňovány nové/aktivní questy.
+config-desc-quest-board = Kanály, kde budou zveřejňovány nové/aktivní questy. Pokud jich vyberete více, GM zvolí nástěnku pro každý quest.
 config-label-quest-board-default = {"**"}Nástěnka questů:{"**"} Není nakonfigurována
 
 config-label-player-board = {"**"}Nástěnka hráčů:{"**"} { $channel }

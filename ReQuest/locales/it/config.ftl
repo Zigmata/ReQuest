@@ -603,7 +603,7 @@ config-msg-no-gm-roles = Nessun ruolo GM configurato.
 config-title-channels = {"**"}Configurazione server - Canali{"**"}
 
 config-label-quest-board = {"**"}Bacheca quest:{"**"} { $channel }
-config-desc-quest-board = Il canale dove verranno pubblicati le quest nuove/attive.
+config-desc-quest-board = I canali dove verranno pubblicate le quest nuove/attive. Se ne scegli più di uno, i GM selezionano una bacheca per ogni quest.
 config-label-quest-board-default = {"**"}Bacheca quest:{"**"} Non configurato
 
 config-label-player-board = {"**"}Bacheca giocatori:{"**"} { $channel }

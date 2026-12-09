@@ -18,6 +18,7 @@ gm-btn-publish = प्रकाशित करें
 gm-btn-update-post = पोस्ट अपडेट करें
 gm-btn-discard-changes = बदलाव हटाएं
 gm-select-placeholder-party-role = एक पार्टी भूमिका चुनें...
+gm-select-placeholder-quest-board = एक Quest बोर्ड चुनें...
 gm-modal-title-edit-details = Quest विवरण संपादित करें
 gm-modal-title-edit-images = Quest चित्र संपादित करें
 
@@ -64,7 +65,8 @@ gm-error-quest-locked = Quest {"**"}{ $questTitle }{"**"} में शामि
 gm-error-quest-full = Quest {"**"}{ $questTitle }{"**"} में शामिल होने में त्रुटि: Quest की सूची भरी हुई है!
 gm-error-not-signed-up = आप इस quest के लिए पंजीकृत नहीं हैं।
 gm-error-quest-not-found = क्वेस्ट अब मौजूद नहीं है।
-gm-error-quest-channel-not-set = Quest चैनल सेट नहीं किया गया है!
+gm-error-choose-quest-board = यह quest पोस्ट करने से पहले एक Quest बोर्ड चुनें।
+gm-error-quest-board-missing = इस quest की पोस्ट अपडेट नहीं हो सकी क्योंकि उसका चैनल अब मौजूद नहीं है। इसे फिर से पोस्ट करने के लिए, सुनिश्चित करें कि quest अनलॉक है, {"**"}{ gm-btn-edit-details }{"**"} खोलें और {"**"}{ gm-btn-update-post }{"**"} पर क्लिक करें।
 gm-error-empty-roster = खाली सूची के साथ quest पूर्ण नहीं की जा सकती। इसके बजाय रद्द करने का प्रयास करें।
 gm-error-invalid-xp-value = XP मान एक धनात्मक पूर्णांक होना चाहिए!
 gm-error-party-size-positive = पार्टी का आकार एक धनात्मक संख्या होनी चाहिए।
@@ -151,6 +153,7 @@ gm-label-description-not-set = विवरण सेट नहीं है
 gm-label-unpublished-changes = {"**"}अप्रकाशित बदलाव।{"**"} जब तक आप {"**"}{ $button }{"**"} पर क्लिक नहीं करते, खिलाड़ी इन्हें नहीं देख पाएंगे।
 gm-label-current-party-size = {"**"}अधिकतम पार्टी आकार:{"**"} { $value }
 gm-label-current-party-role = {"**"}पार्टी भूमिका:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Quest बोर्ड:{"**"} { $value }
 gm-desc-toggle-ready = तैयारी स्थिति टॉगल करें (वर्तमान: {"**"}{ $status }{"**"})
     - Quest सूची लॉक करता है और पार्टी सदस्यों को सूचित करता है कि quest जल्द शुरू होगी। यदि कोई भूमिका कॉन्फ़िगर है, तो लॉक होने पर यह पार्टी सदस्यों को असाइन की जाएगी।
     - ओपन पर सेट करने पर सूची अनलॉक हो जाती है।

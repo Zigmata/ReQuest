@@ -15,6 +15,7 @@ gm-btn-complete-quest = Avsluta quest
 gm-btn-edit-details-modal = Redigera detaljer
 gm-btn-edit-images = Redigera bilder
 gm-select-placeholder-party-role = Välj en grupproll...
+gm-select-placeholder-quest-board = Välj en quest-tavla...
 gm-modal-title-edit-details = Redigera quest-detaljer
 gm-modal-title-edit-images = Redigera quest-bilder
 gm-btn-publish = Publicera
@@ -64,7 +65,8 @@ gm-error-quest-locked = Fel vid anslutning till quest {"**"}{ $questTitle }{"**"
 gm-error-quest-full = Fel vid anslutning till quest {"**"}{ $questTitle }{"**"}: Quest-gruppen är full!
 gm-error-not-signed-up = Du är inte anmäld till denna quest.
 gm-error-quest-not-found = Uppdraget finns inte längre.
-gm-error-quest-channel-not-set = Quest-kanalen har inte ställts in!
+gm-error-choose-quest-board = Välj en quest-tavla innan du publicerar denna quest.
+gm-error-quest-board-missing = Questens inlägg kunde inte uppdateras eftersom dess kanal inte längre finns. För att publicera den igen, se till att questen är upplåst, öppna {"**"}{ gm-btn-edit-details }{"**"} och klicka på {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Du kan inte avsluta en quest med en tom lista. Prova att avbryta istället.
 gm-error-invalid-xp-value = XP-värdet måste vara ett positivt heltal!
 gm-error-role-hierarchy = ReQuest kan inte hantera rollen "{ $roleName }" (ID: { $roleId }) eftersom den är placerad högre än ReQuests högsta roll i serverhierarkin. Kontakta en serveradministratör för att flytta rollen under ReQuests roll, eller tilldela ReQuest en högre roll, och försök sedan igen.
@@ -152,6 +154,7 @@ gm-label-description-not-set = Beskrivning ej angiven
 gm-label-unpublished-changes = {"**"}Opublicerade ändringar.{"**"} Spelarna ser dem inte förrän du klickar på {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Max gruppstorlek:{"**"} { $value }
 gm-label-current-party-role = {"**"}Grupproll:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Quest-tavla:{"**"} { $value }
 gm-desc-toggle-ready = Växla redo-status (Nuvarande: {"**"}{ $status }{"**"})
     - Låser quest-listan och meddelar gruppmedlemmar att questen börjar snart. Om en roll är konfigurerad tilldelas den till gruppmedlemmar vid låsning.
     - Låser upp listan när den sätts till Öppen.

@@ -33,7 +33,8 @@ from ReQuest.utilities.db_cache import (
 )
 from ReQuest.utilities.discord_utils import (
     setup_view, strip_id, attempt_delete, edit_or_resend, escape_markdown, get_guild_member, truncate_text,
-    check_role_hierarchy, merge_pending_quest_edits, sanitize_quest_image_urls,
+    check_role_hierarchy, merge_pending_quest_edits, sanitize_quest_image_urls, get_quest_boards,
+    get_quest_post_channel, resolve_quest_board,
 )
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
@@ -408,19 +409,7 @@ class ManageQuestsView(LocaleLayoutView):
             self.selected_quest = refreshed_quest
             quest = self.selected_quest
 
-            channel_id_query = await get_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.QUEST_CHANNEL,
-                query={CommonFields.ID: guild_id}
-            )
-            if not channel_id_query:
-                raise UserFeedbackError(
-                    t(getattr(self, 'locale', DEFAULT_LOCALE), 'gm-error-quest-channel-not-set'),
-                    message_id='gm-error-quest-channel-not-set'
-                )
-            channel_id = strip_id(channel_id_query[ConfigFields.QUEST_CHANNEL])
-            channel = interaction.client.get_channel(channel_id)
+            channel = get_quest_post_channel(bot, quest)
 
             message_id = quest[QuestFields.MESSAGE_ID]
 
@@ -506,9 +495,11 @@ class ManageQuestsView(LocaleLayoutView):
 
             self.selected_quest = quest
 
-            quest_view = QuestPostView(quest)
-            await quest_view.setup(bot=interaction.client)
-            new_message_id, was_resent = await edit_or_resend(channel, message_id, view=quest_view)
+            was_resent = False
+            if channel:
+                quest_view = QuestPostView(quest)
+                await quest_view.setup(bot=interaction.client)
+                new_message_id, was_resent = await edit_or_resend(channel, message_id, view=quest_view)
             if was_resent:
                 result = await update_cached_data(
                     bot=bot,
@@ -525,6 +516,8 @@ class ManageQuestsView(LocaleLayoutView):
 
             await setup_view(self, interaction)
             await interaction.followup.edit_message(message_id=interaction.message.id, view=self)
+            if not channel:
+                raise UserFeedbackError(message_id='gm-error-quest-board-missing')
         except Exception as e:
             await log_exception(e, interaction)
 
@@ -872,15 +865,7 @@ class ManageQuestsView(LocaleLayoutView):
             if archive_channel:
                 await archive_channel.send(embed=quest_embed)
 
-            quest_channel_query = await get_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.QUEST_CHANNEL,
-                query={CommonFields.ID: guild_id}
-            )
-
-            quest_channel_id = quest_channel_query[ConfigFields.QUEST_CHANNEL]
-            quest_channel = interaction.client.get_channel(strip_id(quest_channel_id))
+            quest_channel = get_quest_post_channel(bot, quest)
             if quest_channel:
                 quest_message = quest_channel.get_partial_message(message_id)
                 await attempt_delete(quest_message)
@@ -1119,6 +1104,8 @@ class EditQuestView(LocaleLayoutView):
         self.quest = quest
         self.quest_role_mode = 'temporary'
         self.assigned_roles = []
+        self.quest_boards = []
+        self.quest_board = None
 
     async def setup(self, bot, interaction=None):
         try:
@@ -1167,6 +1154,9 @@ class EditQuestView(LocaleLayoutView):
                         and not role.managed
                         and role < bot_top_role
                     ]
+
+            self.quest_boards = await get_quest_boards(bot, guild_id)
+            self.quest_board = resolve_quest_board(bot, self.quest, self.quest_boards)
 
             self.build_view()
         except Exception as e:
@@ -1240,6 +1230,15 @@ class EditQuestView(LocaleLayoutView):
                 role_display = not_set
             container.add_item(TextDisplay(
                 t(locale, 'gm-label-current-party-role', value=role_display)
+            ))
+
+        container.add_item(TextDisplay(t(
+            locale, 'gm-label-current-quest-board',
+            value=self.quest_board.mention if self.quest_board else not_set
+        )))
+        if any(board != self.quest_board for board in self.quest_boards):
+            container.add_item(ActionRow(
+                selects.QuestBoardSelect(self, self.quest_boards, self.quest_board)
             ))
 
         container.add_item(Separator())
@@ -1388,14 +1387,7 @@ class RemovePlayerView(LocaleLayoutView):
             removed_member_id = self.selected_member_id
             member = await get_guild_member(guild, int(removed_member_id))
 
-            channel_id_query = await get_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.QUEST_CHANNEL,
-                query={CommonFields.ID: guild_id}
-            )
-            channel_id = strip_id(channel_id_query[ConfigFields.QUEST_CHANNEL])
-            channel = interaction.client.get_channel(channel_id)
+            channel = get_quest_post_channel(bot, quest)
 
             party_role_id = quest[QuestFields.PARTY_ROLE_ID]
 
@@ -1509,10 +1501,11 @@ class RemovePlayerView(LocaleLayoutView):
                 logger.warning(f'Could not find GM member {interaction.user.id} in guild {guild_id} to notify about '
                                f'player removal from quest.')
 
-            quest_view = QuestPostView(self.quest)
-            await setup_view(quest_view, interaction)
-
-            new_message_id, was_resent = await edit_or_resend(channel, message_id, view=quest_view)
+            was_resent = False
+            if channel:
+                quest_view = QuestPostView(self.quest)
+                await setup_view(quest_view, interaction)
+                new_message_id, was_resent = await edit_or_resend(channel, message_id, view=quest_view)
             if was_resent:
                 result = await update_cached_data(
                     bot=bot,
@@ -1542,6 +1535,8 @@ class RemovePlayerView(LocaleLayoutView):
                     f'Could not find member {removed_member_id} in guild '
                     f'{guild_id} to notify about removal from quest.'
                 )
+            if not channel:
+                raise UserFeedbackError(message_id='gm-error-quest-board-missing')
         except Exception as e:
             await log_exception(e, interaction)
 

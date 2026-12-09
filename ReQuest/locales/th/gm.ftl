@@ -15,6 +15,7 @@ gm-btn-complete-quest = จบ Quest
 gm-btn-edit-details-modal = แก้ไขรายละเอียด
 gm-btn-edit-images = แก้ไขรูปภาพ
 gm-select-placeholder-party-role = เลือกบทบาทปาร์ตี้...
+gm-select-placeholder-quest-board = เลือกกระดาน Quest...
 gm-modal-title-edit-details = แก้ไขรายละเอียด Quest
 gm-modal-title-edit-images = แก้ไขรูปภาพ Quest
 gm-btn-publish = เผยแพร่
@@ -64,7 +65,8 @@ gm-error-quest-locked = เกิดข้อผิดพลาดในกา�
 gm-error-quest-full = เกิดข้อผิดพลาดในการเข้าร่วม quest {"**"}{ $questTitle }{"**"}: รายชื่อ quest เต็มแล้ว!
 gm-error-not-signed-up = คุณไม่ได้ลงชื่อเข้าร่วม quest นี้
 gm-error-quest-not-found = เควสไม่มีอยู่อีกต่อไป
-gm-error-quest-channel-not-set = ยังไม่ได้ตั้งค่าช่อง quest!
+gm-error-choose-quest-board = เลือกกระดาน Quest ก่อนโพสต์ Quest นี้
+gm-error-quest-board-missing = ไม่สามารถอัปเดตโพสต์ของ Quest นี้ได้เนื่องจากช่องไม่มีอยู่แล้ว หากต้องการโพสต์ใหม่ ให้ตรวจสอบว่า Quest ปลดล็อกแล้ว เปิด {"**"}{ gm-btn-edit-details }{"**"} แล้วคลิก {"**"}{ gm-btn-update-post }{"**"}
 gm-error-empty-roster = คุณไม่สามารถจบ quest ที่ไม่มีผู้เล่นได้ ลองยกเลิกแทน
 gm-error-invalid-xp-value = ค่า XP ต้องเป็นจำนวนเต็มบวก!
 gm-error-role-hierarchy = ReQuest ไม่สามารถจัดการบทบาท "{ $roleName }" (ID: { $roleId }) ได้เนื่องจากอยู่ในตำแหน่งสูงกว่าบทบาทสูงสุดของ ReQuest ในลำดับชั้นของเซิร์ฟเวอร์ กรุณาติดต่อผู้ดูแลเซิร์ฟเวอร์เพื่อย้ายบทบาทให้อยู่ต่ำกว่าบทบาทของ ReQuest หรือกำหนดบทบาทที่สูงกว่าให้ ReQuest แล้วลองอีกครั้ง
@@ -152,6 +154,7 @@ gm-label-description-not-set = ไม่ได้ตั้งค่าราย�
 gm-label-unpublished-changes = {"**"}มีการเปลี่ยนแปลงที่ยังไม่ได้เผยแพร่{"**"} ผู้เล่นจะไม่เห็นจนกว่าคุณจะคลิก {"**"}{ $button }{"**"}
 gm-label-current-party-size = {"**"}ขนาดปาร์ตี้สูงสุด:{"**"} { $value }
 gm-label-current-party-role = {"**"}บทบาทปาร์ตี้:{"**"} { $value }
+gm-label-current-quest-board = {"**"}กระดาน Quest:{"**"} { $value }
 gm-desc-toggle-ready = สลับสถานะพร้อม (ปัจจุบัน: {"**"}{ $status }{"**"})
     - ล็อกรายชื่อ quest และแจ้งสมาชิกปาร์ตี้ว่า quest จะเริ่มเร็วๆ นี้ หากตั้งค่าบทบาทไว้ จะถูกกำหนดให้สมาชิกปาร์ตี้เมื่อล็อก
     - ปลดล็อกรายชื่อเมื่อตั้งเป็นเปิด

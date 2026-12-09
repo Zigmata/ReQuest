@@ -603,7 +603,7 @@ config-msg-no-gm-roles = GM ロールが設定されていません。
 config-title-channels = {"**"}サーバー設定 - チャンネル{"**"}
 
 config-label-quest-board = {"**"}Quest ボード:{"**"} { $channel }
-config-desc-quest-board = 新しい/アクティブな Quest が投稿されるチャンネルです。
+config-desc-quest-board = 新しい/アクティブな Quest が投稿されるチャンネルです。複数選択した場合、GM が Quest ごとにボードを選択します。
 config-label-quest-board-default = {"**"}Quest ボード:{"**"} 未設定
 
 config-label-player-board = {"**"}プレイヤーボード:{"**"} { $channel }

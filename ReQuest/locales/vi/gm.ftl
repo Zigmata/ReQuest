@@ -15,6 +15,7 @@ gm-btn-complete-quest = Hoàn thành Quest
 gm-btn-edit-details-modal = Sửa chi tiết
 gm-btn-edit-images = Sửa hình ảnh
 gm-select-placeholder-party-role = Chọn vai trò đội hình...
+gm-select-placeholder-quest-board = Chọn bảng quest...
 gm-modal-title-edit-details = Sửa chi tiết Quest
 gm-modal-title-edit-images = Sửa hình ảnh Quest
 gm-btn-publish = Đăng
@@ -64,7 +65,8 @@ gm-error-quest-locked = Lỗi tham gia quest {"**"}{ $questTitle }{"**"}: Quest 
 gm-error-quest-full = Lỗi tham gia quest {"**"}{ $questTitle }{"**"}: Đội hình quest đã đầy!
 gm-error-not-signed-up = Bạn chưa đăng ký cho quest này.
 gm-error-quest-not-found = Nhiệm vụ không còn tồn tại.
-gm-error-quest-channel-not-set = Chưa đặt kênh quest!
+gm-error-choose-quest-board = Chọn bảng quest trước khi đăng quest này.
+gm-error-quest-board-missing = Không thể cập nhật bài đăng của quest này vì kênh của nó không còn tồn tại. Để đăng lại, hãy đảm bảo quest đã được mở khóa, mở {"**"}{ gm-btn-edit-details }{"**"} rồi nhấp vào {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Bạn không thể hoàn thành quest với đội hình trống. Hãy thử hủy thay thế.
 gm-error-invalid-xp-value = Giá trị XP phải là số nguyên dương!
 gm-error-role-hierarchy = ReQuest không thể quản lý vai trò "{ $roleName }" (ID: { $roleId }) vì nó được đặt cao hơn vai trò cao nhất của ReQuest trong hệ thống phân cấp máy chủ. Vui lòng liên hệ quản trị viên máy chủ để di chuyển vai trò xuống dưới vai trò của ReQuest hoặc gán cho ReQuest vai trò cao hơn, sau đó thử lại thao tác.
@@ -152,6 +154,7 @@ gm-label-description-not-set = Chưa đặt mô tả
 gm-label-unpublished-changes = {"**"}Thay đổi chưa được đăng.{"**"} Người chơi sẽ không thấy cho đến khi bạn nhấp vào {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Đội hình tối đa:{"**"} { $value }
 gm-label-current-party-role = {"**"}Vai trò đội hình:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Bảng Quest:{"**"} { $value }
 gm-desc-toggle-ready = Bật/tắt trạng thái sẵn sàng (Hiện tại: {"**"}{ $status }{"**"})
     - Khóa đội hình quest và thông báo cho thành viên đội hình rằng quest sắp bắt đầu. Nếu đã cấu hình vai trò, vai trò sẽ được gán cho thành viên đội hình khi khóa.
     - Mở khóa đội hình khi đặt thành Mở.

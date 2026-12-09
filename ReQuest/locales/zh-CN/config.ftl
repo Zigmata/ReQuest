@@ -603,7 +603,7 @@ config-msg-no-gm-roles = 未配置 GM 角色。
 config-title-channels = {"**"}服务器配置 - 频道{"**"}
 
 config-label-quest-board = {"**"}Quest 公告板：{"**"} { $channel }
-config-desc-quest-board = 新建/进行中的 Quest 将发布到的频道。
+config-desc-quest-board = 新建/进行中的 Quest 将发布到的频道。如果选择多个频道，GM 将为每个 Quest 选择公告板。
 config-label-quest-board-default = {"**"}Quest 公告板：{"**"} 未配置
 
 config-label-player-board = {"**"}玩家公告板：{"**"} { $channel }

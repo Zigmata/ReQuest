@@ -18,6 +18,7 @@ gm-btn-publish = Publiser
 gm-btn-update-post = Oppdater innlegg
 gm-btn-discard-changes = Forkast endringer
 gm-select-placeholder-party-role = Velg en grupperolle...
+gm-select-placeholder-quest-board = Velg en quest-tavle...
 gm-modal-title-edit-details = Rediger quest-detaljer
 gm-modal-title-edit-images = Rediger quest-bilder
 
@@ -64,7 +65,8 @@ gm-error-quest-locked = Feil ved deltakelse i quest {"**"}{ $questTitle }{"**"}:
 gm-error-quest-full = Feil ved deltakelse i quest {"**"}{ $questTitle }{"**"}: Quest-oppsettet er fullt!
 gm-error-not-signed-up = Du er ikke påmeldt denne questen.
 gm-error-quest-not-found = Oppdraget eksisterer ikke lenger.
-gm-error-quest-channel-not-set = Quest-kanal er ikke angitt!
+gm-error-choose-quest-board = Velg en quest-tavle før du publiserer denne questen.
+gm-error-quest-board-missing = Innlegget for denne questen kunne ikke oppdateres fordi kanalen ikke lenger finnes. For å publisere den på nytt må du sørge for at questen er låst opp, åpne {"**"}{ gm-btn-edit-details }{"**"} og klikke på {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Du kan ikke fullføre en quest med en tom deltagerliste. Prøv å avbryte i stedet.
 gm-error-invalid-xp-value = XP-verdi må være et positivt heltall!
 gm-error-party-size-positive = Gruppestørrelse må være et positivt tall.
@@ -152,6 +154,7 @@ gm-label-description-not-set = Beskrivelse ikke angitt
 gm-label-unpublished-changes = {"**"}Upubliserte endringer.{"**"} Spillerne ser dem ikke før du klikker på {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Maks gruppestørrelse:{"**"} { $value }
 gm-label-current-party-role = {"**"}Grupperolle:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Quest-tavle:{"**"} { $value }
 gm-desc-toggle-ready = Veksle klar-status (nåværende: {"**"}{ $status }{"**"})
     - Låser quest-oppsettet og varsler gruppemedlemmene om at questen snart begynner. Hvis en rolle er konfigurert, tildeles den til gruppemedlemmer når den låses.
     - Åpner oppsettet når den settes til Åpen.

@@ -603,7 +603,7 @@ config-msg-no-gm-roles = Няма конфигурирани GM роли.
 config-title-channels = {"**"}Конфигурация на сървъра - Канали{"**"}
 
 config-label-quest-board = {"**"}Дъска за куестове:{"**"} { $channel }
-config-desc-quest-board = Каналът, в който ще се публикуват новите/активните куестове.
+config-desc-quest-board = Каналите, в които ще се публикуват новите/активните куестове. Ако изберете повече от един, GM избират дъска за всеки куест.
 config-label-quest-board-default = {"**"}Дъска за куестове:{"**"} Не е конфигуриран
 
 config-label-player-board = {"**"}Дъска за играчи:{"**"} { $channel }

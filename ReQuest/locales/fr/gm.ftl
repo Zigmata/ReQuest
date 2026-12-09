@@ -18,6 +18,7 @@ gm-btn-publish = Publier
 gm-btn-update-post = Mettre à jour la publication
 gm-btn-discard-changes = Abandonner les modifications
 gm-select-placeholder-party-role = Sélectionnez un rôle de groupe...
+gm-select-placeholder-quest-board = Sélectionnez un tableau des quêtes...
 gm-modal-title-edit-details = Modifier les détails de la quête
 gm-modal-title-edit-images = Modifier les images de la quête
 
@@ -64,7 +65,8 @@ gm-error-quest-locked = Erreur lors de l'inscription à la quête {"**"}{ $quest
 gm-error-quest-full = Erreur lors de l'inscription à la quête {"**"}{ $questTitle }{"**"} : Le groupe est complet !
 gm-error-not-signed-up = Vous n'êtes pas inscrit à cette quête.
 gm-error-quest-not-found = La quête n'existe plus.
-gm-error-quest-channel-not-set = Le canal de quêtes n'a pas été défini !
+gm-error-choose-quest-board = Sélectionnez un tableau des quêtes avant de publier cette quête.
+gm-error-quest-board-missing = La publication de cette quête n'a pas pu être mise à jour, car son canal n'existe plus. Pour la republier, vérifiez que la quête est déverrouillée, ouvrez {"**"}{ gm-btn-edit-details }{"**"} et cliquez sur {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Vous ne pouvez pas terminer une quête avec un groupe vide. Essayez plutôt d'annuler.
 gm-error-invalid-xp-value = La valeur de XP doit être un entier positif !
 gm-error-party-size-positive = La taille du groupe doit être un nombre positif.
@@ -151,6 +153,7 @@ gm-label-description-not-set = Description non définie
 gm-label-unpublished-changes = {"**"}Modifications non publiées.{"**"} Les joueurs ne les verront pas tant que vous n’aurez pas cliqué sur {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Taille max. du groupe :{"**"} { $value }
 gm-label-current-party-role = {"**"}Rôle du groupe :{"**"} { $value }
+gm-label-current-quest-board = {"**"}Tableau des quêtes :{"**"} { $value }
 gm-desc-toggle-ready = Basculer l'état de préparation (Actuel : {"**"}{ $status }{"**"})
     - Verrouille le groupe de la quête et notifie les membres que la quête va bientôt commencer. Si un rôle est configuré, il sera attribué aux membres du groupe une fois verrouillé.
     - Déverrouille le groupe lorsque défini sur Ouvert.

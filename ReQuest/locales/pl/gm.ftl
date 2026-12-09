@@ -18,6 +18,7 @@ gm-btn-publish = Opublikuj
 gm-btn-update-post = Aktualizuj post
 gm-btn-discard-changes = Odrzuć zmiany
 gm-select-placeholder-party-role = Wybierz rolę drużyny...
+gm-select-placeholder-quest-board = Wybierz tablicę questów...
 gm-modal-title-edit-details = Edytuj szczegóły questu
 gm-modal-title-edit-images = Edytuj obrazy questu
 
@@ -64,7 +65,8 @@ gm-error-quest-locked = Błąd dołączania do questu {"**"}{ $questTitle }{"**"
 gm-error-quest-full = Błąd dołączania do questu {"**"}{ $questTitle }{"**"}: Lista uczestników jest pełna!
 gm-error-not-signed-up = Nie jesteś zapisany(-a) na ten quest.
 gm-error-quest-not-found = Zadanie już nie istnieje.
-gm-error-quest-channel-not-set = Kanał questów nie został ustawiony!
+gm-error-choose-quest-board = Wybierz tablicę questów przed opublikowaniem tego questa.
+gm-error-quest-board-missing = Nie można zaktualizować posta tego questa, ponieważ jego kanał już nie istnieje. Aby opublikować go ponownie, upewnij się, że quest jest odblokowany, otwórz {"**"}{ gm-btn-edit-details }{"**"} i kliknij {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Nie możesz ukończyć questu z pustą listą uczestników. Spróbuj anulować quest.
 gm-error-invalid-xp-value = Wartość XP musi być dodatnią liczbą całkowitą!
 gm-error-party-size-positive = Rozmiar drużyny musi być liczbą dodatnią.
@@ -152,6 +154,7 @@ gm-label-description-not-set = Opis nie ustawiony
 gm-label-unpublished-changes = {"**"}Nieopublikowane zmiany.{"**"} Gracze nie zobaczą ich, dopóki nie klikniesz {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Maks. rozmiar drużyny:{"**"} { $value }
 gm-label-current-party-role = {"**"}Rola drużyny:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Tablica questów:{"**"} { $value }
 gm-desc-toggle-ready = Przełącz stan gotowości (Aktualnie: {"**"}{ $status }{"**"})
     - Blokuje listę uczestników i powiadamia członków drużyny, że quest wkrótce się rozpocznie. Jeśli skonfigurowano rolę, zostanie ona przypisana członkom drużyny po zablokowaniu.
     - Odblokowuje listę uczestników po ustawieniu na Otwarty.

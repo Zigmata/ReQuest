@@ -603,7 +603,7 @@ config-msg-no-gm-roles = Δεν έχουν ρυθμιστεί ρόλοι GM.
 config-title-channels = {"**"}Ρύθμιση Διακομιστή - Κανάλια{"**"}
 
 config-label-quest-board = {"**"}Πίνακας Quest:{"**"} { $channel }
-config-desc-quest-board = Το κανάλι όπου θα δημοσιεύονται τα νέα/ενεργά quests.
+config-desc-quest-board = Τα κανάλια όπου θα δημοσιεύονται τα νέα/ενεργά quests. Αν επιλέξετε περισσότερα από ένα, οι GM επιλέγουν πίνακα για κάθε quest.
 config-label-quest-board-default = {"**"}Πίνακας Quest:{"**"} Δεν Ρυθμίστηκε
 
 config-label-player-board = {"**"}Πίνακας Παικτών:{"**"} { $channel }

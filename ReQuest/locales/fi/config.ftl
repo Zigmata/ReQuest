@@ -604,7 +604,7 @@ config-msg-no-gm-roles = GM-rooleja ei ole määritetty.
 config-title-channels = {"**"}Palvelimen asetukset - Kanavat{"**"}
 
 config-label-quest-board = {"**"}Quest-taulu:{"**"} { $channel }
-config-desc-quest-board = Kanava, johon uudet/aktiiviset questit julkaistaan.
+config-desc-quest-board = Kanavat, joihin uudet/aktiiviset questit julkaistaan. Jos valitset useamman kuin yhden, GM:t valitsevat quest-taulun jokaiselle questille.
 config-label-quest-board-default = {"**"}Quest-taulu:{"**"} Ei määritetty
 
 config-label-player-board = {"**"}Pelaajataulu:{"**"} { $channel }

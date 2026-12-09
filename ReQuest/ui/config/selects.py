@@ -54,6 +54,37 @@ class SingleChannelConfigSelect(ChannelSelect):
             await log_exception(e, interaction)
 
 
+class QuestChannelsSelect(ChannelSelect):
+    def __init__(self, calling_view):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        super().__init__(
+            channel_types=[discord.ChannelType.text],
+            placeholder=t(
+                locale, 'config-select-placeholder-channel',
+                configName='Quest Board'
+            )[:DiscordLimits.SELECT_PLACEHOLDER],
+            max_values=DiscordLimits.SELECT_OPTIONS,
+            custom_id='config_quest_channels_select'
+        )
+        self.calling_view = calling_view
+
+    async def callback(self, interaction: discord.Interaction):
+        try:
+            await interaction.response.defer()
+            bot = interaction.client
+            await update_cached_data(
+                bot=bot,
+                mongo_database=bot.gdb,
+                collection_name=DatabaseCollections.QUEST_CHANNEL,
+                query={CommonFields.ID: interaction.guild_id},
+                update_data={'$set': {ConfigFields.QUEST_CHANNELS: [channel.id for channel in self.values]}}
+            )
+            await setup_view(self.calling_view, interaction)
+            await interaction.edit_original_response(view=self.calling_view)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+
 class QuestAnnounceRoleSelect(RoleSelect):
     def __init__(self, calling_view):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)

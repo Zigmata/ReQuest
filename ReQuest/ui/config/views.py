@@ -510,7 +510,7 @@ class ConfigWizardView(LocaleLayoutView):
         )
         button.disabled = not has_warnings
 
-        return '\n'.join(report_lines), button
+        return truncate_text('\n'.join(report_lines), 3500), button
 
     def _has_escalations(self, role, default_role):
         locale = self.locale
@@ -970,12 +970,14 @@ class ConfigWizardView(LocaleLayoutView):
                 collection_name=DatabaseCollections.QUEST_CHANNEL,
                 query={CommonFields.ID: guild.id}
             )
-            channels.append(
-                {
-                    'name': t(locale, 'config-wizard-channel-quest-board'),
-                    'mention': quest_channel_query[ConfigFields.QUEST_CHANNEL] if quest_channel_query else None,
-                    'required': True}
-            )
+            quest_channel_ids = (quest_channel_query or {}).get(ConfigFields.QUEST_CHANNELS) or []
+            for mention in [f'<#{channel_id}>' for channel_id in quest_channel_ids] or [None]:
+                channels.append(
+                    {
+                        'name': t(locale, 'config-wizard-channel-quest-board'),
+                        'mention': mention,
+                        'required': True}
+                )
 
             player_channel_query = await get_cached_data(
                 bot=bot,
@@ -1455,11 +1457,7 @@ class ConfigChannelsView(LocaleLayoutView):
             t(locale, 'config-label-shop-log-default') + '\n' +
             t(locale, 'config-desc-shop-log')
         )
-        self.quest_channel_select = selects.SingleChannelConfigSelect(
-            calling_view=self,
-            config_type=ConfigFields.QUEST_CHANNEL,
-            config_name='Quest Board'
-        )
+        self.quest_channel_select = selects.QuestChannelsSelect(self)
         self.player_board_channel_select = selects.SingleChannelConfigSelect(
             calling_view=self,
             config_type=ConfigFields.PLAYER_BOARD_CHANNEL,
@@ -1497,7 +1495,7 @@ class ConfigChannelsView(LocaleLayoutView):
         container.add_item(header_section)
         container.add_item(Separator())
 
-        quest_board_section = Section(accessory=buttons.ClearChannelButton(self, ConfigFields.QUEST_CHANNEL))
+        quest_board_section = Section(accessory=buttons.ClearChannelButton(self, DatabaseCollections.QUEST_CHANNEL))
         quest_board_section.add_item(self.quest_board_info)
         container.add_item(quest_board_section)
         quest_board_select_row = ActionRow(self.quest_channel_select)
@@ -1561,7 +1559,11 @@ class ConfigChannelsView(LocaleLayoutView):
                 collection_name=DatabaseCollections.QUEST_CHANNEL,
                 query={CommonFields.ID: guild.id}
             )
-            quest_board = quest_board_query.get(ConfigFields.QUEST_CHANNEL) if quest_board_query else None
+            quest_board_ids = (quest_board_query or {}).get(ConfigFields.QUEST_CHANNELS) or []
+            self.quest_channel_select.default_values = [
+                discord.SelectDefaultValue(id=channel_id, type=discord.SelectDefaultValueType.channel)
+                for channel_id in quest_board_ids if guild.get_channel(channel_id)
+            ]
 
             quest_archive_query = await get_cached_data(
                 bot=bot,
@@ -1599,7 +1601,8 @@ class ConfigChannelsView(LocaleLayoutView):
             shop_log = shop_log_query.get(ConfigFields.SHOP_LOG_CHANNEL) if shop_log_query else None
 
             self.quest_board_info.content = (
-                t(locale, 'config-label-quest-board', channel=str(quest_board)) + '\n' +
+                (t(locale, 'config-label-quest-board', channel=', '.join(f'<#{i}>' for i in quest_board_ids))
+                 if quest_board_ids else t(locale, 'config-label-quest-board-default')) + '\n' +
                 t(locale, 'config-desc-quest-board')
             )
             self.player_board_info.content = (

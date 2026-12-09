@@ -15,6 +15,7 @@ gm-btn-complete-quest = Dokončit quest
 gm-btn-edit-details-modal = Upravit detaily
 gm-btn-edit-images = Upravit obrázky
 gm-select-placeholder-party-role = Vyberte roli skupiny...
+gm-select-placeholder-quest-board = Vyberte nástěnku questů...
 gm-modal-title-edit-details = Upravit detaily Questu
 gm-modal-title-edit-images = Upravit obrázky Questu
 gm-btn-publish = Publikovat
@@ -64,7 +65,8 @@ gm-error-quest-locked = Chyba při připojování ke questu {"**"}{ $questTitle 
 gm-error-quest-full = Chyba při připojování ke questu {"**"}{ $questTitle }{"**"}: Soupiska questu je plná!
 gm-error-not-signed-up = Nejste přihlášeni k tomuto questu.
 gm-error-quest-not-found = Úkol již neexistuje.
-gm-error-quest-channel-not-set = Kanál questů nebyl nastaven!
+gm-error-choose-quest-board = Před zveřejněním tohoto questu vyberte nástěnku questů.
+gm-error-quest-board-missing = Příspěvek tohoto questu nelze aktualizovat, protože jeho kanál již neexistuje. Chcete-li quest znovu zveřejnit, ujistěte se, že je odemčený, otevřete {"**"}{ gm-btn-edit-details }{"**"} a klikněte na {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Nelze dokončit quest s prázdnou soupiskou. Zkuste quest místo toho zrušit.
 gm-error-invalid-xp-value = Hodnota XP musí být kladné celé číslo!
 gm-error-party-size-positive = Velikost skupiny musí být kladné číslo.
@@ -152,6 +154,7 @@ gm-label-description-not-set = Popis není nastaven
 gm-label-unpublished-changes = {"**"}Nepublikované změny.{"**"} Hráči je neuvidí, dokud nekliknete na {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Maximální velikost skupiny:{"**"} { $value }
 gm-label-current-party-role = {"**"}Role skupiny:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Nástěnka questů:{"**"} { $value }
 gm-desc-toggle-ready = Přepnout stav připravenosti (Aktuální: {"**"}{ $status }{"**"})
     - Zamkne soupisku questu a upozorní členy skupiny, že quest brzy začne. Pokud je nakonfigurována role, bude přiřazena členům skupiny při zamčení.
     - Odemkne soupisku, když je nastaven na Otevřený.

@@ -56,6 +56,7 @@ class CreateQuestModal(LocaleModal):
                 QuestFields.GUILD_ID: guild_id,
                 QuestFields.QUEST_ID: quest_id,
                 QuestFields.MESSAGE_ID: 0,
+                QuestFields.CHANNEL_ID: None,
                 QuestFields.TITLE: title,
                 QuestFields.DESCRIPTION: '',
                 QuestFields.MAX_PARTY_SIZE: 1,
@@ -90,7 +91,7 @@ class CreateQuestModal(LocaleModal):
             await log_exception(e, interaction)
 
 
-async def _get_live_quest(bot, quest) -> dict:
+async def get_live_quest(bot, quest) -> dict:
     """Loads the current quest record."""
     guild_id = quest[QuestFields.GUILD_ID]
     quest_id = quest[QuestFields.QUEST_ID]
@@ -106,7 +107,7 @@ async def _get_live_quest(bot, quest) -> dict:
     return live_quest
 
 
-async def _save_quest_edits(bot, live_quest, edits) -> dict:
+async def save_quest_edits(bot, live_quest, edits) -> dict:
     """
     Saves edits straight to a draft quest, or holds them as pending edits on a published one until
     the GM updates the post. Edits that match the published value are not held.
@@ -260,7 +261,7 @@ class EditQuestDetailsComboModal(LocaleModal):
             await interaction.response.defer()
             bot = interaction.client
             locale = getattr(self.calling_view, 'locale', DEFAULT_LOCALE)
-            live_quest = await _get_live_quest(bot, self.calling_view.quest)
+            live_quest = await get_live_quest(bot, self.calling_view.quest)
 
             party_size_value = self.party_size_input.value.strip()
             if party_size_value:
@@ -299,7 +300,7 @@ class EditQuestDetailsComboModal(LocaleModal):
                 selected_value = self.role_label.component.values[0]
                 updates[QuestFields.PARTY_ROLE_ID] = int(selected_value) if selected_value != 'none' else None
 
-            self.calling_view.quest = await _save_quest_edits(bot, live_quest, updates)
+            self.calling_view.quest = await save_quest_edits(bot, live_quest, updates)
 
             await setup_view(self.calling_view, interaction)
             await interaction.edit_original_response(view=self.calling_view)
@@ -368,8 +369,8 @@ class EditQuestImagesComboModal(LocaleModal):
                 QuestFields.LARGE_IMAGE_URL: large_image,
             }
 
-            live_quest = await _get_live_quest(bot, self.calling_view.quest)
-            self.calling_view.quest = await _save_quest_edits(bot, live_quest, updates)
+            live_quest = await get_live_quest(bot, self.calling_view.quest)
+            self.calling_view.quest = await save_quest_edits(bot, live_quest, updates)
 
             await setup_view(self.calling_view, interaction)
             await interaction.edit_original_response(view=self.calling_view)

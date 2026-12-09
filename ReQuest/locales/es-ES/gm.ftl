@@ -18,6 +18,7 @@ gm-btn-publish = Publicar
 gm-btn-update-post = Actualizar publicación
 gm-btn-discard-changes = Descartar cambios
 gm-select-placeholder-party-role = Seleccionad un rol de grupo...
+gm-select-placeholder-quest-board = Seleccionad un tablón de quests...
 gm-modal-title-edit-details = Editar detalles de la quest
 gm-modal-title-edit-images = Editar imágenes de la quest
 
@@ -64,7 +65,8 @@ gm-error-quest-locked = Error al unirse a la quest {"**"}{ $questTitle }{"**"}: 
 gm-error-quest-full = Error al unirse a la quest {"**"}{ $questTitle }{"**"}: ¡La lista del grupo está llena!
 gm-error-not-signed-up = No estáis inscritos en esta quest.
 gm-error-quest-not-found = La misión ya no existe.
-gm-error-quest-channel-not-set = ¡No se ha establecido el canal de quests!
+gm-error-choose-quest-board = Seleccionad un tablón de quests antes de publicar esta quest.
+gm-error-quest-board-missing = No se ha podido actualizar la publicación de esta quest porque su canal ya no existe. Para volver a publicarla, aseguraos de que la quest esté desbloqueada, abrid {"**"}{ gm-btn-edit-details }{"**"} y haced clic en {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = No podéis completar una quest con una lista vacía. Intentad cancelarla en su lugar.
 gm-error-invalid-xp-value = ¡El valor de XP debe ser un número entero positivo!
 gm-error-party-size-positive = El tamaño del grupo debe ser un número positivo.
@@ -151,6 +153,7 @@ gm-label-description-not-set = Descripción no establecida
 gm-label-unpublished-changes = {"**"}Cambios sin publicar.{"**"} Los jugadores no los verán hasta que hagas clic en {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Tamaño máx. del grupo:{"**"} { $value }
 gm-label-current-party-role = {"**"}Rol del grupo:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Tablón de quests:{"**"} { $value }
 gm-desc-toggle-ready = Alternar estado de preparación (Actual: {"**"}{ $status }{"**"})
     - Bloquea la lista del grupo y notifica a los miembros que la quest comenzará pronto. Si se ha configurado un rol, se asignará a los miembros del grupo al bloquear.
     - Desbloquea la lista cuando se establece como Abierto.

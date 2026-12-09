@@ -18,6 +18,7 @@ gm-btn-publish = Objavi
 gm-btn-update-post = Ažuriraj objavu
 gm-btn-discard-changes = Odbaci promjene
 gm-select-placeholder-party-role = Odaberite ulogu družine...
+gm-select-placeholder-quest-board = Odaberite ploču questova...
 gm-modal-title-edit-details = Uredi detalje questa
 gm-modal-title-edit-images = Uredi slike questa
 
@@ -64,7 +65,8 @@ gm-error-quest-locked = Greška pri pridruživanju questu {"**"}{ $questTitle }{
 gm-error-quest-full = Greška pri pridruživanju questu {"**"}{ $questTitle }{"**"}: Sastav questa je pun!
 gm-error-not-signed-up = Niste prijavljeni za ovaj quest.
 gm-error-quest-not-found = Zadatak više ne postoji.
-gm-error-quest-channel-not-set = Kanal za questove nije postavljen!
+gm-error-choose-quest-board = Odaberite ploču questova prije objave ovog questa.
+gm-error-quest-board-missing = Objavu ovog questa nije moguće ažurirati jer njezin kanal više ne postoji. Da biste ga ponovno objavili, provjerite je li quest otključan, otvorite {"**"}{ gm-btn-edit-details }{"**"} i kliknite {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Ne možete dovršiti quest s praznim sastavom. Pokušajte otkazati umjesto toga.
 gm-error-invalid-xp-value = Vrijednost XP-a mora biti pozitivan cijeli broj!
 gm-error-party-size-positive = Veličina družine mora biti pozitivan broj.
@@ -151,6 +153,7 @@ gm-label-description-not-set = Opis nije postavljen
 gm-label-unpublished-changes = {"**"}Neobjavljene promjene.{"**"} Igrači ih neće vidjeti dok ne kliknete {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Maks. veličina družine:{"**"} { $value }
 gm-label-current-party-role = {"**"}Uloga družine:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Ploča questova:{"**"} { $value }
 gm-desc-toggle-ready = Promijeni stanje spremnosti (Trenutno: {"**"}{ $status }{"**"})
     - Zaključava sastav questa i obavještava članove družine da će quest uskoro započeti. Ako je uloga konfigurirana, bit će dodijeljena članovima družine pri zaključavanju.
     - Otključava sastav kada se postavi na Otvoreno.

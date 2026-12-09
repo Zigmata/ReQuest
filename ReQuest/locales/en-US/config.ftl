@@ -609,7 +609,7 @@ config-msg-no-gm-roles = No GM roles configured.
 config-title-channels = {"**"}Server Configuration - Channels{"**"}
 
 config-label-quest-board = {"**"}Quest Board:{"**"} { $channel }
-config-desc-quest-board = The channel where new/active quests will be posted.
+config-desc-quest-board = The channels where new/active quests will be posted. If you choose more than one, GMs select a quest board for each quest.
 config-label-quest-board-default = {"**"}Quest Board:{"**"} Not Configured
 
 config-label-player-board = {"**"}Player Board:{"**"} { $channel }

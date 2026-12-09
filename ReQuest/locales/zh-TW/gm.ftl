@@ -15,6 +15,7 @@ gm-btn-complete-quest = 完成 Quest
 gm-btn-edit-details-modal = 編輯詳情
 gm-btn-edit-images = 編輯圖片
 gm-select-placeholder-party-role = 選擇隊伍身分組...
+gm-select-placeholder-quest-board = 選擇 Quest 公告板...
 gm-modal-title-edit-details = 編輯 Quest 詳情
 gm-modal-title-edit-images = 編輯 Quest 圖片
 gm-btn-publish = 發布
@@ -64,7 +65,8 @@ gm-error-quest-locked = 加入 Quest {"**"}{ $questTitle }{"**"} 時發生錯誤
 gm-error-quest-full = 加入 Quest {"**"}{ $questTitle }{"**"} 時發生錯誤：Quest 名單已滿！
 gm-error-not-signed-up = 您尚未報名此 Quest。
 gm-error-quest-not-found = 任務不再存在。
-gm-error-quest-channel-not-set = Quest 頻道尚未設定！
+gm-error-choose-quest-board = 發布此 Quest 前請先選擇 Quest 公告板。
+gm-error-quest-board-missing = 無法更新此 Quest 的貼文，因為其所在頻道已不存在。如需重新發布，請確認 Quest 已解鎖，開啟{"**"}{ gm-btn-edit-details }{"**"}，然後點擊{"**"}{ gm-btn-update-post }{"**"}。
 gm-error-empty-roster = 您無法在名單為空的情況下完成 Quest。請嘗試取消。
 gm-error-invalid-xp-value = 經驗值必須為正整數！
 gm-error-role-hierarchy = ReQuest 無法管理身分組「{ $roleName }」（ID：{ $roleId }），因為該身分組在伺服器階層中高於 ReQuest 的最高身分組。請聯繫伺服器管理員將該身分組移至 ReQuest 身分組下方，或為 ReQuest 指派更高的身分組，然後重試操作。
@@ -150,6 +152,7 @@ gm-label-description-not-set = 未設定描述
 gm-label-unpublished-changes = {"**"}有未發布的變更。{"**"} 在您點擊{"**"}{ $button }{"**"}之前，玩家不會看到這些變更。
 gm-label-current-party-size = {"**"}隊伍人數上限：{"**"} { $value }
 gm-label-current-party-role = {"**"}隊伍身分組：{"**"} { $value }
+gm-label-current-quest-board = {"**"}Quest 公告板：{"**"} { $value }
 gm-desc-toggle-ready = 切換就緒狀態（目前：{"**"}{ $status }{"**"}）
     - 鎖定 Quest 名單並通知隊伍成員 Quest 即將開始。如果已設定身分組，鎖定時會指派給隊伍成員。
     - 設為開放時解除名單鎖定。

@@ -15,6 +15,7 @@ gm-btn-complete-quest = 完成 Quest
 gm-btn-edit-details-modal = 编辑详情
 gm-btn-edit-images = 编辑图片
 gm-select-placeholder-party-role = 选择队伍角色...
+gm-select-placeholder-quest-board = 选择 Quest 公告板...
 gm-modal-title-edit-details = 编辑 Quest 详情
 gm-modal-title-edit-images = 编辑 Quest 图片
 gm-btn-publish = 发布
@@ -64,7 +65,8 @@ gm-error-quest-locked = 加入 Quest {"**"}{ $questTitle }{"**"} 时出错：Que
 gm-error-quest-full = 加入 Quest {"**"}{ $questTitle }{"**"} 时出错：Quest 名额已满！
 gm-error-not-signed-up = 您未报名参加此 Quest。
 gm-error-quest-not-found = 任务不再存在。
-gm-error-quest-channel-not-set = Quest 频道尚未设置！
+gm-error-choose-quest-board = 发布此 Quest 前请先选择 Quest 公告板。
+gm-error-quest-board-missing = 无法更新此 Quest 的帖子，因为其所在频道已不存在。如需重新发布，请确认 Quest 已解锁，打开{"**"}{ gm-btn-edit-details }{"**"}，然后点击{"**"}{ gm-btn-update-post }{"**"}。
 gm-error-empty-roster = 不能在名单为空的情况下完成 Quest。请尝试取消。
 gm-error-invalid-xp-value = 经验值必须是正整数！
 gm-error-role-hierarchy = ReQuest 无法管理角色"{ $roleName }"（ID：{ $roleId }），因为该角色在服务器层级中高于 ReQuest 的最高角色。请联系服务器管理员将该角色移至 ReQuest 角色下方，或为 ReQuest 分配更高的角色，然后重试操作。
@@ -150,6 +152,7 @@ gm-label-description-not-set = 未设置描述
 gm-label-unpublished-changes = {"**"}有未发布的更改。{"**"} 在您点击{"**"}{ $button }{"**"}之前，玩家不会看到这些更改。
 gm-label-current-party-size = {"**"}最大队伍人数：{"**"} { $value }
 gm-label-current-party-role = {"**"}队伍角色：{"**"} { $value }
+gm-label-current-quest-board = {"**"}Quest 公告板：{"**"} { $value }
 gm-desc-toggle-ready = 切换就绪状态（当前：{"**"}{ $status }{"**"}）
     - 锁定 Quest 名单并通知队伍成员 Quest 即将开始。如果配置了角色，将在锁定时分配给队伍成员。
     - 设为开放时解锁名单。
