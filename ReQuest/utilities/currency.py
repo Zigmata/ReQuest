@@ -15,6 +15,7 @@ __all__ = [
     'get_denomination_map',
     'check_sufficient_funds',
     'get_base_currency_info',
+    'make_change',
     'consolidate_currency_totals',
     'format_consolidated_totals',
     'format_currency_amount',
@@ -221,6 +222,38 @@ def get_base_currency_info(currency_config: dict, currency_name: str):
             break
 
     return base_name, multiplier, is_double
+
+
+def make_change(total_in_lowest: float, denomination_map: dict, is_double: bool) -> dict:
+    """
+    Distributes a total across denominations, largest first. Any fraction of the smallest denomination is kept on that
+    denomination for decimal currencies, and dropped for whole-number currencies.
+
+    :param total_in_lowest: The total amount, measured in units of the smallest denomination
+    :param denomination_map: A dict mapping denomination names (lowercase) to their values
+    :param is_double: Whether the currency is displayed as a decimal
+
+    :return: A dict mapping denomination names (lowercase) to their non-zero quantities
+    """
+    precision = 6
+    tolerance = 1e-6
+    min_value = min(denomination_map.values())
+    sorted_denominations = sorted(denomination_map.items(), key=lambda x: -x[1])
+    remaining = round(total_in_lowest, precision)
+
+    change = {}
+    for name, value in sorted_denominations:
+        value_in_lowest = value / min_value
+        quantity = int(remaining / value_in_lowest + tolerance)
+        if quantity > 0:
+            change[name] = quantity
+            remaining = max(0.0, round(remaining - quantity * value_in_lowest, precision))
+
+    if is_double and remaining > 0:
+        smallest_name = sorted_denominations[-1][0]
+        change[smallest_name] = round(change.get(smallest_name, 0) + remaining, precision)
+
+    return change
 
 
 def consolidate_currency_totals(raw_totals: dict, currency_config: dict) -> dict:

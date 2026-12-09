@@ -3,7 +3,8 @@ from titlecase import titlecase
 from ReQuest.utilities.constants import CharacterFields, CommonFields, DatabaseCollections
 from ReQuest.utilities.containers import get_total_item_quantity, get_item_locations
 from ReQuest.utilities.currency import (
-    find_currency_or_denomination, get_denomination_map, normalize_currency_keys, check_sufficient_funds
+    find_currency_or_denomination, get_base_currency_info, get_denomination_map, make_change, normalize_currency_keys,
+    check_sufficient_funds
 )
 from ReQuest.utilities.db_cache import get_cached_data, update_cached_data
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
@@ -16,6 +17,7 @@ __all__ = [
     'batch_update_character',
     'apply_item_change_local',
     'apply_currency_change_local',
+    'build_starting_currency',
     'find_member_and_character_id_in_lists',
 ]
 
@@ -247,13 +249,8 @@ async def update_character_inventory(interaction, player_id: int, character_id: 
             if total_in_lowest_denom < 0:
                 total_in_lowest_denom = 0
 
-            new_character_currency = {}
-            for denom, value in sorted(denomination_map.items(), key=lambda x: -x[1]):
-                denom_value_in_lowest = value / min_value
-                if total_in_lowest_denom + tolerance >= denom_value_in_lowest:
-                    qty = int(total_in_lowest_denom // denom_value_in_lowest)
-                    new_character_currency[denom] = qty
-                    total_in_lowest_denom %= denom_value_in_lowest
+            _, _, is_double = get_base_currency_info(currency_query, normalized_item_name)
+            new_character_currency = make_change(total_in_lowest_denom, denomination_map, is_double)
 
             final_wallet = normalize_currency_keys(
                 character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.CURRENCY, {})
@@ -486,13 +483,8 @@ def apply_currency_change_local(character_data: dict, currency_config: dict, ite
     if total_in_lowest_denom < 0:
         total_in_lowest_denom = 0.0
 
-    new_character_currency = {}
-    for denom, value in sorted(denomination_map.items(), key=lambda x: -x[1]):
-        denom_value_in_lowest = value / min_value
-        if total_in_lowest_denom + tolerance >= denom_value_in_lowest:
-            qty = int(total_in_lowest_denom // denom_value_in_lowest)
-            new_character_currency[denom] = qty
-            total_in_lowest_denom %= denom_value_in_lowest
+    _, _, is_double = get_base_currency_info(currency_config, normalized_item_name)
+    new_character_currency = make_change(total_in_lowest_denom, denomination_map, is_double)
 
     final_wallet = normalize_currency_keys(
         character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.CURRENCY, {})
@@ -507,6 +499,28 @@ def apply_currency_change_local(character_data: dict, currency_config: dict, ite
         titlecase(k): v for k, v in final_wallet.items() if v > 0
     }
     return character_data
+
+
+def build_starting_currency(currency: dict, currency_config: dict | None) -> dict:
+    """
+    Builds a new character's currency dict, making change into the server's configured denominations.
+    Currencies missing from the server's config are carried over with their amounts unchanged.
+
+    :param currency: A dict mapping currency or denomination names to their starting amounts
+    :param currency_config: The server's currency config dict, or None if not configured
+
+    :return: A dict mapping currency and denomination names to their quantities
+    """
+    character_data = {CharacterFields.ATTRIBUTES: {CharacterFields.CURRENCY: {}}}
+    unconfigured = {}
+    for name, amount in currency.items():
+        found_name, _ = find_currency_or_denomination(currency_config, name)
+        if found_name:
+            character_data = apply_currency_change_local(character_data, currency_config, name, amount)
+        else:
+            unconfigured[titlecase(name)] = amount
+
+    return {**unconfigured, **character_data[CharacterFields.ATTRIBUTES][CharacterFields.CURRENCY]}
 
 
 def find_member_and_character_id_in_lists(lists, selected_member_id):
