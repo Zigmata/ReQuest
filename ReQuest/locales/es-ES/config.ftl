@@ -532,8 +532,7 @@ config-desc-gm-rewards-detail =
     {"**"}Añadir/Modificar recompensas{"**"}
     Abre un modal de entrada para añadir, modificar o eliminar recompensas de GM.
 
-    > Las recompensas configuradas son por quest. Cada vez que un Game Master completa una quest, recibirá
-    las recompensas configuradas a continuación en su personaje activo.
+    > Las recompensas configuradas son por quest. Cada vez que un Game Master completa una quest, recibirá las recompensas configuradas a continuación en su personaje activo.
 config-msg-no-rewards = No hay recompensas configuradas.
 config-label-gm-experience = {"**"}Experiencia:{"**"} { $xp }
 config-label-gm-items = {"**"}Objetos:{"**"}
@@ -592,10 +591,8 @@ config-desc-currency-info =
     - Añadir una denominación requiere especificar un nombre y un valor relativo a la moneda base.
     {"```"}Ejemplo: Al oro se le dan dos denominaciones: plata (valor de 0.1) y cobre (valor de 0.01).{"```"}
     - Cualquier transacción que involucre una moneda base o sus denominaciones las convertirá automáticamente.
-    {"```"}Ejemplo: Un jugador tiene 10 de oro y gasta 3 de cobre. Su nuevo saldo mostrará automáticamente
-    9 de oro, 9 de plata y 7 de cobre.{"```"}
-    - Las monedas mostradas como entero mostrarán cada denominación, mientras que las mostradas como doble
-    mostrarán solo la moneda base.
+    {"```"}Ejemplo: Un jugador tiene 10 de oro y gasta 3 de cobre. Su nuevo saldo mostrará automáticamente 9 de oro, 9 de plata y 7 de cobre.{"```"}
+    - Las monedas mostradas como entero mostrarán cada denominación, mientras que las mostradas como doble mostrarán solo la moneda base.
     {"```"}Ejemplo: El jugador anterior con visualización doble activada mostrará 9.97 de oro.{"```"}
 config-btn-toggle-display-current = Alternar visualización (Actual: { $type })
 config-msg-no-denominations = No hay denominaciones configuradas.

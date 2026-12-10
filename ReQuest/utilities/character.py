@@ -3,8 +3,8 @@ from titlecase import titlecase
 from ReQuest.utilities.constants import CharacterFields, CommonFields, DatabaseCollections
 from ReQuest.utilities.containers import get_total_item_quantity, get_item_locations
 from ReQuest.utilities.currency import (
-    find_currency_or_denomination, get_base_currency_info, get_denomination_map, make_change, normalize_currency_keys,
-    check_sufficient_funds
+    currency_key, find_currency_or_denomination, get_base_currency_info, get_denomination_map, make_change,
+    normalize_currency_keys, check_sufficient_funds
 )
 from ReQuest.utilities.db_cache import get_cached_data, update_cached_data
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
@@ -31,7 +31,6 @@ async def trade_currency(interaction, currency_name, amount, sending_member_id, 
                                 message_id='player-error-enter-valid-number')
 
     bot = interaction.client
-    currency_name = currency_name.lower()
     sender_data = await get_cached_data(
         bot=bot,
         mongo_database=bot.mdb,
@@ -249,7 +248,7 @@ async def update_character_inventory(interaction, player_id: int, character_id: 
             for denom, value in denomination_map.items():
                 total_in_lowest_denom += character_currency.get(denom, 0) * (value / min_value)
 
-            change_value_in_lowest = quantity * (denomination_map[item_name.lower()] / min_value)
+            change_value_in_lowest = quantity * (denomination_map[currency_key(item_name)] / min_value)
 
             total_in_lowest_denom += change_value_in_lowest
 
@@ -289,9 +288,10 @@ async def update_character_inventory(interaction, player_id: int, character_id: 
             )
             return character_currency_db
         else:
-            character_inventory = normalize_currency_keys(
-                character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.INVENTORY, {})
-            )
+            character_inventory = {
+                k.lower(): v
+                for k, v in character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.INVENTORY, {}).items()
+            }
             found_key = normalized_item_name
 
             if found_key in character_inventory:
@@ -428,7 +428,10 @@ def apply_item_change_local(character_data: dict, item_name: str, quantity: int)
 
     :return: The updated character data dictionary
     """
-    inventory = normalize_currency_keys(character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.INVENTORY, {}))
+    inventory = {
+        k.lower(): v
+        for k, v in character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.INVENTORY, {}).items()
+    }
     item_name_lower = item_name.lower()
 
     found_key = item_name_lower
@@ -484,7 +487,7 @@ def apply_currency_change_local(character_data: dict, currency_config: dict, ite
     for denom, value in denomination_map.items():
         total_in_lowest_denom += character_currency.get(denom, 0) * (value / min_value)
 
-    change_value_in_lowest = quantity * (denomination_map[item_name.lower()] / min_value)
+    change_value_in_lowest = quantity * (denomination_map[currency_key(item_name)] / min_value)
 
     total_in_lowest_denom += change_value_in_lowest
 

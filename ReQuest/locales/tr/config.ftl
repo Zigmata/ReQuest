@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Ödül Ekle/Düzenle{"**"}
     Ödülleri eklemek, düzenlemek veya kaldırmak için giriş penceresi açar.
 
-    > Yapılandırılan ödüller quest başınadır. Bir GM her quest tamamladığında,
-    aşağıda yapılandırılan ödülleri aktif karakterinde alacaktır.
+    > Yapılandırılan ödüller quest başınadır. Bir GM her quest tamamladığında, aşağıda yapılandırılan ödülleri aktif karakterinde alacaktır.
 config-msg-no-rewards = Ödül yapılandırılmamış.
 config-label-gm-experience = {"**"}Deneyim:{"**"} { $xp }
 config-label-gm-items = {"**"}Eşyalar:{"**"}
@@ -726,10 +725,8 @@ config-desc-currency-info =
     - Bir birim eklemek, bir ad ve temel para birimine göre bir değer belirtmeyi gerektirir.
     {"```"}Örnek: Altına iki birim eklenir: gümüş (değeri 0.1) ve bakır (değeri 0.01).{"```"}
     - Temel para birimi veya birimleriyle ilgili işlemler otomatik olarak dönüştürülür.
-    {"```"}Örnek: 10 altını olan bir oyuncu 3 bakır harcar. Yeni bakiyesi otomatik olarak
-    9 altın, 9 gümüş ve 7 bakır olarak görüntülenir.{"```"}
-    - Tam sayı olarak görüntülenen para birimleri her birimi gösterirken, ondalık olarak görüntülenen
-    para birimleri yalnızca temel para birimi olarak gösterilir.
+    {"```"}Örnek: 10 altını olan bir oyuncu 3 bakır harcar. Yeni bakiyesi otomatik olarak 9 altın, 9 gümüş ve 7 bakır olarak görüntülenir.{"```"}
+    - Tam sayı olarak görüntülenen para birimleri her birimi gösterirken, ondalık olarak görüntülenen para birimleri yalnızca temel para birimi olarak gösterilir.
     {"```"}Örnek: Yukarıdaki oyuncu ondalık görüntüleme etkinken 9.97 altın olarak gösterilir.{"```"}
 config-btn-toggle-display-current = Görünümü Aç/Kapat (Mevcut: { $type })
 config-msg-no-denominations = Birim yapılandırılmamış.

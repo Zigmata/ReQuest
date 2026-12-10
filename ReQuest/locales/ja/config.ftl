@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}報酬の追加/変更{"**"}
     入力モーダルを開いて GM 報酬を追加、変更、または削除します。
 
-    > 設定された報酬は Quest ごとに適用されます。GM が Quest を完了するたびに、
-    有効なキャラクターに以下の報酬が付与されます。
+    > 設定された報酬は Quest ごとに適用されます。GM が Quest を完了するたびに、有効なキャラクターに以下の報酬が付与されます。
 config-msg-no-rewards = 報酬が設定されていません。
 config-label-gm-experience = {"**"}経験値:{"**"} { $xp }
 config-label-gm-items = {"**"}アイテム:{"**"}

@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Tambah/Ubah Hadiah{"**"}
     Membuka modal input untuk menambah, mengubah, atau menghapus hadiah GM.
 
-    > Hadiah yang dikonfigurasi berlaku per quest. Setiap kali GM menyelesaikan quest, mereka akan
-    menerima hadiah yang dikonfigurasi di bawah ini pada karakter aktif mereka.
+    > Hadiah yang dikonfigurasi berlaku per quest. Setiap kali GM menyelesaikan quest, mereka akan menerima hadiah yang dikonfigurasi di bawah ini pada karakter aktif mereka.
 config-msg-no-rewards = Tidak ada hadiah yang dikonfigurasi.
 config-label-gm-experience = {"**"}Pengalaman:{"**"} { $xp }
 config-label-gm-items = {"**"}Barang:{"**"}
@@ -726,10 +725,8 @@ config-desc-currency-info =
     - Menambahkan denominasi memerlukan penentuan nama dan nilai relatif terhadap mata uang dasar.
     {"```"}Contoh: Gold diberikan dua denominasi: silver (nilai 0.1), dan copper (nilai 0.01).{"```"}
     - Semua transaksi yang melibatkan mata uang dasar atau denominasinya akan dikonversi secara otomatis.
-    {"```"}Contoh: Seorang pemain memiliki 10 gold dan membelanjakan 3 copper. Saldo baru mereka akan otomatis menampilkan
-    9 gold, 9 silver, dan 7 copper.{"```"}
-    - Mata uang yang ditampilkan sebagai bilangan bulat akan menunjukkan setiap denominasi, sementara mata uang yang ditampilkan sebagai desimal
-    hanya akan ditampilkan sebagai mata uang dasar.
+    {"```"}Contoh: Seorang pemain memiliki 10 gold dan membelanjakan 3 copper. Saldo baru mereka akan otomatis menampilkan 9 gold, 9 silver, dan 7 copper.{"```"}
+    - Mata uang yang ditampilkan sebagai bilangan bulat akan menunjukkan setiap denominasi, sementara mata uang yang ditampilkan sebagai desimal hanya akan ditampilkan sebagai mata uang dasar.
     {"```"}Contoh: Pemain di atas dengan tampilan desimal akan ditampilkan sebagai 9.97 gold.{"```"}
 config-btn-toggle-display-current = Alihkan Tampilan (Saat Ini: { $type })
 config-msg-no-denominations = Tidak ada denominasi yang dikonfigurasi.

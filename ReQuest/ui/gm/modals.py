@@ -11,7 +11,7 @@ from ReQuest.utilities.constants import (QuestFields, QuestStatus, ConfigFields,
                                          DiscordLimits)
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
 from ReQuest.utilities.character import update_character_inventory, update_character_experience
-from ReQuest.utilities.currency import find_currency_or_denomination, get_denomination_map, parse_decimal
+from ReQuest.utilities.currency import currency_key, find_currency_or_denomination, get_denomination_map, parse_decimal
 from ReQuest.utilities.db_cache import (
     update_cached_data, get_cached_data, build_cache_key, invalidate_quest_list_cache
 )
@@ -588,7 +588,7 @@ class ModPlayerModal(LocaleModal):
                                                                int(quantity))
                             continue
 
-                        item_value_in_base = denomination_map[item_name.lower()]
+                        item_value_in_base = denomination_map[currency_key(item_name)]
                         total_value_to_add = quantity * item_value_in_base
 
                         currency_changes[parent_name] = currency_changes.get(parent_name, 0.0) + total_value_to_add

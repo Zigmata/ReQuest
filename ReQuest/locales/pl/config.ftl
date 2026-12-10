@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Dodaj/Zmień nagrody{"**"}
     Otwiera formularz do dodawania, modyfikowania lub usuwania nagród GM.
 
-    > Skonfigurowane nagrody obowiązują na quest. Za każdym razem, gdy Mistrz Gry ukończy quest,
-    otrzyma skonfigurowane poniżej nagrody na swoją aktywną postać.
+    > Skonfigurowane nagrody obowiązują na quest. Za każdym razem, gdy Mistrz Gry ukończy quest, otrzyma skonfigurowane poniżej nagrody na swoją aktywną postać.
 config-msg-no-rewards = Nie skonfigurowano nagród.
 config-label-gm-experience = {"**"}Doświadczenie:{"**"} { $xp }
 config-label-gm-items = {"**"}Przedmioty:{"**"}

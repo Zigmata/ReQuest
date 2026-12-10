@@ -29,7 +29,7 @@ from ReQuest.utilities.character import build_starting_currency, update_characte
 from ReQuest.utilities.containers import get_containers_sorted, get_container_name, get_container_items
 from ReQuest.utilities.currency import (
     find_currency_or_denomination, format_currency_display, format_price_string, consolidate_currency_totals,
-    check_sufficient_funds, get_denomination_map, format_consolidated_totals, format_complex_cost
+    check_sufficient_funds, currency_key, get_denomination_map, format_consolidated_totals, format_complex_cost
 )
 from ReQuest.utilities.db_cache import (
     get_cached_data, update_cached_data, build_cache_key, delete_cached_data, decode_mongo_key, get_xp_config,
@@ -1914,9 +1914,9 @@ class NewCharacterCartView(LocaleLayoutView):
                 starting_amount = starting_wealth.get(CommonFields.AMOUNT, 0)
 
                 denomination_map, base = get_denomination_map(self.shop_view.currency_config, starting_currency)
-                value_in_base = starting_amount * denomination_map.get(starting_currency.lower(), 1)
+                value_in_base = starting_amount * denomination_map.get(currency_key(starting_currency), 1)
 
-                total_cost_in_base = consolidated_costs.get(base.lower(), 0)
+                total_cost_in_base = consolidated_costs.get(currency_key(base), 0)
 
                 remaining_in_base = value_in_base - total_cost_in_base
 

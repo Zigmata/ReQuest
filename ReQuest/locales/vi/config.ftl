@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Thêm/Sửa phần thưởng{"**"}
     Mở biểu mẫu nhập liệu để thêm, sửa hoặc xóa phần thưởng GM.
 
-    > Phần thưởng cấu hình ở đây tính theo mỗi quest. Mỗi khi GM hoàn thành quest, họ sẽ
-    nhận phần thưởng đã cấu hình bên dưới cho nhân vật đang hoạt động.
+    > Phần thưởng cấu hình ở đây tính theo mỗi quest. Mỗi khi GM hoàn thành quest, họ sẽ nhận phần thưởng đã cấu hình bên dưới cho nhân vật đang hoạt động.
 config-msg-no-rewards = Chưa cấu hình phần thưởng.
 config-label-gm-experience = {"**"}Kinh nghiệm:{"**"} { $xp }
 config-label-gm-items = {"**"}Vật phẩm:{"**"}
@@ -726,10 +725,8 @@ config-desc-currency-info =
     - Thêm mệnh giá yêu cầu chỉ định tên và giá trị tương đối so với tiền tệ cơ sở.
     {"```"}Ví dụ: Vàng được thêm hai mệnh giá: bạc (giá trị 0.1), và đồng (giá trị 0.01).{"```"}
     - Mọi giao dịch liên quan đến tiền tệ cơ sở hoặc mệnh giá sẽ tự động chuyển đổi.
-    {"```"}Ví dụ: Người chơi có 10 vàng và chi 3 đồng. Số dư mới sẽ tự động hiển thị
-    9 vàng, 9 bạc, và 7 đồng.{"```"}
-    - Tiền tệ hiển thị dạng số nguyên sẽ hiện mỗi mệnh giá, trong khi dạng số thực
-    chỉ hiển thị tiền tệ cơ sở.
+    {"```"}Ví dụ: Người chơi có 10 vàng và chi 3 đồng. Số dư mới sẽ tự động hiển thị 9 vàng, 9 bạc, và 7 đồng.{"```"}
+    - Tiền tệ hiển thị dạng số nguyên sẽ hiện mỗi mệnh giá, trong khi dạng số thực chỉ hiển thị tiền tệ cơ sở.
     {"```"}Ví dụ: Người chơi trên với hiển thị dạng số thực sẽ hiện là 9.97 vàng.{"```"}
 config-btn-toggle-display-current = Bật/Tắt hiển thị (Hiện tại: { $type })
 config-msg-no-denominations = Chưa cấu hình mệnh giá.

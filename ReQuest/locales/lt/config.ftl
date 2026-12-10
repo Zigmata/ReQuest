@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Pridėti/Keisti atlygius{"**"}
     Atidaro įvesties langą, kad galėtumėte pridėti, keisti arba pašalinti GM atlygius.
 
-    > Sukonfigūruoti atlygiai yra kiekvienam quest'ui. Kiekvieną kartą, kai GM užbaigia quest'ą,
-    jis gaus žemiau sukonfigūruotus atlygius savo aktyviam personažui.
+    > Sukonfigūruoti atlygiai yra kiekvienam quest'ui. Kiekvieną kartą, kai GM užbaigia quest'ą, jis gaus žemiau sukonfigūruotus atlygius savo aktyviam personažui.
 config-msg-no-rewards = Atlygiai nesukonfigūruoti.
 config-label-gm-experience = {"**"}Patirtis:{"**"} { $xp }
 config-label-gm-items = {"**"}Daiktai:{"**"}
@@ -726,10 +725,8 @@ config-desc-currency-info =
     - Pridedant nominalą reikia nurodyti pavadinimą ir reikšmę, palyginti su bazine valiuta.
     {"```"}Pavyzdys: Auksui pridedami du nominalai: sidabras (reikšmė 0,1) ir varis (reikšmė 0,01).{"```"}
     - Visi sandoriai, susiję su bazine valiuta ar jos nominalais, bus automatiškai konvertuojami.
-    {"```"}Pavyzdys: Žaidėjas turi 10 aukso ir išleidžia 3 vario. Jo naujas balansas automatiškai rodys
-    9 aukso, 9 sidabro ir 7 vario.{"```"}
-    - Valiutos, rodomos kaip sveikasis skaičius, rodys kiekvieną nominalą, o valiutos, rodomos kaip slankusis skaičius,
-    rodys tik bazinę valiutą.
+    {"```"}Pavyzdys: Žaidėjas turi 10 aukso ir išleidžia 3 vario. Jo naujas balansas automatiškai rodys 9 aukso, 9 sidabro ir 7 vario.{"```"}
+    - Valiutos, rodomos kaip sveikasis skaičius, rodys kiekvieną nominalą, o valiutos, rodomos kaip slankusis skaičius, rodys tik bazinę valiutą.
     {"```"}Pavyzdys: Aukščiau minėtas žaidėjas su slankiojo rodymu bus rodomas kaip 9,97 aukso.{"```"}
 config-btn-toggle-display-current = Perjungti rodymą (Dabartinis: { $type })
 config-msg-no-denominations = Nominalai nesukonfigūruoti.

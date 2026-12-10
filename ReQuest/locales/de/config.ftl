@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Belohnungen hinzufügen/ändern{"**"}
     Öffnet ein Eingabedialog zum Hinzufügen, Ändern oder Entfernen von GM-Belohnungen.
 
-    > Die konfigurierten Belohnungen gelten pro Quest. Jedes Mal, wenn ein Spielleiter einen Quest abschließt, erhält er
-    die unten konfigurierten Belohnungen auf seinen aktiven Charakter.
+    > Die konfigurierten Belohnungen gelten pro Quest. Jedes Mal, wenn ein Spielleiter einen Quest abschließt, erhält er die unten konfigurierten Belohnungen auf seinen aktiven Charakter.
 config-msg-no-rewards = Keine Belohnungen konfiguriert.
 config-label-gm-experience = {"**"}Erfahrung:{"**"} { $xp }
 config-label-gm-items = {"**"}Gegenstände:{"**"}
@@ -726,10 +725,8 @@ config-desc-currency-info =
     - Das Hinzufügen einer Stückelung erfordert die Angabe eines Namens und eines Werts relativ zur Basiswährung.
     {"```"}Beispiel: Gold erhält zwei Stückelungen: Silber (Wert 0,1) und Kupfer (Wert 0,01).{"```"}
     - Alle Transaktionen mit einer Basiswährung oder ihren Stückelungen werden automatisch umgerechnet.
-    {"```"}Beispiel: Ein Spieler hat 10 Gold und gibt 3 Kupfer aus. Sein neues Guthaben wird automatisch als
-    9 Gold, 9 Silber und 7 Kupfer angezeigt.{"```"}
-    - Währungen, die als Ganzzahl angezeigt werden, zeigen jede Stückelung, während Währungen, die als Dezimal angezeigt werden,
-    nur als Basiswährung angezeigt werden.
+    {"```"}Beispiel: Ein Spieler hat 10 Gold und gibt 3 Kupfer aus. Sein neues Guthaben wird automatisch als 9 Gold, 9 Silber und 7 Kupfer angezeigt.{"```"}
+    - Währungen, die als Ganzzahl angezeigt werden, zeigen jede Stückelung, während Währungen, die als Dezimal angezeigt werden, nur als Basiswährung angezeigt werden.
     {"```"}Beispiel: Der oben genannte Spieler mit aktivierter Dezimalanzeige wird als 9,97 Gold angezeigt.{"```"}
 config-btn-toggle-display-current = Anzeige umschalten (Aktuell: { $type })
 config-msg-no-denominations = Keine Stückelungen konfiguriert.

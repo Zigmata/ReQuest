@@ -645,8 +645,7 @@ config-desc-gm-rewards-detail =
     {"**"}Lisää/muokkaa palkintoja{"**"}
     Avaa syötemodaalin palkintojen lisäämiseksi, muokkaamiseksi tai poistamiseksi.
 
-    > Määritetyt palkinnot ovat quest-kohtaisia. Joka kerta kun pelinjohtaja suorittaa questin,
-    hän saa alla määritetyt palkinnot aktiiviselle hahmolleen.
+    > Määritetyt palkinnot ovat quest-kohtaisia. Joka kerta kun pelinjohtaja suorittaa questin, hän saa alla määritetyt palkinnot aktiiviselle hahmolleen.
 config-msg-no-rewards = Palkintoja ei ole määritetty.
 config-label-gm-experience = {"**"}Kokemus:{"**"} { $xp }
 config-label-gm-items = {"**"}Esineet:{"**"}
@@ -727,10 +726,8 @@ config-desc-currency-info =
     - Nimellisarvon lisääminen vaatii nimen ja arvon suhteessa perusvaluuttaan.
     {"```"}Esimerkki: Kullalle on annettu kaksi nimellisarvoa: hopea (arvo 0.1) ja kupari (arvo 0.01).{"```"}
     - Kaikki tapahtumat, jotka koskevat perusvaluuttaa tai sen nimellisarvoja, muunnetaan automaattisesti.
-    {"```"}Esimerkki: Pelaajalla on 10 kultaa ja hän käyttää 3 kuparia. Uusi saldo näkyy automaattisesti
-    9 kultaa, 9 hopeaa ja 7 kuparia.{"```"}
-    - Kokonaislukuna näytetyt valuutat näyttävät jokaisen nimellisarvon, kun taas desimaalilukuna näytetyt
-    näyttävät vain perusvaluutan.
+    {"```"}Esimerkki: Pelaajalla on 10 kultaa ja hän käyttää 3 kuparia. Uusi saldo näkyy automaattisesti 9 kultaa, 9 hopeaa ja 7 kuparia.{"```"}
+    - Kokonaislukuna näytetyt valuutat näyttävät jokaisen nimellisarvon, kun taas desimaalilukuna näytetyt näyttävät vain perusvaluutan.
     {"```"}Esimerkki: Yllä oleva pelaaja desimaalinäytöllä näkyy muodossa 9.97 kultaa.{"```"}
 config-btn-toggle-display-current = Vaihda näyttö (Nykyinen: { $type })
 config-msg-no-denominations = Nimellisarvoja ei ole määritetty.

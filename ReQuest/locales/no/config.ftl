@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Legg til/endre belønninger{"**"}
     Åpner et inndataskjema for å legge til, endre eller fjerne GM-belønninger.
 
-    > Belønninger som konfigureres er per quest. Hver gang en spillleder fullfører en quest, vil de
-    motta belønningene konfigurert nedenfor på sin aktive karakter.
+    > Belønninger som konfigureres er per quest. Hver gang en spillleder fullfører en quest, vil de motta belønningene konfigurert nedenfor på sin aktive karakter.
 config-msg-no-rewards = Ingen belønninger konfigurert.
 config-label-gm-experience = {"**"}Erfaring:{"**"} { $xp }
 config-label-gm-items = {"**"}Gjenstander:{"**"}
@@ -726,10 +725,8 @@ config-desc-currency-info =
     - Å legge til en valør krever at du oppgir et navn og en verdi relativt til basisvalutaen.
     {"```"}Eksempel: Gull får to valører: sølv (verdi 0.1) og kobber (verdi 0.01).{"```"}
     - Alle transaksjoner som involverer en basisvaluta eller dens valører vil automatisk konvertere dem.
-    {"```"}Eksempel: En spiller har 10 gull og bruker 3 kobber. Den nye saldoen vil automatisk vise
-    9 gull, 9 sølv og 7 kobber.{"```"}
-    - Valutaer som vises som heltall vil vise hver valør, mens valutaer som vises som desimal
-    bare vil vises som basisvalutaen.
+    {"```"}Eksempel: En spiller har 10 gull og bruker 3 kobber. Den nye saldoen vil automatisk vise 9 gull, 9 sølv og 7 kobber.{"```"}
+    - Valutaer som vises som heltall vil vise hver valør, mens valutaer som vises som desimal bare vil vises som basisvalutaen.
     {"```"}Eksempel: Spilleren ovenfor med desimalvisning aktivert vil vises som 9.97 gull.{"```"}
 config-btn-toggle-display-current = Veksle visning (nåværende: { $type })
 config-msg-no-denominations = Ingen valører konfigurert.
