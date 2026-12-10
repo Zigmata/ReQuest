@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# Następna nagroda dostępna { $time } ({ $relat
 # Trade errors
 player-error-trade-no-characters = Gracz, z którym próbujesz handlować, nie ma postaci!
 player-error-trade-no-active = Gracz, z którym próbujesz handlować, nie ma aktywnej postaci na tym serwerze!
+player-error-trade-self = Nie możesz handlować z samym sobą.
 
 # Spend currency embed
 player-embed-title-spend = Raport transakcji gracza

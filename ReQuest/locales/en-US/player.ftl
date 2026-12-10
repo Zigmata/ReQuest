@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# Next reward available { $time } ({ $relative })
 # Trade errors
 player-error-trade-no-characters = The player you are attempting to trade with has no characters!
 player-error-trade-no-active = The player you are attempting to trade with does not have an active character on this server!
+player-error-trade-self = You cannot trade with yourself.
 
 # Spend currency embed
 player-embed-title-spend = Player Transaction Report

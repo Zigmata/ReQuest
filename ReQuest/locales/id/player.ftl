@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# Hadiah berikutnya tersedia { $time } ({ $relati
 # Trade errors
 player-error-trade-no-characters = Pemain yang Anda coba ajak berdagang tidak memiliki karakter!
 player-error-trade-no-active = Pemain yang Anda coba ajak berdagang tidak memiliki karakter aktif di server ini!
+player-error-trade-self = Anda tidak dapat berdagang dengan diri sendiri.
 
 # Spend currency embed
 player-embed-title-spend = Laporan Transaksi Pemain

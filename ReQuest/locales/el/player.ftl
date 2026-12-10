@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# Επόμενη ανταμοιβή διαθέσ�
 # Trade errors
 player-error-trade-no-characters = Ο παίκτης με τον οποίο προσπαθείτε να ανταλλάξετε δεν έχει χαρακτήρες!
 player-error-trade-no-active = Ο παίκτης με τον οποίο προσπαθείτε να ανταλλάξετε δεν έχει ενεργό χαρακτήρα σε αυτόν τον διακομιστή!
+player-error-trade-self = Δεν μπορείτε να κάνετε ανταλλαγή με τον εαυτό σας.
 
 # Spend currency embed
 player-embed-title-spend = Αναφορά Συναλλαγής Παίκτη

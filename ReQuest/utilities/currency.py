@@ -1,4 +1,6 @@
 import logging
+import math
+import re
 import traceback
 from typing import Tuple
 
@@ -9,6 +11,7 @@ from ReQuest.utilities.constants import CurrencyFields, CommonFields
 logger = logging.getLogger(__name__)
 
 __all__ = [
+    'parse_decimal',
     'find_currency_or_denomination',
     'normalize_currency_keys',
     'format_currency_display',
@@ -23,6 +26,29 @@ __all__ = [
     'format_price_string',
     'format_complex_cost',
 ]
+
+DECIMAL_PATTERN = re.compile(r'[+-]?(\d+([.,]\d*)?|[.,]\d+)(e[+-]?\d+)?', re.IGNORECASE)
+THOUSANDS_PATTERN = re.compile(r'[+-]?0*[1-9]\d{0,2},\d{3}')
+
+
+def parse_decimal(text: str) -> float:
+    """
+    Parses a number typed by a user, accepting either a dot or a comma as the decimal separator. A comma that could
+    be a thousands separator, as in '1,000', is rejected because its meaning is unclear.
+
+    :param text: The text to parse
+
+    :return: The parsed number, which may be zero or negative
+
+    :raises ValueError: If the text is not a finite number, or is ambiguous
+    """
+    text = text.strip()
+    if not DECIMAL_PATTERN.fullmatch(text) or THOUSANDS_PATTERN.fullmatch(text):
+        raise ValueError(f'Invalid number: {text}')
+    number = float(text.replace(',', '.'))
+    if not math.isfinite(number):
+        raise ValueError(f'Invalid number: {text}')
+    return number
 
 
 def find_currency_or_denomination(currency_def_query, search_name) -> Tuple[str | None, str | None]:

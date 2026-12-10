@@ -28,7 +28,7 @@ from ReQuest.utilities.constants import (
 )
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE
 from ReQuest.utilities.currency import (
-    find_currency_or_denomination, get_denomination_map, format_currency_amount, split_base_amount
+    find_currency_or_denomination, get_denomination_map, format_currency_amount, parse_decimal, split_base_amount
 )
 from ReQuest.utilities.db_cache import (
     get_cached_data, update_cached_data, delete_cached_data, encode_mongo_key, decode_mongo_key
@@ -359,6 +359,12 @@ class AddCurrencyDenominationModal(LocaleModal):
             bot = interaction.client
             guild_id = interaction.guild_id
             new_name = self.denomination_name_text_input.value
+            try:
+                value = parse_decimal(self.denomination_value_text_input.value)
+                if value <= 0:
+                    raise ValueError
+            except ValueError:
+                raise UserFeedbackError(message_id='player-error-enter-valid-number')
 
             query = await get_cached_data(
                 bot=bot,
@@ -385,7 +391,7 @@ class AddCurrencyDenominationModal(LocaleModal):
                 None)
             if base_currency:
                 for denomination in base_currency[CurrencyFields.DENOMINATIONS]:
-                    if float(self.denomination_value_text_input.value) == denomination[CurrencyFields.VALUE]:
+                    if value == denomination[CurrencyFields.VALUE]:
                         using_name = denomination[CommonFields.NAME]
                         raise UserFeedbackError(
                             message_id='config-error-denomination-value-exists',
@@ -401,7 +407,7 @@ class AddCurrencyDenominationModal(LocaleModal):
                     update_data={
                         '$push': {f'{CurrencyFields.CURRENCIES}.$.{CurrencyFields.DENOMINATIONS}': {
                             CommonFields.NAME: new_name,
-                            CurrencyFields.VALUE: float(self.denomination_value_text_input.value)}
+                            CurrencyFields.VALUE: value}
                         }
                     }
                 )
@@ -1203,7 +1209,7 @@ class ShopItemModal(LocaleModal):
                         currency_name = parts[1]
 
                         try:
-                            amount = float(amount_string)
+                            amount = parse_decimal(amount_string)
                             if amount <= 0:
                                 raise ValueError
                         except ValueError:
@@ -1504,7 +1510,7 @@ class NewCharacterShopItemModal(LocaleModal):
                             currency_name = parts[1]
 
                             try:
-                                amount = float(amount_str)
+                                amount = parse_decimal(amount_str)
                                 if amount <= 0:
                                     raise ValueError
                             except ValueError:
@@ -1705,9 +1711,12 @@ class ConfigNewCharacterWealthModal(LocaleModal):
             bot = interaction.client
             guild_id = interaction.guild_id
 
-            if not self.amount_text_input.value.replace('.', '', 1).isdigit():
-                raise ValueError('Amount must be a number.')
-            amount = float(self.amount_text_input.value)
+            try:
+                amount = parse_decimal(self.amount_text_input.value)
+                if amount < 0:
+                    raise ValueError
+            except ValueError:
+                raise UserFeedbackError(message_id='player-error-enter-valid-number')
             if amount > DisplayLimits.MAX_CURRENCY_AMOUNT:
                 raise UserFeedbackError(
                     message_id='config-error-amount-exceeds-maximum',
@@ -2007,8 +2016,8 @@ def parse_kit_currency_input(text, currency_config):
             raise UserFeedbackError(message_id='config-error-currency-not-found-short', currency=name)
 
         try:
-            amount = float(amount_text.strip())
-            if not math.isfinite(amount) or amount <= 0:
+            amount = parse_decimal(amount_text)
+            if amount <= 0:
                 raise ValueError
         except ValueError:
             raise UserFeedbackError(message_id='config-error-currency-amount-positive', currencyName=name)
@@ -2407,9 +2416,10 @@ class RoleplayRewardsModal(LocaleModal):
                     if ':' in line:
                         k, v = line.split(':', 1)
                         try:
-                            currency[k.strip().lower()] = float(v.strip())
-                            if float(v.strip()) <= 0:
+                            amount = parse_decimal(v)
+                            if amount <= 0:
                                 raise ValueError
+                            currency[k.strip().lower()] = amount
                         except ValueError:
                             raise UserFeedbackError(
                                 message_id='config-error-currency-amount-positive',

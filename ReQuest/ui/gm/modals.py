@@ -11,7 +11,7 @@ from ReQuest.utilities.constants import (QuestFields, QuestStatus, ConfigFields,
                                          DiscordLimits)
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
 from ReQuest.utilities.character import update_character_inventory, update_character_experience
-from ReQuest.utilities.currency import find_currency_or_denomination, get_denomination_map
+from ReQuest.utilities.currency import find_currency_or_denomination, get_denomination_map, parse_decimal
 from ReQuest.utilities.db_cache import (
     update_cached_data, get_cached_data, build_cache_key, invalidate_quest_list_cache
 )
@@ -566,12 +566,16 @@ class ModPlayerModal(LocaleModal):
 
             if self.inventory_text_input.value:
                 for item_line in self.inventory_text_input.value.strip().split('\n'):
+                    if not item_line.strip():
+                        continue
                     try:
                         item_name_str, quantity_str = item_line.split(':', 1)
                         item_name = item_name_str.strip()
-                        quantity = float(quantity_str.strip())
+                        if not item_name:
+                            raise ValueError
+                        quantity = parse_decimal(quantity_str)
                     except ValueError:
-                        continue
+                        raise UserFeedbackError(message_id='gm-error-invalid-item-format', item=item_line.strip())
 
                     is_currency, parent_name = None, None
                     if currency_config:
@@ -590,6 +594,8 @@ class ModPlayerModal(LocaleModal):
                         currency_changes[parent_name] = currency_changes.get(parent_name, 0.0) + total_value_to_add
 
                     else:
+                        if not quantity.is_integer():
+                            raise UserFeedbackError(message_id='gm-error-invalid-item-format', item=item_line.strip())
                         item_changes[item_name.lower()] = (item_changes.get(item_name.lower(), 0) +
                                                            int(quantity))
 

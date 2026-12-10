@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# Sljedeća nagrada dostupna { $time } ({ $relati
 # Trade errors
 player-error-trade-no-characters = Igrač s kojim pokušavate trgovati nema likova!
 player-error-trade-no-active = Igrač s kojim pokušavate trgovati nema aktivnog lika na ovom poslužitelju!
+player-error-trade-self = Ne možete trgovati sami sa sobom.
 
 # Spend currency embed
 player-embed-title-spend = Izvješće o transakciji igrača

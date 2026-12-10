@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# Sonraki ödül { $time } tarihinde kullanılabi
 # Trade errors
 player-error-trade-no-characters = Takas yapmaya çalıştığınız oyuncunun hiç karakteri yok!
 player-error-trade-no-active = Takas yapmaya çalıştığınız oyuncunun bu sunucuda aktif bir karakteri yok!
+player-error-trade-self = Kendinizle takas yapamazsınız.
 
 # Spend currency embed
 player-embed-title-spend = Oyuncu İşlem Raporu

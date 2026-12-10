@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# รางวัลถัดไปพร้อ�
 # Trade errors
 player-error-trade-no-characters = ผู้เล่นที่คุณพยายามแลกเปลี่ยนด้วยไม่มีตัวละคร!
 player-error-trade-no-active = ผู้เล่นที่คุณพยายามแลกเปลี่ยนด้วยไม่มีตัวละครที่ใช้งานอยู่บนเซิร์ฟเวอร์นี้!
+player-error-trade-self = คุณไม่สามารถแลกเปลี่ยนกับตัวเองได้
 
 # Spend currency embed
 player-embed-title-spend = รายงานธุรกรรมผู้เล่น

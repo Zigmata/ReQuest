@@ -24,6 +24,12 @@ __all__ = [
 
 async def trade_currency(interaction, currency_name, amount, sending_member_id, receiving_member_id,
                          guild_id, session=None):
+    if sending_member_id == receiving_member_id:
+        raise UserFeedbackError('You cannot trade with yourself.', message_id='player-error-trade-self')
+    if not amount > 0:
+        raise UserFeedbackError('Please enter a valid positive number.',
+                                message_id='player-error-enter-valid-number')
+
     bot = interaction.client
     currency_name = currency_name.lower()
     sender_data = await get_cached_data(
@@ -77,6 +83,12 @@ async def trade_currency(interaction, currency_name, amount, sending_member_id, 
 
 async def trade_item(bot, item_name, quantity, sending_member_id, receiving_member_id, guild_id,
                      session=None):
+    if sending_member_id == receiving_member_id:
+        raise UserFeedbackError('You cannot trade with yourself.', message_id='player-error-trade-self')
+    if not quantity > 0:
+        raise UserFeedbackError('Please enter a valid positive number.',
+                                message_id='player-error-enter-valid-number')
+
     normalized_item_name = item_name.lower()
 
     sender_data = await get_cached_data(

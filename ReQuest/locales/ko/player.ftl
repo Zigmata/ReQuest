@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# 다음 보상 획득 가능 시간: { $time } (
 # 교환 오류
 player-error-trade-no-characters = 교환 대상 플레이어에게 캐릭터가 없습니다!
 player-error-trade-no-active = 교환 대상 플레이어가 이 서버에서 활성화된 캐릭터가 없습니다!
+player-error-trade-self = 자기 자신과는 교환할 수 없습니다.
 
 # 화폐 사용 임베드
 player-embed-title-spend = 플레이어 거래 보고서

@@ -6,7 +6,7 @@ from discord.ext.commands import Cog
 from ReQuest.ui.player import modals, views
 from ReQuest.utilities.checks import has_active_character
 from ReQuest.utilities.localizer import resolve_locale
-from ReQuest.utilities.exceptions import log_exception
+from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
 from ReQuest.utilities.discord_utils import setup_view
 
 
@@ -44,6 +44,9 @@ class Player(Cog):
     @app_commands.guild_only()
     async def trade_menu(self, interaction: discord.Interaction, target: discord.Member):
         try:
+            if target.id == interaction.user.id:
+                raise UserFeedbackError(message_id='player-error-trade-self')
+
             locale = await resolve_locale(interaction)
 
             modal = modals.TradeModal(target=target, locale=locale)

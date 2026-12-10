@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# Další odměna dostupná { $time } ({ $relativ
 # Trade errors
 player-error-trade-no-characters = Hráč, se kterým se pokoušíte obchodovat, nemá žádné postavy!
 player-error-trade-no-active = Hráč, se kterým se pokoušíte obchodovat, nemá na tomto serveru aktivní postavu!
+player-error-trade-self = Nemůžete obchodovat sami se sebou.
 
 # Spend currency embed
 player-embed-title-spend = Zpráva o transakci hráče
