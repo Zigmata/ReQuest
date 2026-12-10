@@ -20,12 +20,12 @@ from ReQuest.ui.common.buttons import MenuViewButton, MenuDoneButton, BackButton
 from ReQuest.ui.common.enums import InventoryType
 from ReQuest.ui.player import buttons, selects
 from ReQuest.utilities.constants import (
-    ApprovalFields, CharacterFields, ConfigFields, CommonFields, ShopFields, DatabaseCollections,
+    ApprovalFields, CartFields, CharacterFields, ConfigFields, CommonFields, ShopFields, DatabaseCollections,
     DiscordLimits, DisplayLimits
 )
 from ReQuest.utilities.checks import is_gm_or_mod
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
-from ReQuest.utilities.character import update_character_inventory
+from ReQuest.utilities.character import build_starting_currency, update_character_inventory
 from ReQuest.utilities.containers import get_containers_sorted, get_container_name, get_container_items
 from ReQuest.utilities.currency import (
     find_currency_or_denomination, format_currency_display, format_price_string, consolidate_currency_totals,
@@ -1822,7 +1822,7 @@ class NewCharacterShopView(LocaleLayoutView):
         if key in self.cart:
             self.cart[key]['quantity'] += 1
         else:
-            self.cart[key] = {'item': item, 'quantity': 1, 'option_index': option_index}
+            self.cart[key] = {'item': item, 'quantity': 1, CartFields.OPTION_INDEX: option_index}
         self.build_view()
         await interaction.response.edit_message(view=self)
 
@@ -1865,7 +1865,7 @@ class NewCharacterCartView(LocaleLayoutView):
         for key, data in self.shop_view.cart.items():
             item = data['item']
             quantity = data['quantity']
-            option_index = data.get('optionIndex', 0)
+            option_index = data.get(CartFields.OPTION_INDEX, 0)
             quantity_per_purchase = item.get(CommonFields.QUANTITY, 1)
             total_quantity = quantity * quantity_per_purchase
 
@@ -1935,7 +1935,7 @@ class NewCharacterCartView(LocaleLayoutView):
                 item = data['item']
                 name = item.get(CommonFields.NAME)
                 quantity = data['quantity']
-                option_index = data.get('optionIndex', 0)
+                option_index = data.get(CartFields.OPTION_INDEX, 0)
                 quantity_per_purchase = item.get(CommonFields.QUANTITY, 1)
                 total_quantity = quantity * quantity_per_purchase
 
@@ -2255,7 +2255,14 @@ class ApprovalPostView(LocaleLayoutView):
                 )
 
                 inventory = {titlecase(k): int(v) for k, v in claimed.get(ApprovalFields.ITEMS, {}).items()}
-                currency = {titlecase(k): int(v) for k, v in claimed.get(ApprovalFields.CURRENCY, {}).items()}
+                currency_config = await get_cached_data(
+                    bot=bot,
+                    mongo_database=bot.gdb,
+                    collection_name=DatabaseCollections.CURRENCY,
+                    query={CommonFields.ID: claimed[ApprovalFields.GUILD_ID]},
+                    session=session
+                )
+                currency = build_starting_currency(claimed.get(ApprovalFields.CURRENCY, {}), currency_config)
 
                 await update_cached_data(
                     bot=bot,
@@ -2648,7 +2655,7 @@ async def _handle_submission(interaction, pending_character, items, currency):
             await interaction.response.defer()
 
             starting_inventory = {titlecase(k): int(v) for k, v in items.items()}
-            starting_currency = {titlecase(k): int(v) for k, v in currency.items()}
+            starting_currency = build_starting_currency(currency, currency_config)
 
             await update_cached_data(
                 bot=bot,

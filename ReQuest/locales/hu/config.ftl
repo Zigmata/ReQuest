@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Letiltva (Nincs kezdő vagyon konfigurálva)
 # Static kits
 config-btn-create-new-kit = Új készlet létrehozása
 config-btn-delete-kit = Készlet törlése
-config-btn-add-currency = Valuta hozzáadása
+config-btn-edit-kit-currency = Valuta szerkesztése
 
 # Roleplay
 config-btn-toggle-rp-rewards = RP jutalmak váltása
@@ -251,14 +251,12 @@ config-modal-title-kit-item = Készlet tárgy hozzáadása/szerkesztése
 config-modal-placeholder-kit-item-quantity = Add meg a készletbe kerülő mennyiséget
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Készlet valuta hozzáadása
-config-modal-placeholder-currency-eg = pl. Arany
-config-modal-placeholder-amount-eg = pl. 100
-config-error-amount-must-be-number = Az összegnek számnak kell lennie.
+config-modal-title-kit-currency = Készlet valuta szerkesztése
+config-modal-placeholder-currency-eg = pl. Arany: 100
+config-error-currency-amount-not-payable = Ez az összeg ({ $currencyName }) nem fizethető ki pontosan. A legkisebb címlet: { $denomination }.
 config-error-amount-exceeds-maximum = Az összeg nem haladhatja meg a { $max } értéket.
 config-error-no-currencies-on-server = Nincsenek valuták konfigurálva a szerveren.
 config-error-currency-not-found-short = A(z) „{ $currency }" valuta nem található.
-config-error-denomination-not-found = A(z) „{ $denomination }" címlet nem található a valutakonfigurációban.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Szerepjáték beállítások

@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = अक्षम (कोई प्रारंभ
 # Static kits
 config-btn-create-new-kit = नई किट बनाएँ
 config-btn-delete-kit = किट मिटाएँ
-config-btn-add-currency = मुद्रा जोड़ें
+config-btn-edit-kit-currency = मुद्रा संपादित करें
 
 # Roleplay
 config-btn-toggle-rp-rewards = RP पुरस्कार टॉगल करें
@@ -251,14 +251,12 @@ config-modal-title-kit-item = किट वस्तु जोड़ें/स�
 config-modal-placeholder-kit-item-quantity = किट में शामिल करने के लिए इस वस्तु की मात्रा दर्ज करें
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = किट मुद्रा जोड़ें
-config-modal-placeholder-currency-eg = उदा., Gold
-config-modal-placeholder-amount-eg = उदा., 100
-config-error-amount-must-be-number = राशि एक संख्या होनी चाहिए।
+config-modal-title-kit-currency = किट मुद्रा संपादित करें
+config-modal-placeholder-currency-eg = उदा., Gold: 100
+config-error-currency-amount-not-payable = { $currencyName } की यह राशि ठीक-ठीक नहीं दी जा सकती। इसका सबसे छोटा मूल्यवर्ग { $denomination } है।
 config-error-amount-exceeds-maximum = राशि { $max } से अधिक नहीं हो सकती।
 config-error-no-currencies-on-server = सर्वर पर कोई मुद्रा कॉन्फ़िगर नहीं है।
 config-error-currency-not-found-short = मुद्रा "{ $currency }" नहीं मिली।
-config-error-denomination-not-found = मूल्यवर्ग "{ $denomination }" मुद्रा कॉन्फ़िगरेशन में नहीं मिला।
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = रोलप्ले सेटिंग

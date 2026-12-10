@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Nonaktif (Kekayaan Awal Belum Dikonfigurasi)
 # Static kits
 config-btn-create-new-kit = Buat Kit Baru
 config-btn-delete-kit = Hapus Kit
-config-btn-add-currency = Tambah Mata Uang
+config-btn-edit-kit-currency = Edit Mata Uang
 
 # Roleplay
 config-btn-toggle-rp-rewards = Aktifkan/Nonaktifkan Hadiah RP
@@ -251,14 +251,12 @@ config-modal-title-kit-item = Tambah/Ubah Barang Kit
 config-modal-placeholder-kit-item-quantity = Masukkan jumlah barang ini yang akan dimasukkan ke dalam kit
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Tambah Mata Uang Kit
-config-modal-placeholder-currency-eg = contoh: Gold
-config-modal-placeholder-amount-eg = contoh: 100
-config-error-amount-must-be-number = Jumlah harus berupa angka.
+config-modal-title-kit-currency = Edit Mata Uang Kit
+config-modal-placeholder-currency-eg = contoh: Gold: 100
+config-error-currency-amount-not-payable = Jumlah { $currencyName } ini tidak dapat diberikan secara tepat. Denominasi terkecilnya adalah { $denomination }.
 config-error-amount-exceeds-maximum = Jumlah tidak boleh melebihi { $max }.
 config-error-no-currencies-on-server = Tidak ada mata uang yang dikonfigurasi di server.
 config-error-currency-not-found-short = Mata uang "{ $currency }" tidak ditemukan.
-config-error-denomination-not-found = Denominasi "{ $denomination }" tidak ditemukan dalam konfigurasi mata uang.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Pengaturan Roleplay

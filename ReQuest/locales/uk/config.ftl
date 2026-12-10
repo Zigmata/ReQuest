@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Вимкнено (Стартове багатс�
 # Статичні набори
 config-btn-create-new-kit = Створити новий набір
 config-btn-delete-kit = Видалити набір
-config-btn-add-currency = Додати валюту
+config-btn-edit-kit-currency = Редагувати валюту
 
 # Рольова гра
 config-btn-toggle-rp-rewards = Перемкнути нагороди за РП
@@ -251,14 +251,12 @@ config-modal-title-kit-item = Додати/Редагувати предмет �
 config-modal-placeholder-kit-item-quantity = Введіть кількість цього предмета для включення в набір
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Додати валюту набору
-config-modal-placeholder-currency-eg = напр., Золото
-config-modal-placeholder-amount-eg = напр., 100
-config-error-amount-must-be-number = Сума має бути числом.
+config-modal-title-kit-currency = Редагувати валюту набору
+config-modal-placeholder-currency-eg = напр., Золото: 100
+config-error-currency-amount-not-payable = Цю суму у валюті { $currencyName } неможливо видати точно. Найменший номінал: { $denomination }.
 config-error-amount-exceeds-maximum = Сума не може перевищувати { $max }.
 config-error-no-currencies-on-server = На сервері валюти не налаштовано.
 config-error-currency-not-found-short = Валюту "{ $currency }" не знайдено.
-config-error-denomination-not-found = Номінал "{ $denomination }" не знайдено в конфігурації валюти.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Налаштування рольової гри

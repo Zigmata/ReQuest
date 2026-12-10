@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Devre Dışı (Başlangıç Serveti Yapılandır
 # Static kits
 config-btn-create-new-kit = Yeni Kit Oluştur
 config-btn-delete-kit = Kiti Sil
-config-btn-add-currency = Para Birimi Ekle
+config-btn-edit-kit-currency = Para Birimini Düzenle
 
 # Roleplay
 config-btn-toggle-rp-rewards = RP Ödüllerini Aç/Kapat
@@ -251,14 +251,12 @@ config-modal-title-kit-item = Kit Eşyası Ekle/Düzenle
 config-modal-placeholder-kit-item-quantity = Kite dahil edilecek eşya miktarını girin
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Kit Para Birimi Ekle
-config-modal-placeholder-currency-eg = ör. Altın
-config-modal-placeholder-amount-eg = ör. 100
-config-error-amount-must-be-number = Miktar bir sayı olmalıdır.
+config-modal-title-kit-currency = Kit Para Birimini Düzenle
+config-modal-placeholder-currency-eg = ör. Altın: 100
+config-error-currency-amount-not-payable = Bu { $currencyName } miktarı tam olarak verilemez. En küçük birim: { $denomination }.
 config-error-amount-exceeds-maximum = Miktar { $max } değerini aşamaz.
 config-error-no-currencies-on-server = Sunucuda para birimi yapılandırılmamış.
 config-error-currency-not-found-short = "{ $currency }" para birimi bulunamadı.
-config-error-denomination-not-found = "{ $denomination }" birimi para birimi yapılandırmasında bulunamadı.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Rol Yapma Ayarları

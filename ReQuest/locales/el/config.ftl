@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Απενεργοποιημένο (Δεν Έχε�
 # Static kits
 config-btn-create-new-kit = Δημιουργία Νέου Κιτ
 config-btn-delete-kit = Διαγραφή Κιτ
-config-btn-add-currency = Προσθήκη Νομίσματος
+config-btn-edit-kit-currency = Επεξεργασία Νομίσματος
 
 # Roleplay
 config-btn-toggle-rp-rewards = Εναλλαγή Ανταμοιβών RP
@@ -251,14 +251,12 @@ config-modal-title-kit-item = Προσθήκη/Επεξεργασία Αντικ
 config-modal-placeholder-kit-item-quantity = Εισάγετε την ποσότητα αυτού του αντικειμένου που θα περιλαμβάνεται στο κιτ
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Προσθήκη Νομίσματος Κιτ
-config-modal-placeholder-currency-eg = π.χ., Χρυσός
-config-modal-placeholder-amount-eg = π.χ., 100
-config-error-amount-must-be-number = Το ποσό πρέπει να είναι αριθμός.
+config-modal-title-kit-currency = Επεξεργασία Νομίσματος Κιτ
+config-modal-placeholder-currency-eg = π.χ., Χρυσός: 100
+config-error-currency-amount-not-payable = Αυτό το ποσό σε { $currencyName } δεν μπορεί να αποδοθεί ακριβώς. Η μικρότερη υποδιαίρεση είναι { $denomination }.
 config-error-amount-exceeds-maximum = Το ποσό δεν μπορεί να υπερβαίνει το { $max }.
 config-error-no-currencies-on-server = Δεν έχουν ρυθμιστεί νομίσματα στον διακομιστή.
 config-error-currency-not-found-short = Το νόμισμα "{ $currency }" δεν βρέθηκε.
-config-error-denomination-not-found = Η ονομαστική αξία "{ $denomination }" δεν βρέθηκε στη ρύθμιση νομισμάτων.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Ρυθμίσεις Roleplay

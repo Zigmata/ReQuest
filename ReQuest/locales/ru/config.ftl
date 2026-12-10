@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Отключено (Начальное бога�
 # Стартовые наборы
 config-btn-create-new-kit = Создать новый набор
 config-btn-delete-kit = Удалить набор
-config-btn-add-currency = Добавить валюту
+config-btn-edit-kit-currency = Изменить валюту
 
 # Ролевая игра
 config-btn-toggle-rp-rewards = Переключить награды за RP
@@ -251,14 +251,12 @@ config-modal-title-kit-item = Добавить/Редактировать пре
 config-modal-placeholder-kit-item-quantity = Введите количество этого предмета в наборе
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Добавить валюту в набор
-config-modal-placeholder-currency-eg = Напр.: Золото
-config-modal-placeholder-amount-eg = Напр.: 100
-config-error-amount-must-be-number = Сумма должна быть числом.
+config-modal-title-kit-currency = Изменить валюту набора
+config-modal-placeholder-currency-eg = Напр.: Золото: 100
+config-error-currency-amount-not-payable = Эту сумму в валюте { $currencyName } нельзя выдать точно. Наименьший номинал: { $denomination }.
 config-error-amount-exceeds-maximum = Сумма не может превышать { $max }.
 config-error-no-currencies-on-server = На сервере не настроены валюты.
 config-error-currency-not-found-short = Валюта "{ $currency }" не найдена.
-config-error-denomination-not-found = Номинал "{ $denomination }" не найден в конфигурации валюты.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Настройки ролевой игры

@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Deaktivert (ingen startformue konfigurert)
 # Static kits
 config-btn-create-new-kit = Opprett nytt sett
 config-btn-delete-kit = Slett sett
-config-btn-add-currency = Legg til valuta
+config-btn-edit-kit-currency = Rediger valuta
 
 # Roleplay
 config-btn-toggle-rp-rewards = Veksle RP-belønninger
@@ -251,14 +251,12 @@ config-modal-title-kit-item = Legg til/rediger settgjenstand
 config-modal-placeholder-kit-item-quantity = Skriv inn antallet av denne gjenstanden som skal inkluderes i settet
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Legg til settvaluta
-config-modal-placeholder-currency-eg = f.eks. Gull
-config-modal-placeholder-amount-eg = f.eks. 100
-config-error-amount-must-be-number = Beløp må være et tall.
+config-modal-title-kit-currency = Rediger settvaluta
+config-modal-placeholder-currency-eg = f.eks. Gull: 100
+config-error-currency-amount-not-payable = Dette beløpet i { $currencyName } kan ikke utbetales nøyaktig. Den minste enheten er { $denomination }.
 config-error-amount-exceeds-maximum = Beløpet kan ikke overstige { $max }.
 config-error-no-currencies-on-server = Ingen valutaer konfigurert på serveren.
 config-error-currency-not-found-short = Valutaen "{ $currency }" ble ikke funnet.
-config-error-denomination-not-found = Valøren "{ $denomination }" ble ikke funnet i valutakonfigurasjonen.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Rollespillinnstillinger
