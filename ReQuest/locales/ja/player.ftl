@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# 次の報酬は { $time } に獲得可能 ({ $r
 # Trade errors
 player-error-trade-no-characters = トレード相手にはキャラクターがいません！
 player-error-trade-no-active = トレード相手にはこのサーバーで有効なキャラクターがいません！
+player-error-trade-self = 自分自身とトレードすることはできません。
 
 # Spend currency embed
 player-embed-title-spend = プレイヤー取引レポート

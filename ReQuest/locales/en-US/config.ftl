@@ -650,8 +650,7 @@ config-desc-gm-rewards-detail =
     {"**"}Add/Modify Rewards{"**"}
     Opens an input modal to add, modify, or remove GM rewards.
 
-    > Rewards configured are on a per-quest basis. Every time a Game Master completes a quest, they will
-    receive the rewards configured below on their active character.
+    > Rewards configured are on a per-quest basis. Every time a Game Master completes a quest, they will receive the rewards configured below on their active character.
 config-msg-no-rewards = No rewards configured.
 config-label-gm-experience = {"**"}Experience:{"**"} { $xp }
 config-label-gm-items = {"**"}Items:{"**"}
@@ -732,10 +731,8 @@ config-desc-currency-info =
     - Adding a denomination requires specifying a name and a value relative to the base currency.
     {"```"}Example: Gold is given two denominations: silver (value of 0.1), and copper (value of 0.01).{"```"}
     - Any transactions involving a base currency or its denominations will automatically convert them.
-    {"```"}Example: A player has 10 gold and spends 3 copper. Their new balance will automatically display
-    9 gold, 9 silver, and 7 copper.{"```"}
-    - Currencies displayed as an integer will show each denomination, while currencies displayed as a double
-    will show only as the base currency.
+    {"```"}Example: A player has 10 gold and spends 3 copper. Their new balance will automatically display 9 gold, 9 silver, and 7 copper.{"```"}
+    - Currencies displayed as an integer will show each denomination, while currencies displayed as a double will show only as the base currency.
     {"```"}Example: The player above with double display enabled will show as 9.97 gold.{"```"}
 config-btn-toggle-display-current = Toggle Display (Current: { $type })
 config-msg-no-denominations = No denominations configured.

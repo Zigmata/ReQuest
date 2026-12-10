@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Aggiungi/Modifica ricompense{"**"}
     Apre una modale di input per aggiungere, modificare o rimuovere le ricompense GM.
 
-    > Le ricompense configurate sono su base per-quest. Ogni volta che un Game Master completa una quest, riceverà
-    le ricompense configurate qui sotto sul proprio personaggio attivo.
+    > Le ricompense configurate sono su base per-quest. Ogni volta che un Game Master completa una quest, riceverà le ricompense configurate qui sotto sul proprio personaggio attivo.
 config-msg-no-rewards = Nessuna ricompensa configurata.
 config-label-gm-experience = {"**"}Esperienza:{"**"} { $xp }
 config-label-gm-items = {"**"}Oggetti:{"**"}
@@ -726,10 +725,8 @@ config-desc-currency-info =
     - Aggiungere una denominazione richiede di specificare un nome e un valore relativo alla valuta base.
     {"```"}Esempio: All'oro vengono assegnate due denominazioni: argento (valore 0.1) e rame (valore 0.01).{"```"}
     - Qualsiasi transazione che coinvolga una valuta base o le sue denominazioni le convertirà automaticamente.
-    {"```"}Esempio: Un giocatore ha 10 oro e spende 3 rame. Il suo nuovo saldo mostrerà automaticamente
-    9 oro, 9 argento e 7 rame.{"```"}
-    - Le valute visualizzate come intero mostreranno ogni denominazione, mentre le valute visualizzate come decimale
-    mostreranno solo la valuta base.
+    {"```"}Esempio: Un giocatore ha 10 oro e spende 3 rame. Il suo nuovo saldo mostrerà automaticamente 9 oro, 9 argento e 7 rame.{"```"}
+    - Le valute visualizzate come intero mostreranno ogni denominazione, mentre le valute visualizzate come decimale mostreranno solo la valuta base.
     {"```"}Esempio: Il giocatore sopra con visualizzazione decimale attiva mostrerà 9.97 oro.{"```"}
 config-btn-toggle-display-current = Cambia visualizzazione (Attuale: { $type })
 config-msg-no-denominations = Nessuna denominazione configurata.

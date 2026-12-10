@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Přidat/Upravit odměny{"**"}
     Otevře vstupní formulář pro přidání, úpravu nebo odebrání odměn GM.
 
-    > Nakonfigurované odměny jsou za quest. Pokaždé, když Game Master dokončí quest, obdrží
-    nakonfigurované odměny níže na svou aktivní postavu.
+    > Nakonfigurované odměny jsou za quest. Pokaždé, když Game Master dokončí quest, obdrží nakonfigurované odměny níže na svou aktivní postavu.
 config-msg-no-rewards = Nejsou nakonfigurovány žádné odměny.
 config-label-gm-experience = {"**"}Zkušenosti:{"**"} { $xp }
 config-label-gm-items = {"**"}Předměty:{"**"}
@@ -726,10 +725,8 @@ config-desc-currency-info =
     - Přidání nominální hodnoty vyžaduje zadání názvu a hodnoty relativní k základní měně.
     {"```"}Příklad: Gold má dvě nominální hodnoty: silver (hodnota 0,1) a copper (hodnota 0,01).{"```"}
     - Jakékoliv transakce zahrnující základní měnu nebo její nominální hodnoty budou automaticky převedeny.
-    {"```"}Příklad: Hráč má 10 gold a utratí 3 copper. Jeho nový zůstatek se automaticky zobrazí jako
-    9 gold, 9 silver a 7 copper.{"```"}
-    - Měny zobrazené jako celé číslo ukáží každou nominální hodnotu, zatímco měny zobrazené jako desetinné
-    ukáží pouze základní měnu.
+    {"```"}Příklad: Hráč má 10 gold a utratí 3 copper. Jeho nový zůstatek se automaticky zobrazí jako 9 gold, 9 silver a 7 copper.{"```"}
+    - Měny zobrazené jako celé číslo ukáží každou nominální hodnotu, zatímco měny zobrazené jako desetinné ukáží pouze základní měnu.
     {"```"}Příklad: Hráč výše se zapnutým desetinným zobrazením bude zobrazen jako 9,97 gold.{"```"}
 config-btn-toggle-display-current = Přepnout zobrazení (Aktuální: { $type })
 config-msg-no-denominations = Žádné nominální hodnoty nejsou nakonfigurovány.

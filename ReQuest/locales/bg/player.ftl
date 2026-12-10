@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# Следващата награда ще бъд
 # Trade errors
 player-error-trade-no-characters = Играчът, с когото се опитвате да търгувате, няма персонажи!
 player-error-trade-no-active = Играчът, с когото се опитвате да търгувате, няма активен персонаж на този сървър!
+player-error-trade-self = Не можете да търгувате със себе си.
 
 # Spend currency embed
 player-embed-title-spend = Доклад за транзакция на играча

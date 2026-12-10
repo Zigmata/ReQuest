@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# Volgende beloning beschikbaar { $time } ({ $rel
 # Trade errors
 player-error-trade-no-characters = De speler waarmee je probeert te handelen heeft geen personages!
 player-error-trade-no-active = De speler waarmee je probeert te handelen heeft geen actief personage op deze server!
+player-error-trade-self = Je kunt niet met jezelf handelen.
 
 # Spend currency embed
 player-embed-title-spend = Spelertransactierapport

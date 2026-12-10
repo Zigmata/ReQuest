@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Lägg till/ändra belöningar{"**"}
     Öppnar ett inmatningsfönster för att lägga till, ändra eller ta bort GM-belöningar.
 
-    > Belöningar som konfigureras gäller per quest. Varje gång en GM avslutar en quest
-    får de belöningarna konfigurerade nedan på sin aktiva karaktär.
+    > Belöningar som konfigureras gäller per quest. Varje gång en GM avslutar en quest får de belöningarna konfigurerade nedan på sin aktiva karaktär.
 config-msg-no-rewards = Inga belöningar konfigurerade.
 config-label-gm-experience = {"**"}Erfarenhet:{"**"} { $xp }
 config-label-gm-items = {"**"}Föremål:{"**"}
@@ -726,10 +725,8 @@ config-desc-currency-info =
     - Att lägga till en valör kräver att man anger ett namn och ett värde relativt basvalutan.
     {"```"}Exempel: Guld ges två valörer: silver (värde 0.1) och koppar (värde 0.01).{"```"}
     - Alla transaktioner som involverar en basvaluta eller dess valörer konverteras automatiskt.
-    {"```"}Exempel: En spelare har 10 guld och spenderar 3 koppar. Deras nya saldo visas automatiskt som
-    9 guld, 9 silver och 7 koppar.{"```"}
-    - Valutor som visas som heltal visar varje valör, medan valutor som visas som decimal
-    bara visas som basvalutan.
+    {"```"}Exempel: En spelare har 10 guld och spenderar 3 koppar. Deras nya saldo visas automatiskt som 9 guld, 9 silver och 7 koppar.{"```"}
+    - Valutor som visas som heltal visar varje valör, medan valutor som visas som decimal bara visas som basvalutan.
     {"```"}Exempel: Spelaren ovan med decimalvisning aktiverad visas som 9.97 guld.{"```"}
 config-btn-toggle-display-current = Växla visning (nuvarande: { $type })
 config-msg-no-denominations = Inga valörer konfigurerade.

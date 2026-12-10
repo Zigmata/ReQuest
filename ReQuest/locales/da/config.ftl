@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Tilføj/Rediger belønninger{"**"}
     Åbner en inputformular til at tilføje, ændre eller fjerne GM-belønninger.
 
-    > Konfigurerede belønninger er per quest. Hver gang en GM afslutter en quest, modtager de
-    belønningerne konfigureret nedenfor på deres aktive karakter.
+    > Konfigurerede belønninger er per quest. Hver gang en GM afslutter en quest, modtager de belønningerne konfigureret nedenfor på deres aktive karakter.
 config-msg-no-rewards = Ingen belønninger konfigureret.
 config-label-gm-experience = {"**"}Erfaring:{"**"} { $xp }
 config-label-gm-items = {"**"}Genstande:{"**"}
@@ -726,10 +725,8 @@ config-desc-currency-info =
     - Tilføjelse af en denomination kræver angivelse af et navn og en værdi relativt til basisvalutaen.
     {"```"}Eksempel: Guld får to denominationer: sølv (værdi 0,1) og kobber (værdi 0,01).{"```"}
     - Alle transaktioner med en basisvaluta eller dens denominationer vil automatisk konvertere dem.
-    {"```"}Eksempel: En spiller har 10 guld og bruger 3 kobber. Deres nye saldo vil automatisk vise
-    9 guld, 9 sølv og 7 kobber.{"```"}
-    - Valutaer vist som heltal viser hver denomination, mens valutaer vist som decimal
-    kun vises som basisvalutaen.
+    {"```"}Eksempel: En spiller har 10 guld og bruger 3 kobber. Deres nye saldo vil automatisk vise 9 guld, 9 sølv og 7 kobber.{"```"}
+    - Valutaer vist som heltal viser hver denomination, mens valutaer vist som decimal kun vises som basisvalutaen.
     {"```"}Eksempel: Spilleren ovenfor med decimalvisning aktiveret vil vises som 9,97 guld.{"```"}
 config-btn-toggle-display-current = Skift visning (nuværende: { $type })
 config-msg-no-denominations = Ingen denominationer konfigureret.

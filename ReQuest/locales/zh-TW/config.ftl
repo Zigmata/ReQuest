@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}新增/修改獎勵{"**"}
     開啟輸入視窗以新增、修改或移除 GM 獎勵。
 
-    > 設定的獎勵是以每次 Quest 為單位。每當 GM 完成一次 Quest，
-    將在其啟用角色上獲得以下設定的獎勵。
+    > 設定的獎勵是以每次 Quest 為單位。每當 GM 完成一次 Quest，將在其啟用角色上獲得以下設定的獎勵。
 config-msg-no-rewards = 未設定獎勵。
 config-label-gm-experience = {"**"}經驗值：{"**"} { $xp }
 config-label-gm-items = {"**"}物品：{"**"}
@@ -726,10 +725,8 @@ config-desc-currency-info =
     - 新增面額時需要指定名稱及相對於基礎貨幣的數值。
     {"```"}範例：Gold 被賦予兩個面額：silver（數值 0.1）和 copper（數值 0.01）。{"```"}
     - 任何涉及基礎貨幣或其面額的交易將自動進行轉換。
-    {"```"}範例：一位玩家擁有 10 gold 並花費 3 copper。其新餘額將自動顯示為
-    9 gold、9 silver 和 7 copper。{"```"}
-    - 以整數顯示的貨幣會顯示每個面額，而以小數顯示的貨幣
-    僅顯示基礎貨幣。
+    {"```"}範例：一位玩家擁有 10 gold 並花費 3 copper。其新餘額將自動顯示為 9 gold、9 silver 和 7 copper。{"```"}
+    - 以整數顯示的貨幣會顯示每個面額，而以小數顯示的貨幣僅顯示基礎貨幣。
     {"```"}範例：上述玩家啟用小數顯示後，將顯示為 9.97 gold。{"```"}
 config-btn-toggle-display-current = 切換顯示方式（目前：{ $type }）
 config-msg-no-denominations = 未設定面額。

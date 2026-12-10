@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Beloningen toevoegen/aanpassen{"**"}
     Opent een invoervenster om GM-beloningen toe te voegen, aan te passen of te verwijderen.
 
-    > Geconfigureerde beloningen gelden per quest. Elke keer dat een Game Master een quest voltooit, ontvangt
-    deze de hieronder geconfigureerde beloningen op het actieve personage.
+    > Geconfigureerde beloningen gelden per quest. Elke keer dat een Game Master een quest voltooit, ontvangt deze de hieronder geconfigureerde beloningen op het actieve personage.
 config-msg-no-rewards = Geen beloningen geconfigureerd.
 config-label-gm-experience = {"**"}Ervaring:{"**"} { $xp }
 config-label-gm-items = {"**"}Voorwerpen:{"**"}
@@ -726,10 +725,8 @@ config-desc-currency-info =
     - Het toevoegen van een denominatie vereist het opgeven van een naam en een waarde ten opzichte van de basisvaluta.
     {"```"}Voorbeeld: Goud krijgt twee denominaties: zilver (waarde 0.1) en koper (waarde 0.01).{"```"}
     - Alle transacties met een basisvaluta of de denominaties ervan worden automatisch omgerekend.
-    {"```"}Voorbeeld: Een speler heeft 10 goud en geeft 3 koper uit. Het nieuwe saldo wordt automatisch weergegeven als
-    9 goud, 9 zilver en 7 koper.{"```"}
-    - Valuta's die als geheel getal worden weergegeven tonen elke denominatie, terwijl valuta's die als decimaal
-    worden weergegeven alleen als basisvaluta worden getoond.
+    {"```"}Voorbeeld: Een speler heeft 10 goud en geeft 3 koper uit. Het nieuwe saldo wordt automatisch weergegeven als 9 goud, 9 zilver en 7 koper.{"```"}
+    - Valuta's die als geheel getal worden weergegeven tonen elke denominatie, terwijl valuta's die als decimaal worden weergegeven alleen als basisvaluta worden getoond.
     {"```"}Voorbeeld: De speler hierboven met decimale weergave toont 9.97 goud.{"```"}
 config-btn-toggle-display-current = Weergave wisselen (Huidig: { $type })
 config-msg-no-denominations = Geen denominaties geconfigureerd.

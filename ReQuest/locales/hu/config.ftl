@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Jutalmak hozzáadása/módosítása{"**"}
     Megnyit egy beviteli ablakot a GM jutalmak hozzáadásához, módosításához vagy eltávolításához.
 
-    > A konfigurált jutalmak questenként értendők. Minden alkalommal, amikor egy GM befejez egy questet, az aktív
-    karaktere megkapja az alább beállított jutalmakat.
+    > A konfigurált jutalmak questenként értendők. Minden alkalommal, amikor egy GM befejez egy questet, az aktív karaktere megkapja az alább beállított jutalmakat.
 config-msg-no-rewards = Nincsenek jutalmak konfigurálva.
 config-label-gm-experience = {"**"}Tapasztalat:{"**"} { $xp }
 config-label-gm-items = {"**"}Tárgyak:{"**"}
@@ -726,10 +725,8 @@ config-desc-currency-info =
     - Címlet hozzáadásához meg kell adni egy nevet és egy értéket az alapvalutához viszonyítva.
     {"```"}Példa: Az arany két címletet kap: ezüst (értéke 0,1) és réz (értéke 0,01).{"```"}
     - Az alapvalutát vagy annak címleteit érintő tranzakciók automatikusan átváltásra kerülnek.
-    {"```"}Példa: Egy játékosnak van 10 aranya, és elkölt 3 rezet. Az új egyenlege automatikusan
-    9 arany, 9 ezüst és 7 rézként jelenik meg.{"```"}
-    - Az egész számként megjelenített valuták minden címletet megmutatnak, míg a tizedesként megjelenítettek
-    csak az alapvalutát mutatják.
+    {"```"}Példa: Egy játékosnak van 10 aranya, és elkölt 3 rezet. Az új egyenlege automatikusan 9 arany, 9 ezüst és 7 rézként jelenik meg.{"```"}
+    - Az egész számként megjelenített valuták minden címletet megmutatnak, míg a tizedesként megjelenítettek csak az alapvalutát mutatják.
     {"```"}Példa: A fenti játékos tizedes megjelenítéssel 9,97 aranyként jelenik meg.{"```"}
 config-btn-toggle-display-current = Megjelenítés váltása (Jelenlegi: { $type })
 config-msg-no-denominations = Nincsenek címletek konfigurálva.

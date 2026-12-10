@@ -28,12 +28,13 @@ from ReQuest.utilities.constants import (
 )
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE
 from ReQuest.utilities.currency import (
-    find_currency_or_denomination, get_denomination_map, format_currency_amount, split_base_amount
+    currency_key, find_currency_or_denomination, get_denomination_map, format_currency_amount, parse_decimal,
+    split_base_amount
 )
 from ReQuest.utilities.db_cache import (
     get_cached_data, update_cached_data, delete_cached_data, encode_mongo_key, decode_mongo_key
 )
-from ReQuest.utilities.discord_utils import setup_view, strip_id
+from ReQuest.utilities.discord_utils import setup_view, strip_id, truncate_text
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
 from ReQuest.utilities.shop import initialize_item_stock, get_item_stock
 
@@ -113,6 +114,43 @@ NEW_CHARACTER_SHOP_SCHEMA = {
 }
 
 
+async def validate_shop_costs(bot, guild_id, shop_stock):
+    """
+    Checks that every cost in an uploaded shop uses a currency or denomination configured on the server, and that no
+    amount is negative. An amount of zero is allowed, and makes the item free.
+
+    :param bot: The discord bot instance
+    :param guild_id: The ID of the server the shop belongs to
+    :param shop_stock: The shop's list of items
+
+    :raises UserFeedbackError: If any currency is not configured, naming up to 10 of them, or if an amount is negative
+        or not a finite number
+    """
+    currency_config = await get_cached_data(
+        bot=bot,
+        mongo_database=bot.gdb,
+        collection_name=DatabaseCollections.CURRENCY,
+        query={CommonFields.ID: guild_id}
+    )
+    names = dict.fromkeys(name for item in shop_stock for option in item[ShopFields.COSTS] for name in option)
+    unknown = [name for name in names if not find_currency_or_denomination(currency_config, name)[0]]
+    if unknown:
+        listed = '`, `'.join(truncate_text(name, 100) for name in unknown[:10])
+        if len(unknown) > 10:
+            listed += '`, `...'
+        raise UserFeedbackError(message_id='config-error-unknown-currency', currency=listed)
+
+    for item in shop_stock:
+        for option in item[ShopFields.COSTS]:
+            for name, amount in option.items():
+                if not 0 <= amount < math.inf:
+                    raise UserFeedbackError(
+                        message_id='config-error-amount-invalid-short',
+                        amount=truncate_text(str(amount), 100),
+                        currency=name
+                    )
+
+
 class AddCurrencyTextModal(LocaleModal):
     def __init__(self, calling_view):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
@@ -143,16 +181,7 @@ class AddCurrencyTextModal(LocaleModal):
                 collection_name=DatabaseCollections.CURRENCY,
                 query={CommonFields.ID: guild_id}
             )
-            matches = 0
-            if query:
-                for currency in query[CurrencyFields.CURRENCIES]:
-                    if currency[CommonFields.NAME].lower() == self.text_input.value.lower():
-                        matches += 1
-                    for denomination in currency[CurrencyFields.DENOMINATIONS]:
-                        if denomination[CommonFields.NAME].lower() == self.text_input.value.lower():
-                            matches += 1
-
-            if matches > 0:
+            if find_currency_or_denomination(query, self.text_input.value)[0]:
                 await interaction.response.defer(ephemeral=True, thinking=True)
                 await interaction.followup.send(
                     t(locale, 'config-error-currency-already-exists', name=self.text_input.value)
@@ -215,13 +244,14 @@ class RenameCurrencyModal(LocaleModal):
 
             if query:
                 for currency in query.get(CurrencyFields.CURRENCIES, []):
-                    if currency[CommonFields.NAME].lower() == new_name.lower():
+                    if (currency[CommonFields.NAME] != self.old_currency_name
+                            and currency_key(currency[CommonFields.NAME]) == currency_key(new_name)):
                         raise UserFeedbackError(
                             message_id='config-error-currency-name-exists',
                             name=new_name
                         )
                     for denomination in currency.get(CurrencyFields.DENOMINATIONS, []):
-                        if denomination[CommonFields.NAME].lower() == new_name.lower():
+                        if currency_key(denomination[CommonFields.NAME]) == currency_key(new_name):
                             raise UserFeedbackError(
                                 message_id='config-error-denomination-name-exists',
                                 name=new_name
@@ -285,13 +315,14 @@ class RenameDenominationModal(LocaleModal):
 
             if query:
                 for currency in query.get(CurrencyFields.CURRENCIES, []):
-                    if currency[CommonFields.NAME].lower() == new_name.lower():
+                    if currency_key(currency[CommonFields.NAME]) == currency_key(new_name):
                         raise UserFeedbackError(
                             message_id='config-error-currency-name-exists',
                             name=new_name
                         )
                     for denomination in currency.get(CurrencyFields.DENOMINATIONS, []):
-                        if denomination[CommonFields.NAME].lower() == new_name.lower():
+                        if (denomination[CommonFields.NAME] != self.old_denomination_name
+                                and currency_key(denomination[CommonFields.NAME]) == currency_key(new_name)):
                             raise UserFeedbackError(
                                 message_id='config-error-denomination-name-exists',
                                 name=new_name
@@ -359,6 +390,12 @@ class AddCurrencyDenominationModal(LocaleModal):
             bot = interaction.client
             guild_id = interaction.guild_id
             new_name = self.denomination_name_text_input.value
+            try:
+                value = parse_decimal(self.denomination_value_text_input.value)
+                if value <= 0:
+                    raise ValueError
+            except ValueError:
+                raise UserFeedbackError(message_id='player-error-enter-valid-number')
 
             query = await get_cached_data(
                 bot=bot,
@@ -367,13 +404,13 @@ class AddCurrencyDenominationModal(LocaleModal):
                 query={CommonFields.ID: guild_id}
             )
             for currency in query[CurrencyFields.CURRENCIES]:
-                if new_name.lower() == currency[CommonFields.NAME].lower():
+                if currency_key(new_name) == currency_key(currency[CommonFields.NAME]):
                     raise UserFeedbackError(
                         message_id='config-error-denomination-matches-currency',
                         existingName=currency[CommonFields.NAME]
                     )
                 for denomination in currency[CurrencyFields.DENOMINATIONS]:
-                    if new_name.lower() == denomination[CommonFields.NAME].lower():
+                    if currency_key(new_name) == currency_key(denomination[CommonFields.NAME]):
                         raise UserFeedbackError(
                             message_id='config-error-denomination-matches-denomination',
                             denominationName=denomination[CommonFields.NAME],
@@ -385,7 +422,7 @@ class AddCurrencyDenominationModal(LocaleModal):
                 None)
             if base_currency:
                 for denomination in base_currency[CurrencyFields.DENOMINATIONS]:
-                    if float(self.denomination_value_text_input.value) == denomination[CurrencyFields.VALUE]:
+                    if value == denomination[CurrencyFields.VALUE]:
                         using_name = denomination[CommonFields.NAME]
                         raise UserFeedbackError(
                             message_id='config-error-denomination-value-exists',
@@ -401,7 +438,7 @@ class AddCurrencyDenominationModal(LocaleModal):
                     update_data={
                         '$push': {f'{CurrencyFields.CURRENCIES}.$.{CurrencyFields.DENOMINATIONS}': {
                             CommonFields.NAME: new_name,
-                            CurrencyFields.VALUE: float(self.denomination_value_text_input.value)}
+                            CurrencyFields.VALUE: value}
                         }
                     }
                 )
@@ -1055,6 +1092,8 @@ class ConfigShopJSONModal(LocaleModal):
                     error=str(ve)
                 )
 
+            await validate_shop_costs(bot, guild_id, shop_data[ShopFields.SHOP_STOCK])
+
             await update_cached_data(
                 bot=bot,
                 mongo_database=bot.gdb,
@@ -1203,7 +1242,7 @@ class ShopItemModal(LocaleModal):
                         currency_name = parts[1]
 
                         try:
-                            amount = float(amount_string)
+                            amount = parse_decimal(amount_string)
                             if amount <= 0:
                                 raise ValueError
                         except ValueError:
@@ -1218,22 +1257,21 @@ class ShopItemModal(LocaleModal):
                                 max=str(DisplayLimits.MAX_CURRENCY_AMOUNT)
                             )
 
-                        currency_key = currency_name.lower()
                         currency_config = await get_cached_data(
                             bot=bot,
                             mongo_database=bot.gdb,
                             collection_name=DatabaseCollections.CURRENCY,
                             query={CommonFields.ID: guild_id}
                         )
-                        currency_config_entry = find_currency_or_denomination(currency_config, currency_key)
+                        found_name, _ = find_currency_or_denomination(currency_config, currency_name)
 
-                        if not currency_config_entry:
+                        if not found_name:
                             raise UserFeedbackError(
                                 message_id='config-error-unknown-currency',
                                 currency=currency_name
                             )
 
-                        current_options[currency_key] = amount
+                        current_options[found_name.lower()] = amount
 
                     if current_options:
                         parsed_costs.append(current_options)
@@ -1351,6 +1389,8 @@ class ConfigUpdateShopJSONModal(LocaleModal):
                     message_id='config-error-json-validation-message',
                     error=err.message
                 )
+
+            await validate_shop_costs(bot, guild_id, shop_data[ShopFields.SHOP_STOCK])
 
             await update_cached_data(
                 bot=bot,
@@ -1504,7 +1544,7 @@ class NewCharacterShopItemModal(LocaleModal):
                             currency_name = parts[1]
 
                             try:
-                                amount = float(amount_str)
+                                amount = parse_decimal(amount_str)
                                 if amount <= 0:
                                     raise ValueError
                             except ValueError:
@@ -1519,22 +1559,21 @@ class NewCharacterShopItemModal(LocaleModal):
                                     max=str(DisplayLimits.MAX_CURRENCY_AMOUNT)
                                 )
 
-                            currency_key = currency_name.lower()
                             currency_config = await get_cached_data(
                                 bot=bot,
                                 mongo_database=bot.gdb,
                                 collection_name=DatabaseCollections.CURRENCY,
                                 query={CommonFields.ID: guild_id}
                             )
-                            currency_config_entry = find_currency_or_denomination(currency_config, currency_key)
+                            found_name, _ = find_currency_or_denomination(currency_config, currency_name)
 
-                            if not currency_config_entry:
+                            if not found_name:
                                 raise UserFeedbackError(
                                     message_id='config-error-unknown-currency',
                                     currency=currency_name
                                 )
 
-                            current_option_dict[currency_key] = amount
+                            current_option_dict[found_name.lower()] = amount
 
                         if current_option_dict:
                             parsed_costs.append(current_option_dict)
@@ -1647,6 +1686,8 @@ class NewCharacterShopJSONModal(LocaleModal):
                     error=str(ve)
                 )
 
+            await validate_shop_costs(bot, guild_id, shop_data[ShopFields.SHOP_STOCK])
+
             await update_cached_data(
                 bot=bot,
                 mongo_database=bot.gdb,
@@ -1705,9 +1746,12 @@ class ConfigNewCharacterWealthModal(LocaleModal):
             bot = interaction.client
             guild_id = interaction.guild_id
 
-            if not self.amount_text_input.value.replace('.', '', 1).isdigit():
-                raise ValueError('Amount must be a number.')
-            amount = float(self.amount_text_input.value)
+            try:
+                amount = parse_decimal(self.amount_text_input.value)
+                if amount < 0:
+                    raise ValueError
+            except ValueError:
+                raise UserFeedbackError(message_id='player-error-enter-valid-number')
             if amount > DisplayLimits.MAX_CURRENCY_AMOUNT:
                 raise UserFeedbackError(
                     message_id='config-error-amount-exceeds-maximum',
@@ -2007,13 +2051,13 @@ def parse_kit_currency_input(text, currency_config):
             raise UserFeedbackError(message_id='config-error-currency-not-found-short', currency=name)
 
         try:
-            amount = float(amount_text.strip())
-            if not math.isfinite(amount) or amount <= 0:
+            amount = parse_decimal(amount_text)
+            if amount <= 0:
                 raise ValueError
         except ValueError:
             raise UserFeedbackError(message_id='config-error-currency-amount-positive', currencyName=name)
 
-        totals[base_name] = totals.get(base_name, 0.0) + amount * denomination_map[name.lower()]
+        totals[base_name] = totals.get(base_name, 0.0) + amount * denomination_map[currency_key(name)]
         if max(amount, totals[base_name]) > DisplayLimits.MAX_CURRENCY_AMOUNT:
             raise UserFeedbackError(
                 message_id='config-error-amount-exceeds-maximum',
@@ -2024,7 +2068,7 @@ def parse_kit_currency_input(text, currency_config):
         denomination_map, _ = get_denomination_map(currency_config, base_name)
         smallest_name, smallest_value = min(denomination_map.items(), key=lambda x: x[1])
         payable = sum(
-            quantity * denomination_map[name.lower()]
+            quantity * denomination_map[currency_key(name)]
             for name, quantity in split_base_amount(total, base_name, currency_config).items()
         )
         if not math.isclose(payable, total, rel_tol=1e-12, abs_tol=smallest_value * 1e-6):
@@ -2407,9 +2451,10 @@ class RoleplayRewardsModal(LocaleModal):
                     if ':' in line:
                         k, v = line.split(':', 1)
                         try:
-                            currency[k.strip().lower()] = float(v.strip())
-                            if float(v.strip()) <= 0:
+                            amount = parse_decimal(v)
+                            if amount <= 0:
                                 raise ValueError
+                            currency[k.strip().lower()] = amount
                         except ValueError:
                             raise UserFeedbackError(
                                 message_id='config-error-currency-amount-positive',

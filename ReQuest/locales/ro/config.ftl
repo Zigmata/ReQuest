@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Adaugă/Modifică recompense{"**"}
     Deschide un formular de introducere pentru a adăuga, modifica sau elimina recompensele GM.
 
-    > Recompensele configurate sunt pe bază de quest. De fiecare dată când un Game Master finalizează un quest, va
-    primi recompensele configurate mai jos pe personajul său activ.
+    > Recompensele configurate sunt pe bază de quest. De fiecare dată când un Game Master finalizează un quest, va primi recompensele configurate mai jos pe personajul său activ.
 config-msg-no-rewards = Nicio recompensă configurată.
 config-label-gm-experience = {"**"}Experiență:{"**"} { $xp }
 config-label-gm-items = {"**"}Obiecte:{"**"}
@@ -726,10 +725,8 @@ config-desc-currency-info =
     - Adăugarea unei denominații necesită specificarea unui nume și a unei valori relative la moneda de bază.
     {"```"}Exemplu: Aurul primește două denominații: argint (valoare de 0.1) și cupru (valoare de 0.01).{"```"}
     - Orice tranzacții care implică o monedă de bază sau denominațiile sale le vor converti automat.
-    {"```"}Exemplu: Un jucător are 10 aur și cheltuiește 3 cupru. Noul său sold va afișa automat
-    9 aur, 9 argint și 7 cupru.{"```"}
-    - Monedele afișate ca întreg vor arăta fiecare denominație, în timp ce monedele afișate ca zecimal
-    vor arăta doar ca moneda de bază.
+    {"```"}Exemplu: Un jucător are 10 aur și cheltuiește 3 cupru. Noul său sold va afișa automat 9 aur, 9 argint și 7 cupru.{"```"}
+    - Monedele afișate ca întreg vor arăta fiecare denominație, în timp ce monedele afișate ca zecimal vor arăta doar ca moneda de bază.
     {"```"}Exemplu: Jucătorul de mai sus cu afișarea zecimală activată va fi arătat ca 9.97 aur.{"```"}
 config-btn-toggle-display-current = Comută afișarea (Curent: { $type })
 config-msg-no-denominations = Nicio denominație configurată.

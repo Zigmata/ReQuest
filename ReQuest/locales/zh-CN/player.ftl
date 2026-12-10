@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# 下次奖励可用时间：{ $time }（{ $relat
 # Trade errors
 player-error-trade-no-characters = 您尝试交易的玩家没有角色！
 player-error-trade-no-active = 您尝试交易的玩家在此服务器上没有活跃角色！
+player-error-trade-self = 您不能与自己交易。
 
 # Spend currency embed
 player-embed-title-spend = 玩家交易报告

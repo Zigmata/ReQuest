@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Ajouter/Modifier les récompenses{"**"}
     Ouvre une fenêtre de saisie pour ajouter, modifier ou supprimer les récompenses GM.
 
-    > Les récompenses configurées sont sur une base par quête. Chaque fois qu'un Game Master termine une quête, il
-    recevra les récompenses configurées ci-dessous sur son personnage actif.
+    > Les récompenses configurées sont sur une base par quête. Chaque fois qu'un Game Master termine une quête, il recevra les récompenses configurées ci-dessous sur son personnage actif.
 config-msg-no-rewards = Aucune récompense configurée.
 config-label-gm-experience = {"**"}Expérience :{"**"} { $xp }
 config-label-gm-items = {"**"}Objets :{"**"}
@@ -726,10 +725,8 @@ config-desc-currency-info =
     - L'ajout d'une dénomination nécessite de spécifier un nom et une valeur relative à la monnaie de base.
     {"```"}Exemple : L'or reçoit deux dénominations : argent (valeur de 0.1) et cuivre (valeur de 0.01).{"```"}
     - Toute transaction impliquant une monnaie de base ou ses dénominations les convertira automatiquement.
-    {"```"}Exemple : Un joueur a 10 or et dépense 3 cuivre. Son nouveau solde affichera automatiquement
-    9 or, 9 argent et 7 cuivre.{"```"}
-    - Les monnaies affichées en entier montreront chaque dénomination, tandis que les monnaies affichées en décimal
-    afficheront uniquement la monnaie de base.
+    {"```"}Exemple : Un joueur a 10 or et dépense 3 cuivre. Son nouveau solde affichera automatiquement 9 or, 9 argent et 7 cuivre.{"```"}
+    - Les monnaies affichées en entier montreront chaque dénomination, tandis que les monnaies affichées en décimal afficheront uniquement la monnaie de base.
     {"```"}Exemple : Le joueur ci-dessus avec l'affichage décimal activé affichera 9.97 or.{"```"}
 config-btn-toggle-display-current = Basculer l'affichage (Actuel : { $type })
 config-msg-no-denominations = Aucune dénomination configurée.

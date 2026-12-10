@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# Következő jutalom elérhető: { $time } ({ $r
 # Trade errors
 player-error-trade-no-characters = A játékosnak, akivel kereskedni próbálsz, nincsenek karakterei!
 player-error-trade-no-active = A játékosnak, akivel kereskedni próbálsz, nincs aktív karaktere ezen a szerveren!
+player-error-trade-self = Nem kereskedhetsz saját magaddal.
 
 # Spend currency embed
 player-embed-title-spend = Játékos tranzakciós jelentés

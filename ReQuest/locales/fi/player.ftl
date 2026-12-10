@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# Seuraava palkinto saatavilla { $time } ({ $rela
 # Trade errors
 player-error-trade-no-characters = Pelaajalla, jonka kanssa yrität vaihtaa, ei ole hahmoja!
 player-error-trade-no-active = Pelaajalla, jonka kanssa yrität vaihtaa, ei ole aktiivista hahmoa tällä palvelimella!
+player-error-trade-self = Et voi käydä vaihtokauppaa itsesi kanssa.
 
 # Spend currency embed
 player-embed-title-spend = Pelaajan tapahtumaraportti

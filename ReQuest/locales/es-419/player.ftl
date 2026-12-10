@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# Próxima recompensa disponible el { $time } ({ 
 # Errores de intercambio
 player-error-trade-no-characters = ¡El jugador con el que intentas intercambiar no tiene personajes!
 player-error-trade-no-active = ¡El jugador con el que intentas intercambiar no tiene un personaje activo en este servidor!
+player-error-trade-self = No puedes intercambiar contigo mismo.
 
 # Embed de gastar moneda
 player-embed-title-spend = Informe de Transacción de Jugador

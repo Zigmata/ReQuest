@@ -10,9 +10,11 @@ from ReQuest.utilities.exceptions import UserFeedbackError
 logger = logging.getLogger(__name__)
 
 __all__ = [
+    'add_list_fields',
     'attempt_delete',
     'check_role_hierarchy',
     'edit_or_resend',
+    'group_lines',
     'strip_id',
     'truncate_text',
     'escape_markdown',
@@ -253,6 +255,50 @@ def truncate_text(text: str, max_length: int) -> str:
     if len(text) <= max_length:
         return text
     return text[:max_length - 3] + '...'
+
+
+def group_lines(lines: list[str], max_length: int) -> list[str]:
+    """
+    Joins lines into as few newline-separated blocks as possible, keeping the lines in order and whole.
+
+    :param lines: The lines to join, each no longer than max_length
+    :param max_length: The maximum length of each block
+
+    :return: A list of blocks, or an empty list if there are no lines
+    """
+    blocks = []
+    for line in lines:
+        if blocks and len(blocks[-1]) + 1 + len(line) <= max_length:
+            blocks[-1] += f'\n{line}'
+        else:
+            blocks.append(line)
+    return blocks
+
+
+def add_list_fields(embed: discord.Embed, name: str, lines: list[str], empty_text: str, inline: bool = False,
+                    max_fields: int = 4) -> None:
+    """
+    Adds a list to an embed, continuing into further fields when it is too long for one. A list too long for
+    max_fields is cut off after the last line that fits, and ends with '...'.
+
+    :param embed: The embed to add the list to
+    :param name: The name of the first field; any further fields are unnamed
+    :param lines: The lines of the list
+    :param empty_text: The text to show if there are no lines
+    :param inline: Whether the fields are displayed inline
+    :param max_fields: The maximum number of fields to add
+    """
+    from ReQuest.utilities.constants import DiscordLimits
+
+    marker = '\n...'
+    limit = DiscordLimits.EMBED_FIELD_VALUE - len(marker)
+    blocks = group_lines([truncate_text(line, limit) for line in lines], limit) or [empty_text]
+    if len(blocks) > max_fields:
+        blocks = blocks[:max_fields]
+        blocks[-1] += marker
+    for index, block in enumerate(blocks):
+        field_name = name[:DiscordLimits.EMBED_FIELD_NAME] if index == 0 else '\u200b'
+        embed.add_field(name=field_name, value=block, inline=inline)
 
 
 def escape_markdown(text: str) -> str:

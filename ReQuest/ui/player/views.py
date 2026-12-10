@@ -26,17 +26,19 @@ from ReQuest.utilities.constants import (
 from ReQuest.utilities.checks import is_gm_or_mod
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
 from ReQuest.utilities.character import build_starting_currency, update_character_inventory
-from ReQuest.utilities.containers import get_containers_sorted, get_container_name, get_container_items
+from ReQuest.utilities.containers import (
+    get_containers_sorted, get_container_name, get_container_items, merge_item_names
+)
 from ReQuest.utilities.currency import (
     find_currency_or_denomination, format_currency_display, format_price_string, consolidate_currency_totals,
-    check_sufficient_funds, get_denomination_map, format_consolidated_totals, format_complex_cost
+    check_sufficient_funds, currency_key, get_denomination_map, format_consolidated_totals, format_complex_cost
 )
 from ReQuest.utilities.db_cache import (
     get_cached_data, update_cached_data, build_cache_key, delete_cached_data, decode_mongo_key, get_xp_config,
     run_in_transaction
 )
 from ReQuest.utilities.discord_utils import (
-    setup_view, strip_id, edit_or_resend, escape_markdown, truncate_text, attempt_delete
+    add_list_fields, setup_view, strip_id, edit_or_resend, escape_markdown, truncate_text, attempt_delete
 )
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
 
@@ -1633,10 +1635,10 @@ class StaticKitConfirmView(LocaleLayoutView):
             await log_exception(e, interaction)
 
     async def submit(self, interaction):
-        items = {
-            item[CommonFields.NAME]: item[CommonFields.QUANTITY]
-            for item in self.kit_data.get(CommonFields.ITEMS, [])
-        }
+        items = {}
+        for item in self.kit_data.get(CommonFields.ITEMS, []):
+            name = item[CommonFields.NAME]
+            items[name] = items.get(name, 0) + int(item[CommonFields.QUANTITY])
         currency = {decode_mongo_key(k): v for k, v in self.kit_data.get(CharacterFields.CURRENCY, {}).items()}
         await _handle_submission(interaction, self.pending_character, items, currency)
 
@@ -1892,6 +1894,12 @@ class NewCharacterCartView(LocaleLayoutView):
                 wallet[starting_wealth.get(CharacterFields.CURRENCY)] = starting_wealth.get(CommonFields.AMOUNT, 0)
 
             for base_currency, amount in consolidated_costs.items():
+                if not find_currency_or_denomination(self.shop_view.currency_config, base_currency)[0]:
+                    self.can_afford = False
+                    warnings.append(
+                        t(locale, 'error-currency-not-configured', currencyName=titlecase(base_currency))
+                    )
+                    continue
                 is_ok, _ = check_sufficient_funds(
                     wallet, self.shop_view.currency_config, base_currency, amount, locale=locale
                 )
@@ -1908,9 +1916,9 @@ class NewCharacterCartView(LocaleLayoutView):
                 starting_amount = starting_wealth.get(CommonFields.AMOUNT, 0)
 
                 denomination_map, base = get_denomination_map(self.shop_view.currency_config, starting_currency)
-                value_in_base = starting_amount * denomination_map.get(starting_currency.lower(), 1)
+                value_in_base = starting_amount * denomination_map.get(currency_key(starting_currency), 1)
 
-                total_cost_in_base = consolidated_costs.get(base.lower(), 0)
+                total_cost_in_base = consolidated_costs.get(currency_key(base), 0)
 
                 remaining_in_base = value_in_base - total_cost_in_base
 
@@ -2254,7 +2262,8 @@ class ApprovalPostView(LocaleLayoutView):
                     CommonFields.NAME, claimed.get(ApprovalFields.CHARACTER_NAME)
                 )
 
-                inventory = {titlecase(k): int(v) for k, v in claimed.get(ApprovalFields.ITEMS, {}).items()}
+                claimed_items = merge_item_names(claimed.get(ApprovalFields.ITEMS, {}))
+                inventory = {titlecase(k): v for k, v in claimed_items.items()}
                 currency_config = await get_cached_data(
                     bot=bot,
                     mongo_database=bot.gdb,
@@ -2654,7 +2663,7 @@ async def _handle_submission(interaction, pending_character, items, currency):
         else:
             await interaction.response.defer()
 
-            starting_inventory = {titlecase(k): int(v) for k, v in items.items()}
+            starting_inventory = {titlecase(k): v for k, v in merge_item_names(items).items()}
             starting_currency = build_starting_currency(currency, currency_config)
 
             await update_cached_data(
@@ -2702,15 +2711,15 @@ async def _handle_submission(interaction, pending_character, items, currency):
                 quantity_label = f'{quantity}x ' if quantity > 1 else ''
                 added_items_summary.append(f'{quantity_label}{escape_markdown(titlecase(name))}')
 
-            report_embed.add_field(
-                name=t(locale, 'player-embed-field-items-received'),
-                value='\n'.join(added_items_summary) or t(locale, 'common-label-none'), inline=False
+            add_list_fields(
+                report_embed, t(locale, 'player-embed-field-items-received'), added_items_summary,
+                empty_text=t(locale, 'common-label-none')
             )
 
             currency_labels = format_consolidated_totals(currency, currency_config)
-            report_embed.add_field(
-                name=t(locale, 'player-embed-field-currency-received-label'),
-                value='\n'.join(currency_labels) or t(locale, 'common-label-none'), inline=False
+            add_list_fields(
+                report_embed, t(locale, 'player-embed-field-currency-received-label'), currency_labels,
+                empty_text=t(locale, 'common-label-none'), max_fields=1
             )
 
             report_embed.set_footer(text=t(

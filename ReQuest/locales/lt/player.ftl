@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# Kitas atlygis bus pasiekiamas { $time } ({ $rel
 # Trade errors
 player-error-trade-no-characters = Žaidėjas, su kuriuo bandote prekiauti, neturi veikėjų!
 player-error-trade-no-active = Žaidėjas, su kuriuo bandote prekiauti, neturi aktyvaus veikėjo šiame serveryje!
+player-error-trade-self = Negalite prekiauti su savimi.
 
 # Spend currency embed
 player-embed-title-spend = Žaidėjo sandorio ataskaita

@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# Neste belønning tilgjengelig { $time } ({ $rel
 # Trade errors
 player-error-trade-no-characters = Spilleren du prøver å bytte med har ingen karakterer!
 player-error-trade-no-active = Spilleren du prøver å bytte med har ingen aktiv karakter på denne serveren!
+player-error-trade-self = Du kan ikke bytte med deg selv.
 
 # Spend currency embed
 player-embed-title-spend = Spillertransaksjonsrapport

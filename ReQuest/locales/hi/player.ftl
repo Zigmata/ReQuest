@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# अगला पुरस्कार { $time }
 # Trade errors
 player-error-trade-no-characters = जिस खिलाड़ी के साथ आप व्यापार करने का प्रयास कर रहे हैं उसका कोई चरित्र नहीं है!
 player-error-trade-no-active = जिस खिलाड़ी के साथ आप व्यापार करने का प्रयास कर रहे हैं उसका इस सर्वर पर कोई सक्रिय चरित्र नहीं है!
+player-error-trade-self = आप स्वयं के साथ व्यापार नहीं कर सकते।
 
 # Spend currency embed
 player-embed-title-spend = खिलाड़ी लेन-देन रिपोर्ट

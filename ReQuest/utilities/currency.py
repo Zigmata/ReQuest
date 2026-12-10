@@ -1,5 +1,8 @@
 import logging
+import math
+import re
 import traceback
+import unicodedata
 from typing import Tuple
 
 from titlecase import titlecase
@@ -9,6 +12,8 @@ from ReQuest.utilities.constants import CurrencyFields, CommonFields
 logger = logging.getLogger(__name__)
 
 __all__ = [
+    'parse_decimal',
+    'currency_key',
     'find_currency_or_denomination',
     'normalize_currency_keys',
     'format_currency_display',
@@ -24,6 +29,42 @@ __all__ = [
     'format_complex_cost',
 ]
 
+DECIMAL_PATTERN = re.compile(r'[+-]?(\d+([.,]\d*)?|[.,]\d+)(e[+-]?\d+)?', re.IGNORECASE)
+THOUSANDS_PATTERN = re.compile(r'[+-]?0*[1-9]\d{0,2},\d{3}(e[+-]?\d+)?', re.IGNORECASE)
+APOSTROPHES = str.maketrans(dict.fromkeys('\u2018\u2019\u201b\u2032\u02b9\u02bb\u02bc\u00b4`\uff07', "'"))
+
+
+def parse_decimal(text: str) -> float:
+    """
+    Parses a number typed by a user, accepting either a dot or a comma as the decimal separator. A comma that could
+    be a thousands separator, as in '1,000', is rejected because its meaning is unclear.
+
+    :param text: The text to parse
+
+    :return: The parsed number, which may be zero or negative
+
+    :raises ValueError: If the text is not a finite number, or is ambiguous
+    """
+    text = text.strip()
+    if not DECIMAL_PATTERN.fullmatch(text) or THOUSANDS_PATTERN.fullmatch(text):
+        raise ValueError(f'Invalid number: {text}')
+    number = float(text.replace(',', '.'))
+    if not math.isfinite(number):
+        raise ValueError(f'Invalid number: {text}')
+    return number
+
+
+def currency_key(name: str) -> str:
+    """
+    Builds the key used to compare currency and denomination names. Names that differ only by letter case, apostrophe
+    style, or the way their accents are encoded share the same key. A missing accent still makes a different name.
+
+    :param name: The name of the currency or denomination
+
+    :return: The key for the name
+    """
+    return unicodedata.normalize('NFC', name.lower()).translate(APOSTROPHES)
+
 
 def find_currency_or_denomination(currency_def_query, search_name) -> Tuple[str | None, str | None]:
     """
@@ -38,19 +79,26 @@ def find_currency_or_denomination(currency_def_query, search_name) -> Tuple[str 
     """
     if not currency_def_query:
         return None, None
-    search_name = search_name.lower()
+    search_key = currency_key(search_name)
     for currency in currency_def_query[CurrencyFields.CURRENCIES]:
-        if currency[CommonFields.NAME].lower() == search_name:
+        if currency_key(currency[CommonFields.NAME]) == search_key:
             return currency[CommonFields.NAME], currency[CommonFields.NAME]
         if CurrencyFields.DENOMINATIONS in currency:
             for denomination in currency[CurrencyFields.DENOMINATIONS]:
-                if denomination[CommonFields.NAME].lower() == search_name:
+                if currency_key(denomination[CommonFields.NAME]) == search_key:
                     return denomination[CommonFields.NAME], currency[CommonFields.NAME]
     return None, None
 
 
 def normalize_currency_keys(currency_dict):
-    return {k.lower(): v for k, v in currency_dict.items()}
+    """
+    Re-keys a dict of currency amounts by ``currency_key``, adding together entries that share a key.
+    """
+    normalized = {}
+    for name, amount in currency_dict.items():
+        key = currency_key(name)
+        normalized[key] = normalized.get(key, 0) + amount
+    return normalized
 
 
 def format_currency_display(player_currency: dict, currency_config: dict) -> list[str]:
@@ -110,7 +158,7 @@ def get_denomination_map(currency_config: dict, currency_name: str) -> Tuple[dic
     :param currency_name: The name of the currency or denomination to look up
 
     :return: A tuple containing:
-             - A dict mapping denomination names (lowercase) to their float values, or None if not found
+             - A dict mapping denomination keys (see ``currency_key``) to their float values, or None if not found
              - The parent currency name, or None if not found
     """
     if not currency_config or CurrencyFields.CURRENCIES not in currency_config:
@@ -123,16 +171,16 @@ def get_denomination_map(currency_config: dict, currency_name: str) -> Tuple[dic
 
     parent_currency_config = next(
         (currency for currency in currency_config[CurrencyFields.CURRENCIES]
-         if currency[CommonFields.NAME].lower() == parent_name.lower()),
+         if currency[CommonFields.NAME] == parent_name),
         None
     )
 
     if not parent_currency_config:
         return None, None
 
-    denomination_map = {parent_name.lower(): 1.0}
+    denomination_map = {currency_key(parent_name): 1.0}
     for denom in parent_currency_config.get(CurrencyFields.DENOMINATIONS, []):
-        denomination_map[denom[CommonFields.NAME].lower()] = float(denom[CurrencyFields.VALUE])
+        denomination_map[currency_key(denom[CommonFields.NAME])] = float(denom[CurrencyFields.VALUE])
 
     return denomination_map, parent_name
 
@@ -161,13 +209,13 @@ def check_sufficient_funds(player_currency: dict, currency_config: dict, cost_cu
         if cost_amount <= 0:
             return True, "OK"
 
-        denomination_map, _ = get_denomination_map(currency_config, cost_currency_name.lower())
+        denomination_map, _ = get_denomination_map(currency_config, cost_currency_name)
 
         if not denomination_map:
             return False, t(locale, 'error-currency-not-configured', currencyName=cost_currency_name)
 
-        cost_name_lower = cost_currency_name.lower()
-        if cost_name_lower not in denomination_map:
+        cost_key = currency_key(cost_currency_name)
+        if cost_key not in denomination_map:
             return False, t(locale, 'error-cost-currency-system-mismatch', currencyName=cost_currency_name)
 
         min_value = min(denomination_map.values())
@@ -181,7 +229,7 @@ def check_sufficient_funds(player_currency: dict, currency_config: dict, cost_cu
             player_qty = norm_player_currency.get(denom_name_lower, 0)
             player_total_value += player_qty * (denom_value / min_value)
 
-        cost_denom_value = denomination_map[cost_name_lower]
+        cost_denom_value = denomination_map[cost_key]
         cost_total_value = cost_amount * (cost_denom_value / min_value)
 
         tolerance = 1e-9
@@ -207,7 +255,7 @@ def get_base_currency_info(currency_config: dict, currency_name: str):
     - Tuple[str | None, float, bool]: A tuple containing the base currency name (or None if not found),
       the multiplier to convert to base currency, and a boolean indicating if it's a double currency.
     """
-    normalized_name = currency_name.lower()
+    normalized_name = currency_key(currency_name)
     is_currency, parent_name = find_currency_or_denomination(currency_config, normalized_name)
 
     if not is_currency:
@@ -218,7 +266,7 @@ def get_base_currency_info(currency_config: dict, currency_name: str):
 
     is_double = False
     for currency in currency_config.get(CurrencyFields.CURRENCIES, []):
-        if currency[CommonFields.NAME].lower() == base_name.lower():
+        if currency[CommonFields.NAME] == base_name:
             is_double = currency.get(CurrencyFields.IS_DOUBLE, False)
             break
 
@@ -231,10 +279,10 @@ def make_change(total_in_lowest: float, denomination_map: dict, is_double: bool)
     denomination for decimal currencies, and dropped for whole-number currencies.
 
     :param total_in_lowest: The total amount, measured in units of the smallest denomination
-    :param denomination_map: A dict mapping denomination names (lowercase) to their values
+    :param denomination_map: A dict mapping denomination keys (see ``currency_key``) to their values
     :param is_double: Whether the currency is displayed as a decimal
 
-    :return: A dict mapping denomination names (lowercase) to their non-zero quantities
+    :return: A dict mapping denomination keys (see ``currency_key``) to their non-zero quantities
     """
     precision = 6
     tolerance = 1e-6
@@ -282,13 +330,14 @@ def split_base_amount(amount: float, currency_name: str, currency_config: dict |
 def consolidate_currency_totals(raw_totals: dict, currency_config: dict) -> dict:
     """
     Consolidates raw currency totals into base currencies, or in other words, makes change so that a given currency
-    is represented by the fewest amount of coins/denominations.
+    is represented by the fewest amount of coins/denominations. Totals of zero are left out.
 
     :param raw_totals: A dict mapping currency/denomination names to their total amounts
     :param currency_config: The server's currency config dict
 
     :return: A dict mapping base currency names to their consolidated total amounts
     """
+    raw_totals = {name: amount for name, amount in raw_totals.items() if amount}
     if not currency_config:
         return raw_totals
 
@@ -298,7 +347,7 @@ def consolidate_currency_totals(raw_totals: dict, currency_config: dict) -> dict
         base_name, multiplier, _ = get_base_currency_info(currency_config, currency_name)
 
         if base_name:
-            base_key = base_name.lower()
+            base_key = currency_key(base_name)
             total_value_in_base = amount * multiplier
             consolidated[base_key] = consolidated.get(base_key, 0.0) + total_value_in_base
         else:
@@ -322,7 +371,7 @@ def format_consolidated_totals(base_totals: dict, currency_config: dict) -> list
         curr_conf = None
         if currency_config:
             for c in currency_config.get(CurrencyFields.CURRENCIES, []):
-                if c[CommonFields.NAME].lower() == base_name.lower():
+                if currency_key(c[CommonFields.NAME]) == currency_key(base_name):
                     curr_conf = c
                     break
 
@@ -401,7 +450,8 @@ def format_price_string(amount, currency_name, currency_config) -> str:
 
 def format_complex_cost(costs: list, currency_config: dict, locale: str | None = None) -> str:
     """
-    Formats a list of complex costs into a readable string.
+    Formats a list of complex costs into a readable string. Amounts of zero are left out, and an option with nothing
+    left to pay is shown as free.
 
     :param costs: A list of cost dictionaries, e.g. [{'gold': 10}, {'reputation': 50}]
     :param currency_config: The server's currency config dict
@@ -421,11 +471,8 @@ def format_complex_cost(costs: list, currency_config: dict, locale: str | None =
     for option in costs:
         component_strings = []
         for currency_name, amount in option.items():
-            component_strings.append(format_price_string(amount, currency_name, currency_config))
-        if component_strings:
-            option_strings.append(' + '.join(component_strings))
-
-    if not option_strings:
-        return t(locale, 'common-label-free')
+            if amount:
+                component_strings.append(format_price_string(amount, currency_name, currency_config))
+        option_strings.append(' + '.join(component_strings) or t(locale, 'common-label-free'))
 
     return ' OR\n'.join(option_strings)

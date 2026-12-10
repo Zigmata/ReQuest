@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# Nächste Belohnung verfügbar am { $time } ({ $
 # Handelsfehler
 player-error-trade-no-characters = Der Spieler, mit dem Sie handeln möchten, hat keine Charaktere!
 player-error-trade-no-active = Der Spieler, mit dem Sie handeln möchten, hat keinen aktiven Charakter auf diesem Server!
+player-error-trade-self = Sie können nicht mit sich selbst handeln.
 
 # Währung-ausgeben-Einbettung
 player-embed-title-spend = Spieler-Transaktionsbericht

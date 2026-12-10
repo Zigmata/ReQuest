@@ -11,12 +11,12 @@ from ReQuest.utilities.constants import (QuestFields, QuestStatus, ConfigFields,
                                          DiscordLimits)
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
 from ReQuest.utilities.character import update_character_inventory, update_character_experience
-from ReQuest.utilities.currency import find_currency_or_denomination, get_denomination_map
+from ReQuest.utilities.currency import currency_key, find_currency_or_denomination, get_denomination_map, parse_decimal
 from ReQuest.utilities.db_cache import (
     update_cached_data, get_cached_data, build_cache_key, invalidate_quest_list_cache
 )
 from ReQuest.utilities.discord_utils import (
-    setup_view, strip_id, escape_markdown, is_valid_image_url, merge_pending_quest_edits
+    setup_view, strip_id, escape_markdown, group_lines, is_valid_image_url, merge_pending_quest_edits, truncate_text
 )
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
 
@@ -566,12 +566,16 @@ class ModPlayerModal(LocaleModal):
 
             if self.inventory_text_input.value:
                 for item_line in self.inventory_text_input.value.strip().split('\n'):
+                    if not item_line.strip():
+                        continue
                     try:
                         item_name_str, quantity_str = item_line.split(':', 1)
                         item_name = item_name_str.strip()
-                        quantity = float(quantity_str.strip())
+                        if not item_name:
+                            raise ValueError
+                        quantity = parse_decimal(quantity_str)
                     except ValueError:
-                        continue
+                        raise UserFeedbackError(message_id='gm-error-invalid-item-format', item=item_line.strip())
 
                     is_currency, parent_name = None, None
                     if currency_config:
@@ -584,12 +588,14 @@ class ModPlayerModal(LocaleModal):
                                                                int(quantity))
                             continue
 
-                        item_value_in_base = denomination_map[item_name.lower()]
+                        item_value_in_base = denomination_map[currency_key(item_name)]
                         total_value_to_add = quantity * item_value_in_base
 
                         currency_changes[parent_name] = currency_changes.get(parent_name, 0.0) + total_value_to_add
 
                     else:
+                        if not quantity.is_integer():
+                            raise UserFeedbackError(message_id='gm-error-invalid-item-format', item=item_line.strip())
                         item_changes[item_name.lower()] = (item_changes.get(item_name.lower(), 0) +
                                                            int(quantity))
 
@@ -614,44 +620,52 @@ class ModPlayerModal(LocaleModal):
                 f'Recipient: {self.member.mention} as `{self.character_data[CommonFields.NAME]}`'
             )
 
-            def build_mod_embed(loc):
-                embed = discord.Embed(
-                    title=t(loc, 'gm-embed-title-mod-report'),
-                    description=description,
-                    type='rich'
-                )
+            def format_change(name, value):
+                return f'- **{escape_markdown(truncate_text(name, DiscordLimits.EMBED_FIELD_NAME))}**: {value}'
+
+            def build_mod_embeds(loc):
+                lines = []
                 if self.xp_enabled and xp:
-                    embed.add_field(name=t(loc, 'gm-embed-field-experience'), value=xp)
+                    lines.append(format_change(t(loc, 'gm-embed-field-experience'), xp))
                 for cn, tv in currency_changes.items():
                     if tv == 0:
                         continue
                     dv = f"{tv:.2f}" if isinstance(tv, float) and tv % 1 != 0 else str(tv)
-                    embed.add_field(name=escape_markdown(titlecase(cn)), value=dv)
+                    lines.append(format_change(titlecase(cn), dv))
                 for itn, qty in item_changes.items():
                     if qty == 0:
                         continue
-                    embed.add_field(name=escape_markdown(titlecase(itn)), value=int(qty))
-                embed.set_footer(text=t(loc, 'common-embed-footer-transaction-id', transactionId=transaction_id))
-                return embed
+                    lines.append(format_change(titlecase(itn), int(qty)))
+
+                header = f'{description}\n\n'
+                blocks = group_lines(lines, DiscordLimits.EMBED_DESCRIPTION - len(header)) or ['']
+                embeds = []
+                for block in blocks:
+                    embed = discord.Embed(
+                        title=t(loc, 'gm-embed-title-mod-report'),
+                        description=f'{header}{block}'.strip(),
+                        type='rich'
+                    )
+                    embed.set_footer(
+                        text=t(loc, 'common-embed-footer-transaction-id', transactionId=transaction_id)
+                    )
+                    embeds.append(embed)
+                return embeds
 
             caller_locale = await resolve_locale(interaction)
             guild_locale = await resolve_locale(bot=bot, guild_id=guild_id)
 
-            caller_embed = build_mod_embed(caller_locale)
-            await interaction.followup.send(embed=caller_embed, ephemeral=True)
+            for embed in build_mod_embeds(caller_locale):
+                await interaction.followup.send(embed=embed, ephemeral=True)
 
             if log_channel:
-                if guild_locale != caller_locale:
-                    await log_channel.send(embed=build_mod_embed(guild_locale))
-                else:
-                    await log_channel.send(embed=caller_embed)
+                for embed in build_mod_embeds(guild_locale):
+                    await log_channel.send(embed=embed)
 
             try:
                 member_locale = await resolve_locale(bot=bot, user_id=self.member.id, guild_id=guild_id)
-                if member_locale != caller_locale:
-                    await self.member.send(embed=build_mod_embed(member_locale))
-                else:
-                    await self.member.send(embed=caller_embed)
+                for embed in build_mod_embeds(member_locale):
+                    await self.member.send(embed=embed)
             except discord.errors.Forbidden as e:
                 logger.warning(f'Could not send DM to {self.member} regarding GM modification: {e}')
         except Exception as e:

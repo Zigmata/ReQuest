@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}添加/修改奖励{"**"}
     打开输入窗口以添加、修改或移除 GM 奖励。
 
-    > 配置的奖励以每个 Quest 为单位。每次 GM 完成一个 Quest 时，他们将在其活跃角色上
-    获得下方配置的奖励。
+    > 配置的奖励以每个 Quest 为单位。每次 GM 完成一个 Quest 时，他们将在其活跃角色上获得下方配置的奖励。
 config-msg-no-rewards = 未配置奖励。
 config-label-gm-experience = {"**"}经验值：{"**"} { $xp }
 config-label-gm-items = {"**"}物品：{"**"}
@@ -726,8 +725,7 @@ config-desc-currency-info =
     - 添加面额需要指定名称和相对于基础货币的数值。
     {"```"}示例：给 Gold 添加两个面额：silver（数值 0.1）和 copper（数值 0.01）。{"```"}
     - 涉及基础货币或其面额的任何交易都会自动进行换算。
-    {"```"}示例：一位玩家有 10 gold，花费了 3 copper。他的新余额将自动显示为
-    9 gold、9 silver 和 7 copper。{"```"}
+    {"```"}示例：一位玩家有 10 gold，花费了 3 copper。他的新余额将自动显示为 9 gold、9 silver 和 7 copper。{"```"}
     - 显示为整数的货币将显示每个面额，而显示为小数的货币将仅显示基础货币。
     {"```"}示例：上述玩家启用小数显示后将显示为 9.97 gold。{"```"}
 config-btn-toggle-display-current = 切换显示方式（当前：{ $type }）

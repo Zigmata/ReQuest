@@ -644,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Dodaj/Izmijeni nagrade{"**"}
     Otvara modalni unos za dodavanje, izmjenu ili uklanjanje GM nagrada.
 
-    > Konfigurirane nagrade su po questu. Svaki put kada Voditelj igre dovrši quest,
-    primit će nagrade konfigurirane u nastavku na svog aktivnog lika.
+    > Konfigurirane nagrade su po questu. Svaki put kada Voditelj igre dovrši quest, primit će nagrade konfigurirane u nastavku na svog aktivnog lika.
 config-msg-no-rewards = Nagrade nisu konfigurirane.
 config-label-gm-experience = {"**"}Iskustvo:{"**"} { $xp }
 config-label-gm-items = {"**"}Predmeti:{"**"}
@@ -726,10 +725,8 @@ config-desc-currency-info =
     - Dodavanje apoena zahtijeva navođenje naziva i vrijednosti u odnosu na osnovnu valutu.
     {"```"}Primjer: Zlato ima dva apoena: srebro (vrijednost 0.1) i bakar (vrijednost 0.01).{"```"}
     - Sve transakcije koje uključuju osnovnu valutu ili njezine apoene automatski će ih pretvoriti.
-    {"```"}Primjer: Igrač ima 10 zlata i troši 3 bakra. Njihov novi saldo će se automatski prikazati
-    kao 9 zlata, 9 srebra i 7 bakra.{"```"}
-    - Valute prikazane kao cijeli broj prikazuju svaki apoen, dok se valute prikazane kao decimalni broj
-    prikazuju samo kao osnovna valuta.
+    {"```"}Primjer: Igrač ima 10 zlata i troši 3 bakra. Njihov novi saldo će se automatski prikazati kao 9 zlata, 9 srebra i 7 bakra.{"```"}
+    - Valute prikazane kao cijeli broj prikazuju svaki apoen, dok se valute prikazane kao decimalni broj prikazuju samo kao osnovna valuta.
     {"```"}Primjer: Gore navedeni igrač s omogućenim decimalnim prikazom prikazat će se kao 9.97 zlata.{"```"}
 config-btn-toggle-display-current = Promijeni prikaz (Trenutno: { $type })
 config-msg-no-denominations = Apoeni nisu konfigurirani.

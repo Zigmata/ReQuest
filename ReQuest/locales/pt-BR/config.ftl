@@ -725,10 +725,8 @@ config-desc-currency-info =
     - Adicionar uma denominação requer especificar um nome e um valor relativo à moeda base.
     {"```"}Exemplo: Ouro recebe duas denominações: prata (valor de 0,1) e cobre (valor de 0,01).{"```"}
     - Quaisquer transações envolvendo uma moeda base ou suas denominações serão convertidas automaticamente.
-    {"```"}Exemplo: Um jogador tem 10 ouro e gasta 3 cobre. Seu novo saldo exibirá automaticamente
-    9 ouro, 9 prata e 7 cobre.{"```"}
-    - Moedas exibidas como inteiro mostrarão cada denominação, enquanto moedas exibidas como decimal
-    mostrarão apenas a moeda base.
+    {"```"}Exemplo: Um jogador tem 10 ouro e gasta 3 cobre. Seu novo saldo exibirá automaticamente 9 ouro, 9 prata e 7 cobre.{"```"}
+    - Moedas exibidas como inteiro mostrarão cada denominação, enquanto moedas exibidas como decimal mostrarão apenas a moeda base.
     {"```"}Exemplo: O jogador acima com exibição decimal habilitada aparecerá como 9,97 ouro.{"```"}
 config-btn-toggle-display-current = Alternar Exibição (Atual: { $type })
 config-msg-no-denominations = Nenhuma denominação configurada.

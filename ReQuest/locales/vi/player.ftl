@@ -266,6 +266,7 @@ player-rp-reward-next-reset = -# Phần thưởng tiếp theo khả dụng vào 
 # Trade errors
 player-error-trade-no-characters = Người chơi bạn muốn giao dịch không có nhân vật nào!
 player-error-trade-no-active = Người chơi bạn muốn giao dịch không có nhân vật đang hoạt động trên máy chủ này!
+player-error-trade-self = Bạn không thể giao dịch với chính mình.
 
 # Spend currency embed
 player-embed-title-spend = Báo cáo Giao dịch Người chơi
