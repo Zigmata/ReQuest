@@ -36,7 +36,7 @@ from ReQuest.utilities.db_cache import (
     run_in_transaction
 )
 from ReQuest.utilities.discord_utils import (
-    setup_view, strip_id, edit_or_resend, escape_markdown, truncate_text, attempt_delete
+    add_list_fields, setup_view, strip_id, edit_or_resend, escape_markdown, truncate_text, attempt_delete
 )
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
 
@@ -1892,6 +1892,12 @@ class NewCharacterCartView(LocaleLayoutView):
                 wallet[starting_wealth.get(CharacterFields.CURRENCY)] = starting_wealth.get(CommonFields.AMOUNT, 0)
 
             for base_currency, amount in consolidated_costs.items():
+                if not find_currency_or_denomination(self.shop_view.currency_config, base_currency)[0]:
+                    self.can_afford = False
+                    warnings.append(
+                        t(locale, 'error-currency-not-configured', currencyName=titlecase(base_currency))
+                    )
+                    continue
                 is_ok, _ = check_sufficient_funds(
                     wallet, self.shop_view.currency_config, base_currency, amount, locale=locale
                 )
@@ -2702,15 +2708,15 @@ async def _handle_submission(interaction, pending_character, items, currency):
                 quantity_label = f'{quantity}x ' if quantity > 1 else ''
                 added_items_summary.append(f'{quantity_label}{escape_markdown(titlecase(name))}')
 
-            report_embed.add_field(
-                name=t(locale, 'player-embed-field-items-received'),
-                value='\n'.join(added_items_summary) or t(locale, 'common-label-none'), inline=False
+            add_list_fields(
+                report_embed, t(locale, 'player-embed-field-items-received'), added_items_summary,
+                empty_text=t(locale, 'common-label-none')
             )
 
             currency_labels = format_consolidated_totals(currency, currency_config)
-            report_embed.add_field(
-                name=t(locale, 'player-embed-field-currency-received-label'),
-                value='\n'.join(currency_labels) or t(locale, 'common-label-none'), inline=False
+            add_list_fields(
+                report_embed, t(locale, 'player-embed-field-currency-received-label'), currency_labels,
+                empty_text=t(locale, 'common-label-none'), max_fields=1
             )
 
             report_embed.set_footer(text=t(

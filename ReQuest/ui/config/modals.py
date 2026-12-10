@@ -1225,9 +1225,9 @@ class ShopItemModal(LocaleModal):
                             collection_name=DatabaseCollections.CURRENCY,
                             query={CommonFields.ID: guild_id}
                         )
-                        currency_config_entry = find_currency_or_denomination(currency_config, currency_key)
+                        found_name, _ = find_currency_or_denomination(currency_config, currency_key)
 
-                        if not currency_config_entry:
+                        if not found_name:
                             raise UserFeedbackError(
                                 message_id='config-error-unknown-currency',
                                 currency=currency_name
@@ -1526,9 +1526,9 @@ class NewCharacterShopItemModal(LocaleModal):
                                 collection_name=DatabaseCollections.CURRENCY,
                                 query={CommonFields.ID: guild_id}
                             )
-                            currency_config_entry = find_currency_or_denomination(currency_config, currency_key)
+                            found_name, _ = find_currency_or_denomination(currency_config, currency_key)
 
-                            if not currency_config_entry:
+                            if not found_name:
                                 raise UserFeedbackError(
                                     message_id='config-error-unknown-currency',
                                     currency=currency_name

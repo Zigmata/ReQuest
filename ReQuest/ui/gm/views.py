@@ -32,8 +32,8 @@ from ReQuest.utilities.db_cache import (
     run_in_transaction, invalidate_quest_list_cache
 )
 from ReQuest.utilities.discord_utils import (
-    setup_view, strip_id, attempt_delete, edit_or_resend, escape_markdown, get_guild_member, truncate_text,
-    check_role_hierarchy, merge_pending_quest_edits, sanitize_quest_image_urls, get_quest_boards,
+    add_list_fields, setup_view, strip_id, attempt_delete, edit_or_resend, escape_markdown, get_guild_member,
+    truncate_text, check_role_hierarchy, merge_pending_quest_edits, sanitize_quest_image_urls, get_quest_boards,
     get_quest_post_channel, resolve_quest_board,
 )
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
@@ -906,9 +906,9 @@ class ManageQuestsView(LocaleLayoutView):
                     item_strings = []
                     for item_name, quantity in gm_items.items():
                         item_strings.append(f'{escape_markdown(titlecase(item_name))}: {quantity}')
-                    gm_rewards_embed.add_field(
-                        name=t(gm_locale, 'gm-embed-field-items'),
-                        value='\n'.join(item_strings)
+                    add_list_fields(
+                        gm_rewards_embed, t(gm_locale, 'gm-embed-field-items'), item_strings,
+                        empty_text=t(gm_locale, 'common-label-none'), inline=True
                     )
 
                 try:

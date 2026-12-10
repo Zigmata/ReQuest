@@ -16,7 +16,7 @@ from ReQuest.utilities.db_cache import (
     update_cached_data, get_cached_data, build_cache_key, invalidate_quest_list_cache
 )
 from ReQuest.utilities.discord_utils import (
-    setup_view, strip_id, escape_markdown, is_valid_image_url, merge_pending_quest_edits
+    setup_view, strip_id, escape_markdown, group_lines, is_valid_image_url, merge_pending_quest_edits, truncate_text
 )
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
 
@@ -614,44 +614,52 @@ class ModPlayerModal(LocaleModal):
                 f'Recipient: {self.member.mention} as `{self.character_data[CommonFields.NAME]}`'
             )
 
-            def build_mod_embed(loc):
-                embed = discord.Embed(
-                    title=t(loc, 'gm-embed-title-mod-report'),
-                    description=description,
-                    type='rich'
-                )
+            def format_change(name, value):
+                return f'- **{escape_markdown(truncate_text(name, DiscordLimits.EMBED_FIELD_NAME))}**: {value}'
+
+            def build_mod_embeds(loc):
+                lines = []
                 if self.xp_enabled and xp:
-                    embed.add_field(name=t(loc, 'gm-embed-field-experience'), value=xp)
+                    lines.append(format_change(t(loc, 'gm-embed-field-experience'), xp))
                 for cn, tv in currency_changes.items():
                     if tv == 0:
                         continue
                     dv = f"{tv:.2f}" if isinstance(tv, float) and tv % 1 != 0 else str(tv)
-                    embed.add_field(name=escape_markdown(titlecase(cn)), value=dv)
+                    lines.append(format_change(titlecase(cn), dv))
                 for itn, qty in item_changes.items():
                     if qty == 0:
                         continue
-                    embed.add_field(name=escape_markdown(titlecase(itn)), value=int(qty))
-                embed.set_footer(text=t(loc, 'common-embed-footer-transaction-id', transactionId=transaction_id))
-                return embed
+                    lines.append(format_change(titlecase(itn), int(qty)))
+
+                header = f'{description}\n\n'
+                blocks = group_lines(lines, DiscordLimits.EMBED_DESCRIPTION - len(header)) or ['']
+                embeds = []
+                for block in blocks:
+                    embed = discord.Embed(
+                        title=t(loc, 'gm-embed-title-mod-report'),
+                        description=f'{header}{block}'.strip(),
+                        type='rich'
+                    )
+                    embed.set_footer(
+                        text=t(loc, 'common-embed-footer-transaction-id', transactionId=transaction_id)
+                    )
+                    embeds.append(embed)
+                return embeds
 
             caller_locale = await resolve_locale(interaction)
             guild_locale = await resolve_locale(bot=bot, guild_id=guild_id)
 
-            caller_embed = build_mod_embed(caller_locale)
-            await interaction.followup.send(embed=caller_embed, ephemeral=True)
+            for embed in build_mod_embeds(caller_locale):
+                await interaction.followup.send(embed=embed, ephemeral=True)
 
             if log_channel:
-                if guild_locale != caller_locale:
-                    await log_channel.send(embed=build_mod_embed(guild_locale))
-                else:
-                    await log_channel.send(embed=caller_embed)
+                for embed in build_mod_embeds(guild_locale):
+                    await log_channel.send(embed=embed)
 
             try:
                 member_locale = await resolve_locale(bot=bot, user_id=self.member.id, guild_id=guild_id)
-                if member_locale != caller_locale:
-                    await self.member.send(embed=build_mod_embed(member_locale))
-                else:
-                    await self.member.send(embed=caller_embed)
+                for embed in build_mod_embeds(member_locale):
+                    await self.member.send(embed=embed)
             except discord.errors.Forbidden as e:
                 logger.warning(f'Could not send DM to {self.member} regarding GM modification: {e}')
         except Exception as e:
