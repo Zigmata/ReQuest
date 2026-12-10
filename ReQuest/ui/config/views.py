@@ -21,7 +21,8 @@ from ReQuest.ui.common import modals as common_modals, views as common_views
 from ReQuest.ui.common.views import LocaleLayoutView
 from ReQuest.ui.common.buttons import MenuViewButton, BackButton
 from ReQuest.ui.common.enums import (
-    QuestRoleMode, ShopChannelType, RestockMode, ScheduleType, RoleplayMode, RoleplayNotificationMode
+    InventoryType, QuestRoleMode, ShopChannelType, RestockMode, ScheduleType, RoleplayMode,
+    RoleplayNotificationMode
 )
 from ReQuest.ui.config import buttons, selects
 from ReQuest.ui.config.buttons import AddShopJSONButton
@@ -33,7 +34,7 @@ from ReQuest.utilities.constants import (
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE
 from ReQuest.utilities.currency import (
     format_complex_cost, format_price_string, format_consolidated_totals, consolidate_currency_totals,
-    find_currency_or_denomination
+    find_currency_or_denomination, split_base_amount
 )
 from ReQuest.utilities.db_cache import get_cached_data, encode_mongo_key, decode_mongo_key, get_xp_config
 from ReQuest.utilities.discord_utils import strip_id, escape_markdown, get_guild_channel, truncate_text
@@ -2257,6 +2258,7 @@ class ConfigNewCharacterView(LocaleLayoutView):
         )
         self.approval_queue_clear_button = buttons.ClearChannelButton(self, ConfigFields.APPROVAL_QUEUE_CHANNEL)
 
+        self.inventory_type = InventoryType.DISABLED.value
         self.new_character_wealth = None
         self.currency_config = {}
         self.new_character_shop_button = MenuViewButton(
@@ -2283,13 +2285,13 @@ class ConfigNewCharacterView(LocaleLayoutView):
         container.add_item(ActionRow(self.inventory_type_select))
         container.add_item(Separator())
 
-        new_character_wealth_row = ActionRow()
-        new_character_wealth_row.add_item(self.new_character_shop_button)
-        new_character_wealth_row.add_item(self.new_character_wealth_button)
-        new_character_wealth_row.add_item(self.static_kits_button)
-        container.add_item(new_character_wealth_row)
-        container.add_item(self.new_character_wealth_info)
-        container.add_item(Separator())
+        if self.inventory_type in (InventoryType.SELECTION.value, InventoryType.PURCHASE.value):
+            container.add_item(ActionRow(self.new_character_shop_button, self.new_character_wealth_button))
+            container.add_item(self.new_character_wealth_info)
+            container.add_item(Separator())
+        elif self.inventory_type == InventoryType.STATIC.value:
+            container.add_item(ActionRow(self.static_kits_button))
+            container.add_item(Separator())
 
         approval_section = Section(accessory=self.approval_queue_clear_button)
         approval_section.add_item(self.approval_queue_info)
@@ -2316,6 +2318,7 @@ class ConfigNewCharacterView(LocaleLayoutView):
                 inventory_config.get(ConfigFields.NEW_CHARACTER_WEALTH, None)
                 if inventory_config else None
             )
+            self.inventory_type = inventory_type
             self.new_character_wealth = new_character_wealth
 
             type_description = {
@@ -2347,7 +2350,6 @@ class ConfigNewCharacterView(LocaleLayoutView):
             self.new_character_wealth_button.label = t(
                 locale, 'config-btn-configure-new-character-wealth'
             )[:DiscordLimits.BUTTON_LABEL]
-            self.static_kits_button.disabled = True
 
             if inventory_type == 'selection':
                 self.new_character_shop_button.disabled = False
@@ -2374,9 +2376,6 @@ class ConfigNewCharacterView(LocaleLayoutView):
                         )[:DiscordLimits.BUTTON_LABEL]
                     else:
                         self.new_character_shop_button.disabled = False
-
-            if inventory_type == 'static':
-                self.static_kits_button.disabled = False
 
             if new_character_wealth:
                 amount = new_character_wealth.get(CommonFields.AMOUNT, 0)
@@ -2659,7 +2658,7 @@ class ConfigStaticKitsView(LocaleLayoutView):
                     info_text += f"\n*{description}*"
 
                 items = kit_data.get(CommonFields.ITEMS, [])
-                currency = kit_data.get('currency', {})
+                currency = {decode_mongo_key(k): v for k, v in kit_data.get('currency', {}).items()}
                 contents = []
 
                 for item in items[:3]:
@@ -2793,7 +2792,7 @@ class EditStaticKitView(LocaleLayoutView):
         container.add_item(Separator())
 
         kit_actions = ActionRow()
-        kit_actions.add_item(buttons.AddKitCurrencyButton(self))
+        kit_actions.add_item(buttons.EditKitCurrencyButton(self))
         kit_actions.add_item(buttons.AddKitItemButton(self))
         container.add_item(kit_actions)
         container.add_item(Separator())
@@ -2813,7 +2812,10 @@ class EditStaticKitView(LocaleLayoutView):
                     amount = entry['amount']
 
                     currency_section = Section(accessory=buttons.DeleteKitCurrencyButton(self, currency_name))
-                    display = format_price_string(amount, currency_name, self.currency_config)
+                    display = ', '.join(
+                        format_price_string(quantity, name, self.currency_config)
+                        for name, quantity in split_base_amount(amount, currency_name, self.currency_config).items()
+                    )
                     currency_section.add_item(TextDisplay(t(
                         locale, 'config-label-kit-currency',
                         display=display

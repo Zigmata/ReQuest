@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Изключено (Няма конфигури�
 # Static kits
 config-btn-create-new-kit = Създаване на нов комплект
 config-btn-delete-kit = Изтриване на комплект
-config-btn-add-currency = Добавяне на валута
+config-btn-edit-kit-currency = Редактиране на валута
 
 # Roleplay
 config-btn-toggle-rp-rewards = Превключване на RP награди
@@ -251,14 +251,12 @@ config-modal-title-kit-item = Добавяне/Редакция на предм�
 config-modal-placeholder-kit-item-quantity = Въведете количеството на предмета за включване в комплекта
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Добавяне на валута в комплект
-config-modal-placeholder-currency-eg = напр. Злато
-config-modal-placeholder-amount-eg = напр. 100
-config-error-amount-must-be-number = Сумата трябва да е число.
+config-modal-title-kit-currency = Редактиране на валутата в комплекта
+config-modal-placeholder-currency-eg = напр. Злато: 100
+config-error-currency-amount-not-payable = Тази сума в { $currencyName } не може да бъде изплатена точно. Най-малката деноминация е { $denomination }.
 config-error-amount-exceeds-maximum = Сумата не може да надвишава { $max }.
 config-error-no-currencies-on-server = На сървъра няма конфигурирани валути.
 config-error-currency-not-found-short = Валутата "{ $currency }" не е намерена.
-config-error-denomination-not-found = Деноминацията "{ $denomination }" не е намерена в конфигурацията на валутата.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Настройки за ролева игра

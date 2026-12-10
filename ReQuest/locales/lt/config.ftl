@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Išjungta (pradinis turtas nesukonfigūruotas)
 # Static kits
 config-btn-create-new-kit = Sukurti naują rinkinį
 config-btn-delete-kit = Ištrinti rinkinį
-config-btn-add-currency = Pridėti valiutą
+config-btn-edit-kit-currency = Redaguoti valiutą
 
 # Roleplay
 config-btn-toggle-rp-rewards = Perjungti RP atlygius
@@ -251,14 +251,12 @@ config-modal-title-kit-item = Pridėti/Redaguoti rinkinio daiktą
 config-modal-placeholder-kit-item-quantity = Įveskite šio daikto kiekį, įtraukiamą į rinkinį
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Pridėti rinkinio valiutą
-config-modal-placeholder-currency-eg = pvz., Auksas
-config-modal-placeholder-amount-eg = pvz., 100
-config-error-amount-must-be-number = Suma turi būti skaičius.
+config-modal-title-kit-currency = Redaguoti rinkinio valiutą
+config-modal-placeholder-currency-eg = pvz., Auksas: 100
+config-error-currency-amount-not-payable = Šios sumos ({ $currencyName }) negalima tiksliai išmokėti. Mažiausias vienetas yra { $denomination }.
 config-error-amount-exceeds-maximum = Suma negali viršyti { $max }.
 config-error-no-currencies-on-server = Serveryje nėra sukonfigūruotų valiutų.
 config-error-currency-not-found-short = Valiuta „{ $currency }" nerasta.
-config-error-denomination-not-found = Nominalas „{ $denomination }" nerastas valiutos konfigūracijoje.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Vaidmenų žaidimo nustatymai

@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = 비활성화 (시작 재산 미설정)
 # 고정 키트
 config-btn-create-new-kit = 새 키트 생성
 config-btn-delete-kit = 키트 삭제
-config-btn-add-currency = 화폐 추가
+config-btn-edit-kit-currency = 화폐 편집
 
 # 롤플레이
 config-btn-toggle-rp-rewards = RP 보상 전환
@@ -251,14 +251,12 @@ config-modal-title-kit-item = 키트 아이템 추가/편집
 config-modal-placeholder-kit-item-quantity = 키트에 포함될 이 아이템의 수량을 입력하세요
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = 키트 화폐 추가
-config-modal-placeholder-currency-eg = 예: 골드
-config-modal-placeholder-amount-eg = 예: 100
-config-error-amount-must-be-number = 금액은 숫자여야 합니다.
+config-modal-title-kit-currency = 키트 화폐 편집
+config-modal-placeholder-currency-eg = 예: 골드: 100
+config-error-currency-amount-not-payable = 이 { $currencyName } 금액은 정확하게 지급할 수 없습니다. 가장 작은 단위는 { $denomination }입니다.
 config-error-amount-exceeds-maximum = 금액은 { $max }을(를) 초과할 수 없습니다.
 config-error-no-currencies-on-server = 서버에 설정된 화폐가 없습니다.
 config-error-currency-not-found-short = 화폐 "{ $currency }"을(를) 찾을 수 없습니다.
-config-error-denomination-not-found = 화폐 설정에서 단위 "{ $denomination }"을(를) 찾을 수 없습니다.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = 롤플레이 설정

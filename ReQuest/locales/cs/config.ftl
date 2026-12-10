@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Vypnuto (Není nakonfigurován počáteční maj
 # Static kits
 config-btn-create-new-kit = Vytvořit novou sadu
 config-btn-delete-kit = Smazat sadu
-config-btn-add-currency = Přidat měnu
+config-btn-edit-kit-currency = Upravit měnu
 
 # Roleplay
 config-btn-toggle-rp-rewards = Přepnout RP odměny
@@ -251,14 +251,12 @@ config-modal-title-kit-item = Přidat/Upravit předmět sady
 config-modal-placeholder-kit-item-quantity = Zadejte množství tohoto předmětu v sadě
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Přidat měnu do sady
-config-modal-placeholder-currency-eg = např. Gold
-config-modal-placeholder-amount-eg = např. 100
-config-error-amount-must-be-number = Částka musí být číslo.
+config-modal-title-kit-currency = Upravit měnu sady
+config-modal-placeholder-currency-eg = např. Gold: 100
+config-error-currency-amount-not-payable = Tuto částku v měně { $currencyName } nelze vyplatit přesně. Nejmenší jednotka je { $denomination }.
 config-error-amount-exceeds-maximum = Částka nesmí překročit { $max }.
 config-error-no-currencies-on-server = Na serveru nejsou nakonfigurovány žádné měny.
 config-error-currency-not-found-short = Měna „{ $currency }" nebyla nalezena.
-config-error-denomination-not-found = Nominální hodnota „{ $denomination }" nebyla nalezena v konfiguraci měny.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Nastavení roleplay

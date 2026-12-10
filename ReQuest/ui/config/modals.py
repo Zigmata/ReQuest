@@ -1,5 +1,6 @@
 import json
 import logging
+import math
 from datetime import datetime, timezone, timedelta
 
 import discord
@@ -27,10 +28,10 @@ from ReQuest.utilities.constants import (
 )
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE
 from ReQuest.utilities.currency import (
-    find_currency_or_denomination, get_denomination_map, format_currency_amount
+    find_currency_or_denomination, get_denomination_map, format_currency_amount, split_base_amount
 )
 from ReQuest.utilities.db_cache import (
-    get_cached_data, update_cached_data, delete_cached_data, encode_mongo_key
+    get_cached_data, update_cached_data, delete_cached_data, encode_mongo_key, decode_mongo_key
 )
 from ReQuest.utilities.discord_utils import setup_view, strip_id
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
@@ -1966,6 +1967,76 @@ class StaticKitItemModal(LocaleModal):
             await log_exception(e, interaction)
 
 
+def format_kit_currency_input(currency, currency_config):
+    """
+    Formats a kit's stored currency as editable ``Name: Amount`` lines, one per denomination. Currencies that are no
+    longer configured on the server are left out.
+
+    :return: The lines joined into a single string
+    """
+    lines = []
+    for encoded_name, base_amount in currency.items():
+        name = decode_mongo_key(encoded_name)
+        if not find_currency_or_denomination(currency_config, name)[0]:
+            continue
+        for denomination, quantity in split_base_amount(base_amount, name, currency_config).items():
+            if quantity > 0:
+                amount = int(quantity) if quantity % 1 == 0 else round(quantity, 10)
+                lines.append(f'{titlecase(denomination)}: {amount}')
+    return '\n'.join(lines)
+
+
+def parse_kit_currency_input(text, currency_config):
+    """
+    Parses ``Name: Amount`` lines into base currency totals. Lines that share a base currency are added together.
+
+    :return: A dict mapping base currency names to their total amounts
+    """
+    totals = {}
+    for line in text.split('\n'):
+        line = line.strip()
+        if not line:
+            continue
+        name, separator, amount_text = line.rpartition(':')
+        name = name.strip()
+        if not separator or not name:
+            raise UserFeedbackError(message_id='config-error-item-format-invalid', item=line)
+
+        denomination_map, base_name = get_denomination_map(currency_config, name)
+        if not denomination_map:
+            raise UserFeedbackError(message_id='config-error-currency-not-found-short', currency=name)
+
+        try:
+            amount = float(amount_text.strip())
+            if not math.isfinite(amount) or amount <= 0:
+                raise ValueError
+        except ValueError:
+            raise UserFeedbackError(message_id='config-error-currency-amount-positive', currencyName=name)
+
+        totals[base_name] = totals.get(base_name, 0.0) + amount * denomination_map[name.lower()]
+        if max(amount, totals[base_name]) > DisplayLimits.MAX_CURRENCY_AMOUNT:
+            raise UserFeedbackError(
+                message_id='config-error-amount-exceeds-maximum',
+                max=str(DisplayLimits.MAX_CURRENCY_AMOUNT)
+            )
+
+    for base_name, total in totals.items():
+        denomination_map, _ = get_denomination_map(currency_config, base_name)
+        smallest_name, smallest_value = min(denomination_map.items(), key=lambda x: x[1])
+        payable = sum(
+            quantity * denomination_map[name.lower()]
+            for name, quantity in split_base_amount(total, base_name, currency_config).items()
+        )
+        if not math.isclose(payable, total, rel_tol=1e-12, abs_tol=smallest_value * 1e-6):
+            raise UserFeedbackError(
+                message_id='config-error-currency-amount-not-payable',
+                currencyName=titlecase(base_name),
+                denomination=titlecase(smallest_name)
+            )
+
+    return totals
+
+
 class StaticKitCurrencyModal(LocaleModal):
     def __init__(self, calling_view):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
@@ -1975,46 +2046,27 @@ class StaticKitCurrencyModal(LocaleModal):
             timeout=600
         )
         self.calling_view = calling_view
-        self.currency_name_text_input = discord.ui.TextInput(
-            custom_id='currency_name_text_input',
+        self.currency_text_input = discord.ui.TextInput(
+            style=discord.TextStyle.paragraph,
+            custom_id='kit_currency_text_input',
             placeholder=t(
                 locale, 'config-modal-placeholder-currency-eg'
-            )[:DiscordLimits.TEXT_INPUT_PLACEHOLDER]
-        )
-        self.currency_name_label = discord.ui.Label(
-            text=t(locale, 'config-modal-label-currency-name')[:DiscordLimits.LABEL_LABEL],
-            component=self.currency_name_text_input
-        )
-        self.amount_text_input = discord.ui.TextInput(
-            custom_id='amount_text_input',
-            placeholder=t(
-                locale, 'config-modal-placeholder-amount-eg'
             )[:DiscordLimits.TEXT_INPUT_PLACEHOLDER],
-            max_length=13
+            default=format_kit_currency_input(
+                calling_view.kit_data.get(CharacterFields.CURRENCY, {}), calling_view.currency_config
+            ),
+            required=False
         )
-        self.amount_label = discord.ui.Label(
-            text=t(locale, 'config-modal-label-amount')[:DiscordLimits.LABEL_LABEL],
-            component=self.amount_text_input
+        self.currency_label = discord.ui.Label(
+            text=t(locale, 'config-modal-label-currency-name-amount')[:DiscordLimits.LABEL_LABEL],
+            component=self.currency_text_input
         )
-        self.add_item(self.currency_name_label)
-        self.add_item(self.amount_label)
+        self.add_item(self.currency_label)
 
     async def on_submit(self, interaction: discord.Interaction):
         try:
-            locale = self._locale
             bot = interaction.client
-            currency_input = self.currency_name_text_input.value.strip()
-            if not self.amount_text_input.value.replace('.', '', 1).isdigit():
-                raise UserFeedbackError(
-                    t(locale, 'config-error-amount-must-be-number'),
-                    message_id='config-error-amount-must-be-number'
-                )
-            amount = float(self.amount_text_input.value)
-            if amount > DisplayLimits.MAX_CURRENCY_AMOUNT:
-                raise UserFeedbackError(
-                    message_id='config-error-amount-exceeds-maximum',
-                    max=str(DisplayLimits.MAX_CURRENCY_AMOUNT)
-                )
+            kit_id = self.calling_view.kit_id
 
             currency_config = await get_cached_data(
                 bot=bot,
@@ -2023,49 +2075,37 @@ class StaticKitCurrencyModal(LocaleModal):
                 query={CommonFields.ID: interaction.guild_id}
             )
             if not currency_config:
-                raise UserFeedbackError(
-                    t(locale, 'config-error-no-currencies-on-server'),
-                    message_id='config-error-no-currencies-on-server'
-                )
+                raise UserFeedbackError(message_id='config-error-no-currencies-on-server')
 
-            denomination_map, parent_name = get_denomination_map(currency_config, currency_input)
+            totals = parse_kit_currency_input(self.currency_text_input.value, currency_config)
 
-            if not denomination_map:
-                raise UserFeedbackError(
-                    message_id='config-error-currency-not-found-short',
-                    currency=currency_input
-                )
+            query = await get_cached_data(
+                bot=bot,
+                mongo_database=bot.gdb,
+                collection_name=DatabaseCollections.STATIC_KITS,
+                query={CommonFields.ID: interaction.guild_id}
+            )
+            current_kit = (query or {}).get(ConfigFields.KITS, {}).get(kit_id)
+            if not current_kit:
+                raise UserFeedbackError(message_id='config-error-kit-not-found')
 
-            multiplier = denomination_map.get(currency_input.lower())
-            if multiplier is None:
-                raise UserFeedbackError(
-                    message_id='config-error-denomination-not-found',
-                    denomination=currency_input
-                )
-
-            converted_amount = amount * multiplier
-            if converted_amount > DisplayLimits.MAX_CURRENCY_AMOUNT:
-                raise UserFeedbackError(
-                    message_id='config-error-amount-exceeds-maximum',
-                    max=str(DisplayLimits.MAX_CURRENCY_AMOUNT)
-                )
-
-            kit_id = self.calling_view.kit_id
-            encoded_currency = encode_mongo_key(parent_name)
+            currency = {
+                encoded_name: amount
+                for encoded_name, amount in current_kit.get(CharacterFields.CURRENCY, {}).items()
+                if not find_currency_or_denomination(currency_config, decode_mongo_key(encoded_name))[0]
+            }
+            currency.update({encode_mongo_key(name): total for name, total in totals.items()})
 
             await update_cached_data(
                 bot=bot,
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={CommonFields.ID: interaction.guild_id},
-                update_data={'$set': {f'{ConfigFields.KITS}.{kit_id}.currency.{encoded_currency}': converted_amount}}
+                update_data={'$set': {f'{ConfigFields.KITS}.{kit_id}.{CharacterFields.CURRENCY}': currency}}
             )
 
-            if CharacterFields.CURRENCY not in self.calling_view.kit_data:
-                self.calling_view.kit_data[CharacterFields.CURRENCY] = {}
-
-            self.calling_view.kit_data[CharacterFields.CURRENCY][encoded_currency] = converted_amount
-
+            self.calling_view.kit_data[CharacterFields.CURRENCY] = currency
+            self.calling_view.currency_config = currency_config
             self.calling_view.build_view()
             await interaction.response.edit_message(view=self.calling_view)
         except Exception as e:

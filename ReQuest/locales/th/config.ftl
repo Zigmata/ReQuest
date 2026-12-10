@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = ปิดใช้งาน (ไม่มีท�
 # Static kits
 config-btn-create-new-kit = สร้างชุดใหม่
 config-btn-delete-kit = ลบชุด
-config-btn-add-currency = เพิ่มสกุลเงิน
+config-btn-edit-kit-currency = แก้ไขสกุลเงิน
 
 # Roleplay
 config-btn-toggle-rp-rewards = สลับรางวัล RP
@@ -251,14 +251,12 @@ config-modal-title-kit-item = เพิ่ม/แก้ไขไอเทมใ�
 config-modal-placeholder-kit-item-quantity = ป้อนจำนวนไอเทมที่จะรวมในชุด
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = เพิ่มสกุลเงินในชุด
-config-modal-placeholder-currency-eg = เช่น Gold
-config-modal-placeholder-amount-eg = เช่น 100
-config-error-amount-must-be-number = จำนวนต้องเป็นตัวเลข
+config-modal-title-kit-currency = แก้ไขสกุลเงินในชุด
+config-modal-placeholder-currency-eg = เช่น Gold: 100
+config-error-currency-amount-not-payable = ไม่สามารถจ่าย { $currencyName } จำนวนนี้ได้อย่างพอดี หน่วยย่อยที่เล็กที่สุดคือ { $denomination }
 config-error-amount-exceeds-maximum = จำนวนต้องไม่เกิน { $max }
 config-error-no-currencies-on-server = ไม่มีสกุลเงินที่ตั้งค่าบนเซิร์ฟเวอร์
 config-error-currency-not-found-short = ไม่พบสกุลเงิน "{ $currency }"
-config-error-denomination-not-found = ไม่พบหน่วยย่อย "{ $denomination }" ในการตั้งค่าสกุลเงิน
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = การตั้งค่าการเล่นสวมบทบาท

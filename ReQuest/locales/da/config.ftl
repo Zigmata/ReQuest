@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Deaktiveret (ingen startformue konfigureret)
 # Static kits
 config-btn-create-new-kit = Opret ny pakke
 config-btn-delete-kit = Slet pakke
-config-btn-add-currency = Tilføj valuta
+config-btn-edit-kit-currency = Rediger valuta
 
 # Roleplay
 config-btn-toggle-rp-rewards = Skift RP-belønninger
@@ -251,14 +251,12 @@ config-modal-title-kit-item = Tilføj/Rediger pakkegenstand
 config-modal-placeholder-kit-item-quantity = Indtast antallet af denne genstand der skal inkluderes i pakken
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Tilføj pakkevaluta
-config-modal-placeholder-currency-eg = f.eks., Guld
-config-modal-placeholder-amount-eg = f.eks., 100
-config-error-amount-must-be-number = Beløb skal være et tal.
+config-modal-title-kit-currency = Rediger pakkevaluta
+config-modal-placeholder-currency-eg = f.eks., Guld: 100
+config-error-currency-amount-not-payable = Dette beløb i { $currencyName } kan ikke udbetales nøjagtigt. Den mindste enhed er { $denomination }.
 config-error-amount-exceeds-maximum = Beløbet må ikke overstige { $max }.
 config-error-no-currencies-on-server = Ingen valutaer konfigureret på serveren.
 config-error-currency-not-found-short = Valutaen "{ $currency }" blev ikke fundet.
-config-error-denomination-not-found = Denominationen "{ $denomination }" blev ikke fundet i valutakonfigurationen.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Rollespiksindstillinger

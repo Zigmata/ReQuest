@@ -16,6 +16,7 @@ __all__ = [
     'check_sufficient_funds',
     'get_base_currency_info',
     'make_change',
+    'split_base_amount',
     'consolidate_currency_totals',
     'format_consolidated_totals',
     'format_currency_amount',
@@ -254,6 +255,28 @@ def make_change(total_in_lowest: float, denomination_map: dict, is_double: bool)
         change[smallest_name] = round(change.get(smallest_name, 0) + remaining, precision)
 
     return change
+
+
+def split_base_amount(amount: float, currency_name: str, currency_config: dict | None) -> dict:
+    """
+    Splits an amount of a base currency into the denominations it should be shown in. Decimal currencies and
+    currencies missing from the config are returned as a single entry.
+
+    :param amount: The amount, measured in the base currency
+    :param currency_name: The name of the base currency
+    :param currency_config: The server's currency config dict, or None if not configured
+
+    :return: A dict mapping currency or denomination names, as configured, to their quantities
+    """
+    base_name, _, is_double = get_base_currency_info(currency_config, currency_name)
+    if not base_name or is_double:
+        return {currency_name: amount}
+
+    denomination_map, _ = get_denomination_map(currency_config, base_name)
+    change = make_change(amount / min(denomination_map.values()), denomination_map, is_double)
+    if not change:
+        return {base_name: 0}
+    return {find_currency_or_denomination(currency_config, name)[0]: quantity for name, quantity in change.items()}
 
 
 def consolidate_currency_totals(raw_totals: dict, currency_config: dict) -> dict:

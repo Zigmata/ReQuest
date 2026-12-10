@@ -1361,6 +1361,8 @@ class EditStaticKitButton(Button):
                 )
 
             edit_view = EditStaticKitView(self.kit_id, self.kit_data, currency_config)
+            edit_view.locale = getattr(self.view, 'locale', DEFAULT_LOCALE)
+            edit_view.build_view()
             await interaction.edit_original_response(view=edit_view)
         except Exception as e:
             await log_exception(e, interaction)
@@ -1500,13 +1502,13 @@ class DeleteKitItemButton(Button):
             await log_exception(e, interaction)
 
 
-class AddKitCurrencyButton(Button):
+class EditKitCurrencyButton(Button):
     def __init__(self, calling_view):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
         super().__init__(
-            label=t(locale, 'config-btn-add-currency')[:DiscordLimits.BUTTON_LABEL],
+            label=t(locale, 'config-btn-edit-kit-currency')[:DiscordLimits.BUTTON_LABEL],
             style=ButtonStyle.success,
-            custom_id='add_kit_curr_btn'
+            custom_id='edit_kit_curr_btn'
         )
         self.calling_view = calling_view
 

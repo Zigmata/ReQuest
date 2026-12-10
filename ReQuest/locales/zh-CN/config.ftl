@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = 已禁用（未配置初始财富）
 # Static kits
 config-btn-create-new-kit = 创建新套装
 config-btn-delete-kit = 删除套装
-config-btn-add-currency = 添加货币
+config-btn-edit-kit-currency = 编辑货币
 
 # Roleplay
 config-btn-toggle-rp-rewards = 切换角色扮演奖励
@@ -251,14 +251,12 @@ config-modal-title-kit-item = 添加/编辑套装物品
 config-modal-placeholder-kit-item-quantity = 输入此物品在套装中的数量
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = 添加套装货币
-config-modal-placeholder-currency-eg = 例如：Gold
-config-modal-placeholder-amount-eg = 例如：100
-config-error-amount-must-be-number = 金额必须是数字。
+config-modal-title-kit-currency = 编辑套装货币
+config-modal-placeholder-currency-eg = 例如：Gold: 100
+config-error-currency-amount-not-payable = 此 { $currencyName } 金额无法精确发放。其最小面额为 { $denomination }。
 config-error-amount-exceeds-maximum = 金额不能超过 { $max }。
 config-error-no-currencies-on-server = 服务器未配置任何货币。
 config-error-currency-not-found-short = 未找到货币"{ $currency }"。
-config-error-denomination-not-found = 在货币配置中未找到面额"{ $denomination }"。
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = 角色扮演设置

@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Đã tắt (Chưa cấu hình tài sản ban đ�
 # Static kits
 config-btn-create-new-kit = Tạo bộ trang bị mới
 config-btn-delete-kit = Xóa bộ trang bị
-config-btn-add-currency = Thêm tiền tệ
+config-btn-edit-kit-currency = Sửa tiền tệ
 
 # Roleplay
 config-btn-toggle-rp-rewards = Bật/Tắt phần thưởng RP
@@ -251,14 +251,12 @@ config-modal-title-kit-item = Thêm/Sửa vật phẩm bộ trang bị
 config-modal-placeholder-kit-item-quantity = Nhập số lượng vật phẩm này trong bộ trang bị
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Thêm tiền tệ bộ trang bị
-config-modal-placeholder-currency-eg = Ví dụ: Vàng
-config-modal-placeholder-amount-eg = Ví dụ: 100
-config-error-amount-must-be-number = Số lượng phải là một số.
+config-modal-title-kit-currency = Sửa tiền tệ bộ trang bị
+config-modal-placeholder-currency-eg = Ví dụ: Vàng: 100
+config-error-currency-amount-not-payable = Không thể trả chính xác số lượng { $currencyName } này. Mệnh giá nhỏ nhất là { $denomination }.
 config-error-amount-exceeds-maximum = Số tiền không được vượt quá { $max }.
 config-error-no-currencies-on-server = Chưa cấu hình tiền tệ trên máy chủ.
 config-error-currency-not-found-short = Không tìm thấy tiền tệ "{ $currency }".
-config-error-denomination-not-found = Không tìm thấy mệnh giá "{ $denomination }" trong cấu hình tiền tệ.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Cài đặt nhập vai

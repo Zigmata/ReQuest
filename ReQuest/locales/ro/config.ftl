@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Dezactivat (Nicio avere inițială configurată)
 # Static kits
 config-btn-create-new-kit = Creează kit nou
 config-btn-delete-kit = Șterge kit
-config-btn-add-currency = Adaugă monedă
+config-btn-edit-kit-currency = Editează moneda
 
 # Roleplay
 config-btn-toggle-rp-rewards = Comută recompense RP
@@ -251,14 +251,12 @@ config-modal-title-kit-item = Adaugă/Editează obiect de kit
 config-modal-placeholder-kit-item-quantity = Introduceți cantitatea acestui obiect de inclus în kit
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Adaugă monedă la kit
-config-modal-placeholder-currency-eg = de ex., Aur
-config-modal-placeholder-amount-eg = de ex., 100
-config-error-amount-must-be-number = Suma trebuie să fie un număr.
+config-modal-title-kit-currency = Editează moneda kitului
+config-modal-placeholder-currency-eg = de ex., Aur: 100
+config-error-currency-amount-not-payable = Această sumă în { $currencyName } nu poate fi acordată exact. Cea mai mică unitate este { $denomination }.
 config-error-amount-exceeds-maximum = Suma nu poate depăși { $max }.
 config-error-no-currencies-on-server = Nicio monedă configurată pe server.
 config-error-currency-not-found-short = Moneda „{ $currency }" nu a fost găsită.
-config-error-denomination-not-found = Denominația „{ $denomination }" nu a fost găsită în configurarea monedei.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Setări roleplay

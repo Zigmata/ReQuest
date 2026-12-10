@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Desactivado (Sin riqueza inicial configurada)
 # Kits estáticos
 config-btn-create-new-kit = Crear nuevo kit
 config-btn-delete-kit = Eliminar kit
-config-btn-add-currency = Añadir moneda
+config-btn-edit-kit-currency = Editar moneda
 
 # Juego de rol
 config-btn-toggle-rp-rewards = Alternar recompensas de RP
@@ -214,14 +214,12 @@ config-error-kit-not-found = El kit que se está editando ya no existe.
 config-error-kit-item-not-found = El objeto que se está editando ya no está en este kit.
 config-modal-title-kit-item = Añadir/Editar objeto de kit
 config-modal-placeholder-kit-item-quantity = Introducid la cantidad de este objeto a incluir en el kit
-config-modal-title-kit-currency = Añadir moneda al kit
-config-modal-placeholder-currency-eg = p. ej., Oro
-config-modal-placeholder-amount-eg = p. ej., 100
-config-error-amount-must-be-number = La cantidad debe ser un número.
+config-modal-title-kit-currency = Editar moneda del kit
+config-modal-placeholder-currency-eg = p. ej., Oro: 100
+config-error-currency-amount-not-payable = Esta cantidad de { $currencyName } no se puede entregar de forma exacta. Su denominación más pequeña es { $denomination }.
 config-error-amount-exceeds-maximum = La cantidad no puede superar { $max }.
 config-error-no-currencies-on-server = No hay monedas configuradas en el servidor.
 config-error-currency-not-found-short = Moneda "{ $currency }" no encontrada.
-config-error-denomination-not-found = Denominación "{ $denomination }" no encontrada en la configuración de monedas.
 config-modal-title-rp-settings = Ajustes de juego de rol
 config-modal-label-min-message-length = Longitud mínima de mensaje (caracteres)
 config-modal-placeholder-min-message-length = Nº de caracteres requeridos para que un mensaje sea elegible. 0 para sin límite

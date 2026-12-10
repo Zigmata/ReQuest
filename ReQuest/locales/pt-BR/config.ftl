@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Desativado (Sem Riqueza Inicial Configurada)
 # Kits fixos
 config-btn-create-new-kit = Criar Novo Kit
 config-btn-delete-kit = Excluir Kit
-config-btn-add-currency = Adicionar Moeda
+config-btn-edit-kit-currency = Editar Moeda
 
 # Roleplay
 config-btn-toggle-rp-rewards = Alternar Recompensas de RP
@@ -251,14 +251,12 @@ config-modal-title-kit-item = Adicionar/Editar Item do Kit
 config-modal-placeholder-kit-item-quantity = Insira a quantidade deste item a ser incluída no kit
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Adicionar Moeda ao Kit
-config-modal-placeholder-currency-eg = ex.: Ouro
-config-modal-placeholder-amount-eg = ex.: 100
-config-error-amount-must-be-number = O montante deve ser um número.
+config-modal-title-kit-currency = Editar Moeda do Kit
+config-modal-placeholder-currency-eg = ex.: Ouro: 100
+config-error-currency-amount-not-payable = Este valor em { $currencyName } não pode ser pago com exatidão. A menor denominação é { $denomination }.
 config-error-amount-exceeds-maximum = O montante não pode exceder { $max }.
 config-error-no-currencies-on-server = Nenhuma moeda configurada no servidor.
 config-error-currency-not-found-short = Moeda "{ $currency }" não encontrada.
-config-error-denomination-not-found = Denominação "{ $denomination }" não encontrada na configuração de moeda.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Configurações de Roleplay

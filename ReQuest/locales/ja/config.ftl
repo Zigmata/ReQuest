@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = 無効（初期所持金が未設定です）
 # Static kits
 config-btn-create-new-kit = 新しいキットを作成
 config-btn-delete-kit = キットを削除
-config-btn-add-currency = 通貨を追加
+config-btn-edit-kit-currency = 通貨を編集
 
 # Roleplay
 config-btn-toggle-rp-rewards = RP 報酬の切替
@@ -251,14 +251,12 @@ config-modal-title-kit-item = キットアイテムの追加/編集
 config-modal-placeholder-kit-item-quantity = キットに含めるこのアイテムの数量を入力してください
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = キット通貨を追加
-config-modal-placeholder-currency-eg = 例: ゴールド
-config-modal-placeholder-amount-eg = 例: 100
-config-error-amount-must-be-number = 金額は数値でなければなりません。
+config-modal-title-kit-currency = キット通貨を編集
+config-modal-placeholder-currency-eg = 例: ゴールド: 100
+config-error-currency-amount-not-payable = この { $currencyName } の金額は正確に支払えません。最小単位は { $denomination } です。
 config-error-amount-exceeds-maximum = 金額は { $max } を超えることはできません。
 config-error-no-currencies-on-server = サーバーに通貨が設定されていません。
 config-error-currency-not-found-short = 通貨「{ $currency }」が見つかりません。
-config-error-denomination-not-found = 額面「{ $denomination }」が通貨設定に見つかりません。
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = ロールプレイ設定

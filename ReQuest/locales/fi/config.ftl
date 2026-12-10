@@ -48,7 +48,7 @@ config-btn-disabled-no-wealth = Pois käytöstä (aloitusvarallisuutta ei ole m�
 # Static kits
 config-btn-create-new-kit = Luo uusi varustesarja
 config-btn-delete-kit = Poista varustesarja
-config-btn-add-currency = Lisää valuutta
+config-btn-edit-kit-currency = Muokkaa valuuttaa
 
 # Roleplay
 config-btn-toggle-rp-rewards = Vaihda RP-palkinnot
@@ -252,14 +252,12 @@ config-modal-title-kit-item = Lisää/muokkaa varustesarjan esinettä
 config-modal-placeholder-kit-item-quantity = Syötä sarjaan sisällytettävän esineen määrä
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Lisää varustesarjan valuutta
-config-modal-placeholder-currency-eg = esim. Kulta
-config-modal-placeholder-amount-eg = esim. 100
-config-error-amount-must-be-number = Summan on oltava numero.
+config-modal-title-kit-currency = Muokkaa varustesarjan valuuttaa
+config-modal-placeholder-currency-eg = esim. Kulta: 100
+config-error-currency-amount-not-payable = Tätä summaa ({ $currencyName }) ei voi maksaa tarkasti. Pienin yksikkö on { $denomination }.
 config-error-amount-exceeds-maximum = Summa ei voi ylittää { $max }.
 config-error-no-currencies-on-server = Palvelimelle ei ole määritetty valuuttoja.
 config-error-currency-not-found-short = Valuuttaa "{ $currency }" ei löytynyt.
-config-error-denomination-not-found = Nimellisarvoa "{ $denomination }" ei löytynyt valuuttamäärittelystä.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Roolipeliasetukset

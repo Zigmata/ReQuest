@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Uitgeschakeld (geen startkapitaal geconfigureerd
 # Static kits
 config-btn-create-new-kit = Nieuwe kit aanmaken
 config-btn-delete-kit = Kit verwijderen
-config-btn-add-currency = Valuta toevoegen
+config-btn-edit-kit-currency = Valuta bewerken
 
 # Roleplay
 config-btn-toggle-rp-rewards = RP-beloningen wisselen
@@ -251,14 +251,12 @@ config-modal-title-kit-item = Kitvoorwerp toevoegen/bewerken
 config-modal-placeholder-kit-item-quantity = Voer de hoeveelheid van dit voorwerp in die in de kit opgenomen wordt
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Kitvaluta toevoegen
-config-modal-placeholder-currency-eg = bijv. Goud
-config-modal-placeholder-amount-eg = bijv. 100
-config-error-amount-must-be-number = Bedrag moet een getal zijn.
+config-modal-title-kit-currency = Kitvaluta bewerken
+config-modal-placeholder-currency-eg = bijv. Goud: 100
+config-error-currency-amount-not-payable = Dit bedrag in { $currencyName } kan niet exact worden uitbetaald. De kleinste eenheid is { $denomination }.
 config-error-amount-exceeds-maximum = Het bedrag mag niet hoger zijn dan { $max }.
 config-error-no-currencies-on-server = Geen valuta's geconfigureerd op de server.
 config-error-currency-not-found-short = Valuta "{ $currency }" niet gevonden.
-config-error-denomination-not-found = Denominatie "{ $denomination }" niet gevonden in de valutaconfiguratie.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Roleplay-instellingen

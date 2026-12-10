@@ -48,7 +48,7 @@ config-btn-disabled-no-wealth = Onemogućeno (početno bogatstvo nije konfigurir
 # Static kits
 config-btn-create-new-kit = Stvori novi set
 config-btn-delete-kit = Obriši set
-config-btn-add-currency = Dodaj valutu
+config-btn-edit-kit-currency = Uredi valutu
 
 # Roleplay
 config-btn-toggle-rp-rewards = Uključi/isključi RP nagrade
@@ -251,14 +251,12 @@ config-modal-title-kit-item = Dodaj/Uredi predmet seta
 config-modal-placeholder-kit-item-quantity = Unesite količinu ovog predmeta za uključivanje u set
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Dodaj valutu seta
-config-modal-placeholder-currency-eg = npr. Zlato
-config-modal-placeholder-amount-eg = npr. 100
-config-error-amount-must-be-number = Iznos mora biti broj.
+config-modal-title-kit-currency = Uredi valutu seta
+config-modal-placeholder-currency-eg = npr. Zlato: 100
+config-error-currency-amount-not-payable = Ovaj iznos u valuti { $currencyName } ne može se točno isplatiti. Najmanja jedinica je { $denomination }.
 config-error-amount-exceeds-maximum = Iznos ne može premašiti { $max }.
 config-error-no-currencies-on-server = Nijedna valuta nije konfigurirana na poslužitelju.
 config-error-currency-not-found-short = Valuta "{ $currency }" nije pronađena.
-config-error-denomination-not-found = Apoen "{ $denomination }" nije pronađen u konfiguraciji valute.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Postavke igranja uloga
