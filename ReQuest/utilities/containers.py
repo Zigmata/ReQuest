@@ -11,6 +11,7 @@ from ReQuest.utilities.exceptions import UserFeedbackError
 __all__ = [
     'MAX_CONTAINERS_PER_PLAYER',
     'MAX_CONTAINER_NAME_LENGTH',
+    'merge_item_names',
     'get_containers_sorted',
     'get_container_items',
     'get_container_name',
@@ -30,6 +31,22 @@ __all__ = [
 
 MAX_CONTAINERS_PER_PLAYER = 50
 MAX_CONTAINER_NAME_LENGTH = 50
+
+
+def merge_item_names(items: dict) -> dict:
+    """
+    Adds together the quantities of items whose names differ only by letter case, keeping the first spelling.
+
+    :param items: A dict mapping item names to their quantities
+
+    :return: A new dict with one entry per item
+    """
+    names = {}
+    merged = {}
+    for name, quantity in items.items():
+        first_name = names.setdefault(name.lower(), name)
+        merged[first_name] = merged.get(first_name, 0) + int(quantity)
+    return merged
 
 
 def get_containers_sorted(character_data: dict, locale: str | None = None) -> list[dict]:
@@ -341,7 +358,7 @@ async def delete_container(bot, player_id: int, character_id: str,
 
     if items_to_move:
         current_inventory = character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.INVENTORY, {})
-        inventory_lower = {k.lower(): (k, v) for k, v in current_inventory.items()}
+        inventory_lower = {k.lower(): (k, v) for k, v in merge_item_names(current_inventory).items()}
 
         for item_name, quantity in items_to_move.items():
             item_lower = item_name.lower()

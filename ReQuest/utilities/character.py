@@ -1,7 +1,7 @@
 from titlecase import titlecase
 
 from ReQuest.utilities.constants import CharacterFields, CommonFields, DatabaseCollections
-from ReQuest.utilities.containers import get_total_item_quantity, get_item_locations
+from ReQuest.utilities.containers import get_total_item_quantity, get_item_locations, merge_item_names
 from ReQuest.utilities.currency import (
     currency_key, find_currency_or_denomination, get_base_currency_info, get_denomination_map, make_change,
     normalize_currency_keys, check_sufficient_funds
@@ -288,10 +288,8 @@ async def update_character_inventory(interaction, player_id: int, character_id: 
             )
             return character_currency_db
         else:
-            character_inventory = {
-                k.lower(): v
-                for k, v in character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.INVENTORY, {}).items()
-            }
+            stored_inventory = character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.INVENTORY, {})
+            character_inventory = {k.lower(): v for k, v in merge_item_names(stored_inventory).items()}
             found_key = normalized_item_name
 
             if found_key in character_inventory:
@@ -428,10 +426,8 @@ def apply_item_change_local(character_data: dict, item_name: str, quantity: int)
 
     :return: The updated character data dictionary
     """
-    inventory = {
-        k.lower(): v
-        for k, v in character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.INVENTORY, {}).items()
-    }
+    stored_inventory = character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.INVENTORY, {})
+    inventory = {k.lower(): v for k, v in merge_item_names(stored_inventory).items()}
     item_name_lower = item_name.lower()
 
     found_key = item_name_lower

@@ -63,7 +63,7 @@ def currency_key(name: str) -> str:
 
     :return: The key for the name
     """
-    return unicodedata.normalize('NFC', unicodedata.normalize('NFC', name).lower()).translate(APOSTROPHES)
+    return unicodedata.normalize('NFC', name.lower()).translate(APOSTROPHES)
 
 
 def find_currency_or_denomination(currency_def_query, search_name) -> Tuple[str | None, str | None]:
