@@ -1,0 +1,12 @@
+.git
+.idea
+.venv
+venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.coverage
+htmlcov
+mongodb_data
+dev_env
+docker-compose.yml
