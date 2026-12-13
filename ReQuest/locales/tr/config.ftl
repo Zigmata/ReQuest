@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}Mağaza Yönet: { $shopName }{"**"}
 config-label-shop-type = {"**"}Tür:{"**"} { $type }
 config-label-shop-type-text = Metin Kanalı
 config-label-shop-type-forum-thread = Forum Konusu
-config-label-shopkeeper = {"**"}Mağazacı:{"**"} { $name }
 config-label-shop-description = {"**"}Açıklama:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanal:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Mağaza detaylarını ve eşyalarını Sihirbaz ile düzenleyin.

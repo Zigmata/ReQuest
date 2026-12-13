@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}Winkel beheren: { $shopName }{"**"}
 config-label-shop-type = {"**"}Type:{"**"} { $type }
 config-label-shop-type-text = Tekstkanaal
 config-label-shop-type-forum-thread = Forum-topic
-config-label-shopkeeper = {"**"}Winkelier:{"**"} { $name }
 config-label-shop-description = {"**"}Beschrijving:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanaal:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Bewerk winkelgegevens en voorwerpen via Wizard.

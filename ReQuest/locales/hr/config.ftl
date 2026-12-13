@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}Upravljanje trgovinom: { $shopName }{"**"}
 config-label-shop-type = {"**"}Vrsta:{"**"} { $type }
 config-label-shop-type-text = Tekstualni kanal
 config-label-shop-type-forum-thread = Forum tema
-config-label-shopkeeper = {"**"}Trgovac:{"**"} { $name }
 config-label-shop-description = {"**"}Opis:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanal:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Uredite detalje i predmete trgovine putem čarobnjaka.

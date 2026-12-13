@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}Zarządzaj sklepem: { $shopName }{"**"}
 config-label-shop-type = {"**"}Typ:{"**"} { $type }
 config-label-shop-type-text = Kanał tekstowy
 config-label-shop-type-forum-thread = Wątek Forum
-config-label-shopkeeper = {"**"}Sklepikarz:{"**"} { $name }
 config-label-shop-description = {"**"}Opis:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanał:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Edytuj szczegóły i przedmioty sklepu za pomocą Kreatora.

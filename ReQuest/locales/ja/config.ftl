@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}ショップ管理: { $shopName }{"**"}
 config-label-shop-type = {"**"}タイプ:{"**"} { $type }
 config-label-shop-type-text = テキストチャンネル
 config-label-shop-type-forum-thread = Forum スレッド
-config-label-shopkeeper = {"**"}店主:{"**"} { $name }
 config-label-shop-description = {"**"}説明:{"**"} { $description }
 config-label-shop-channel-info = {"**"}チャンネル:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = ウィザードでショップの詳細とアイテムを編集します。

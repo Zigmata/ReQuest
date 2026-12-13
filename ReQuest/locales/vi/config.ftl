@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}Quản lý cửa hàng: { $shopName }{"**"}
 config-label-shop-type = {"**"}Loại:{"**"} { $type }
 config-label-shop-type-text = Kênh văn bản
 config-label-shop-type-forum-thread = Thread Forum
-config-label-shopkeeper = {"**"}Chủ cửa hàng:{"**"} { $name }
 config-label-shop-description = {"**"}Mô tả:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kênh:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Sửa chi tiết và vật phẩm cửa hàng qua Hướng dẫn.
