@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}Kelola Toko: { $shopName }{"**"}
 config-label-shop-type = {"**"}Tipe:{"**"} { $type }
 config-label-shop-type-text = Kanal Teks
 config-label-shop-type-forum-thread = Thread Forum
-config-label-shopkeeper = {"**"}Penjaga Toko:{"**"} { $name }
 config-label-shop-description = {"**"}Deskripsi:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanal:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Ubah detail dan barang toko melalui Wizard.

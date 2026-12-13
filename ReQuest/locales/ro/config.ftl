@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}Gestionare magazin: { $shopName }{"**"}
 config-label-shop-type = {"**"}Tip:{"**"} { $type }
 config-label-shop-type-text = Canal text
 config-label-shop-type-forum-thread = Fir Forum
-config-label-shopkeeper = {"**"}Vânzător:{"**"} { $name }
 config-label-shop-description = {"**"}Descriere:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Canal:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Editați detaliile și obiectele magazinului prin Asistent.

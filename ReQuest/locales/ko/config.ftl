@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}상점 관리: { $shopName }{"**"}
 config-label-shop-type = {"**"}유형:{"**"} { $type }
 config-label-shop-type-text = 텍스트 채널
 config-label-shop-type-forum-thread = 포럼 스레드
-config-label-shopkeeper = {"**"}상점 주인:{"**"} { $name }
 config-label-shop-description = {"**"}설명:{"**"} { $description }
 config-label-shop-channel-info = {"**"}채널:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = 마법사를 통해 상점 상세 및 아이템을 편집합니다.

@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}Správa obchodu: { $shopName }{"**"}
 config-label-shop-type = {"**"}Typ:{"**"} { $type }
 config-label-shop-type-text = Textový kanál
 config-label-shop-type-forum-thread = Vlákno fóra
-config-label-shopkeeper = {"**"}Obchodník:{"**"} { $name }
 config-label-shop-description = {"**"}Popis:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanál:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Upravte detaily a předměty obchodu pomocí Průvodce.

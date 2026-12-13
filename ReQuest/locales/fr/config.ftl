@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}Gérer la boutique : { $shopName }{"**"}
 config-label-shop-type = {"**"}Type :{"**"} { $type }
 config-label-shop-type-text = Canal texte
 config-label-shop-type-forum-thread = Fil de forum
-config-label-shopkeeper = {"**"}Commerçant :{"**"} { $name }
 config-label-shop-description = {"**"}Description :{"**"} { $description }
 config-label-shop-channel-info = {"**"}Canal :{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Modifier les détails et objets de la boutique via l'assistant.

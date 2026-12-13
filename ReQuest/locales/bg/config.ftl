@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}Управление на магазин: { $sh
 config-label-shop-type = {"**"}Тип:{"**"} { $type }
 config-label-shop-type-text = Текстов канал
 config-label-shop-type-forum-thread = Тема във форум
-config-label-shopkeeper = {"**"}Търговец:{"**"} { $name }
 config-label-shop-description = {"**"}Описание:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Канал:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Редакция на детайли и предмети на магазина чрез съветника.

@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}Valdyti parduotuvę: { $shopName }{"**"}
 config-label-shop-type = {"**"}Tipas:{"**"} { $type }
 config-label-shop-type-text = Teksto kanalas
 config-label-shop-type-forum-thread = Forum gija
-config-label-shopkeeper = {"**"}Pardavėjas:{"**"} { $name }
 config-label-shop-description = {"**"}Aprašymas:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanalas:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Redaguoti parduotuvės informaciją ir daiktus per vedlį.

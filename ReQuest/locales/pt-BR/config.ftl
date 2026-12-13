@@ -590,7 +590,7 @@ config-label-gm-roles-default = {"**"}Cargo(s) de Mestre:{"**"} Não configurado
 config-title-forbidden-roles = __{"**"}Cargos Proibidos{"**"}__
 config-desc-forbidden-roles =
     Configura uma lista de nomes de cargos que não podem ser usados por Mestres para cargos de grupo.
-    Por padrão, `todos`, `administrador` e `Mestre` não podem ser usados. Esta configuração
+    Por padrão, `everyone`, `administrator`, `gm` e `game master` não podem ser usados. Esta configuração
     amplia essa lista.
 
 ## View de Remoção de Cargo de Mestre
@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}Gerenciar Loja: { $shopName }{"**"}
 config-label-shop-type = {"**"}Tipo:{"**"} { $type }
 config-label-shop-type-text = Canal de Texto
 config-label-shop-type-forum-thread = Tópico de Fórum
-config-label-shopkeeper = {"**"}Lojista:{"**"} { $name }
 config-label-shop-description = {"**"}Descrição:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Canal:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Editar detalhes e itens da loja via Assistente.

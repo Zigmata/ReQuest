@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}จัดการร้านค้า: { $sho
 config-label-shop-type = {"**"}ประเภท:{"**"} { $type }
 config-label-shop-type-text = ช่องข้อความ
 config-label-shop-type-forum-thread = กระทู้ Forum
-config-label-shopkeeper = {"**"}เจ้าของร้าน:{"**"} { $name }
 config-label-shop-description = {"**"}คำอธิบาย:{"**"} { $description }
 config-label-shop-channel-info = {"**"}ช่อง:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = แก้ไขรายละเอียดร้านค้าและไอเทมผ่านวิซาร์ด

@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}管理商店：{ $shopName }{"**"}
 config-label-shop-type = {"**"}類型：{"**"} { $type }
 config-label-shop-type-text = 文字頻道
 config-label-shop-type-forum-thread = Forum 討論串
-config-label-shopkeeper = {"**"}店主：{"**"} { $name }
 config-label-shop-description = {"**"}描述：{"**"} { $description }
 config-label-shop-channel-info = {"**"}頻道：{"**"} <#{ $channelId }>
 config-desc-edit-wizard = 透過精靈編輯商店詳情和物品。

@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}Bolt kezelése: { $shopName }{"**"}
 config-label-shop-type = {"**"}Típus:{"**"} { $type }
 config-label-shop-type-text = Szöveges csatorna
 config-label-shop-type-forum-thread = Forum téma
-config-label-shopkeeper = {"**"}Boltos:{"**"} { $name }
 config-label-shop-description = {"**"}Leírás:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Csatorna:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Bolt részleteinek és tárgyainak szerkesztése varázslóval.

@@ -174,7 +174,7 @@ config-error-no-channel-selected = 未选择商店频道。
 config-error-shop-already-in-channel = 所选频道中已注册了一个商店。请选择其他频道或编辑现有商店。
 
 # build_shop_header_view
-config-label-shopkeeper = {"**"}店主:{"**"} { $name }
+config-label-shopkeeper = {"**"}店主：{"**"} { $name }
 config-msg-use-shop-command = 使用 `/shop` 命令浏览和购买物品。
 
 # ForumThreadShopModal
@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}管理商店：{ $shopName }{"**"}
 config-label-shop-type = {"**"}类型：{"**"} { $type }
 config-label-shop-type-text = 文字频道
 config-label-shop-type-forum-thread = 论坛帖子
-config-label-shopkeeper = {"**"}店主：{"**"} { $name }
 config-label-shop-description = {"**"}描述：{"**"} { $description }
 config-label-shop-channel-info = {"**"}频道：{"**"} <#{ $channelId }>
 config-desc-edit-wizard = 通过向导编辑商店详情和物品。

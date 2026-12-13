@@ -15,7 +15,6 @@ config-btn-toggle-player-experience = Vaihda pelaajan kokemus
 config-btn-toggle-display = Vaihda näyttö
 config-btn-purge-player-board = Tyhjennä pelaajataulu
 config-btn-add-modify-rewards = Lisää/muokkaa palkintoja
-config-btn-configure-rewards = Määritä palkinnot
 
 # Currency
 config-btn-add-denomination = Lisää nimellisarvo
@@ -772,7 +771,6 @@ config-title-manage-shop = {"**"}Hallinnoi kauppaa: { $shopName }{"**"}
 config-label-shop-type = {"**"}Tyyppi:{"**"} { $type }
 config-label-shop-type-text = Tekstikanava
 config-label-shop-type-forum-thread = Forum-ketju
-config-label-shopkeeper = {"**"}Kauppias:{"**"} { $name }
 config-label-shop-description = {"**"}Kuvaus:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanava:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Muokkaa kaupan tietoja ja esineitä velholla.

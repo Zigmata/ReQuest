@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}Hantera butik: { $shopName }{"**"}
 config-label-shop-type = {"**"}Typ:{"**"} { $type }
 config-label-shop-type-text = Textkanal
 config-label-shop-type-forum-thread = Forumtråd
-config-label-shopkeeper = {"**"}Butiksinnehavare:{"**"} { $name }
 config-label-shop-description = {"**"}Beskrivning:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanal:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Redigera butiksdetaljer och föremål via guiden.

@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}Керування магазином: { $shopN
 config-label-shop-type = {"**"}Тип:{"**"} { $type }
 config-label-shop-type-text = Текстовий канал
 config-label-shop-type-forum-thread = Тема форуму
-config-label-shopkeeper = {"**"}Торговець:{"**"} { $name }
 config-label-shop-description = {"**"}Опис:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Канал:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Редагувати деталі та предмети магазину через Майстер.

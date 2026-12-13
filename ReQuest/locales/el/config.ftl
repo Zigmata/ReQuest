@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}Διαχείριση Καταστήματος: 
 config-label-shop-type = {"**"}Τύπος:{"**"} { $type }
 config-label-shop-type-text = Κανάλι Κειμένου
 config-label-shop-type-forum-thread = Νήμα Forum
-config-label-shopkeeper = {"**"}Καταστηματάρχης:{"**"} { $name }
 config-label-shop-description = {"**"}Περιγραφή:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Κανάλι:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Επεξεργασία λεπτομερειών και αντικειμένων καταστήματος μέσω Οδηγού.

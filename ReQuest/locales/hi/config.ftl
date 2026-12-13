@@ -771,7 +771,6 @@ config-title-manage-shop = {"**"}दुकान प्रबंधित कर
 config-label-shop-type = {"**"}प्रकार:{"**"} { $type }
 config-label-shop-type-text = टेक्स्ट चैनल
 config-label-shop-type-forum-thread = फ़ोरम थ्रेड
-config-label-shopkeeper = {"**"}दुकानदार:{"**"} { $name }
 config-label-shop-description = {"**"}विवरण:{"**"} { $description }
 config-label-shop-channel-info = {"**"}चैनल:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = विज़ार्ड के माध्यम से दुकान विवरण और वस्तुएँ संपादित करें।
