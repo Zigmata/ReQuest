@@ -12,7 +12,12 @@ RUN apk add --no-cache \
 COPY requirements.txt .
 
 RUN pip install -U pip && \
-    pip install --no-cache-dir -r requirements.txt
+    pip install --no-cache-dir --target=/install -r requirements.txt && \
+    find /install -name '*.so' -exec strip --strip-unneeded {} + && \
+    rm -rf /install/bin /install/discord/bin \
+           /install/jsonschema/tests /install/jsonschema/benchmarks \
+           /install/referencing/tests /install/jsonschema_specifications/tests && \
+    find /install \( -name '*.c' -o -name '*.pyx' -o -name '*.pxd' -o -name '*.h' \) -delete
 
 # Prod image
 FROM dhi.io/python:3.15-alpine3.23
@@ -23,7 +28,7 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-COPY --from=builder /usr/lib/python3.15/site-packages /usr/lib/python3.15/site-packages
+COPY --from=builder /install /usr/lib/python3.15/site-packages
 COPY --chown=65532:65532 ReQuest /app/ReQuest
 
 ARG VERSION=unknown
