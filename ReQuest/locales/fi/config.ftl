@@ -15,7 +15,6 @@ config-btn-toggle-player-experience = Vaihda pelaajan kokemus
 config-btn-toggle-display = Vaihda näyttö
 config-btn-purge-player-board = Tyhjennä pelaajataulu
 config-btn-add-modify-rewards = Lisää/muokkaa palkintoja
-config-btn-configure-rewards = Määritä palkinnot
 
 # Currency
 config-btn-add-denomination = Lisää nimellisarvo
@@ -48,7 +47,7 @@ config-btn-disabled-no-wealth = Pois käytöstä (aloitusvarallisuutta ei ole m�
 # Static kits
 config-btn-create-new-kit = Luo uusi varustesarja
 config-btn-delete-kit = Poista varustesarja
-config-btn-add-currency = Lisää valuutta
+config-btn-edit-kit-currency = Muokkaa valuuttaa
 
 # Roleplay
 config-btn-toggle-rp-rewards = Vaihda RP-palkinnot
@@ -76,6 +75,7 @@ config-btn-configure-quests = Määritä questit
 config-btn-configure-players = Määritä pelaajat
 config-btn-configure-currency = Määritä valuutta
 config-btn-configure-rp-rewards = Määritä RP-palkinnot
+config-btn-rp-notification-timeout = Viestin aikakatkaisu
 config-btn-configure-shops = Määritä kaupat
 config-btn-new-char-setup = Uuden hahmon asetukset
 
@@ -207,6 +207,7 @@ config-error-cost-format-invalid = Virheellinen hintamuoto vaihtoehdossa: "{ $op
 config-error-cost-amount-invalid = Virheellinen summa "{ $amount }" valuutalle: "{ $currency }". Summan on oltava positiivinen luku.
 config-error-unknown-currency = Tuntematon valuutta `{ $currency }`. Käytä tälle palvelimelle määritettyä kelvollista valuuttaa.
 config-error-item-already-exists = Esine nimeltä { $itemName } on jo olemassa tässä kaupassa.
+config-error-item-not-found-in-stock = Muokattava esine ei ole enää tämän kaupan varastossa.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Päivitä kauppa JSON-muodossa
@@ -242,20 +243,20 @@ config-modal-placeholder-kit-name = esim. Soturin aloitusvarusteet
 config-modal-label-description = Kuvaus
 config-modal-placeholder-kit-description = Valinnainen kuvaus tälle varustesarjalle
 config-error-kit-name-exists = Kiinteä varustesarja nimeltä "{ $kitName }" on jo olemassa. Valitse toinen nimi.
+config-error-kit-not-found = Muokattavaa varustesarjaa ei ole enää olemassa.
+config-error-kit-item-not-found = Muokattava esine ei ole enää tässä varustesarjassa.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Lisää/muokkaa varustesarjan esinettä
 config-modal-placeholder-kit-item-quantity = Syötä sarjaan sisällytettävän esineen määrä
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Lisää varustesarjan valuutta
-config-modal-placeholder-currency-eg = esim. Kulta
-config-modal-placeholder-amount-eg = esim. 100
-config-error-amount-must-be-number = Summan on oltava numero.
+config-modal-title-kit-currency = Muokkaa varustesarjan valuuttaa
+config-modal-placeholder-currency-eg = esim. Kulta: 100
+config-error-currency-amount-not-payable = Tätä summaa ({ $currencyName }) ei voi maksaa tarkasti. Pienin yksikkö on { $denomination }.
 config-error-amount-exceeds-maximum = Summa ei voi ylittää { $max }.
 config-error-no-currencies-on-server = Palvelimelle ei ole määritetty valuuttoja.
 config-error-currency-not-found-short = Valuuttaa "{ $currency }" ei löytynyt.
-config-error-denomination-not-found = Nimellisarvoa "{ $denomination }" ei löytynyt valuuttamäärittelystä.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Roolipeliasetukset
@@ -271,6 +272,10 @@ config-error-min-length-invalid = Viestin vähimmäispituuden on oltava ei-negat
 config-error-cooldown-invalid = Jäähdytysajan on oltava ei-negatiivinen kokonaisluku.
 config-error-threshold-invalid = Viestikynnyksen on oltava positiivinen kokonaisluku.
 config-error-frequency-invalid = Tiheyden on oltava positiivinen kokonaisluku.
+config-modal-title-rp-notification-timeout = Kanavaviestien aikakatkaisu
+config-modal-label-rp-notification-timeout = Aikakatkaisu sekunteina (0 = ei poisteta)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Viestin aikakatkaisun on oltava kokonaisluku väliltä 0–999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Määritä roolipelipalkinnot
@@ -349,6 +354,16 @@ config-select-option-scheduled = Ajastettu
 config-select-desc-scheduled = Palkinnot myönnetään kerran määritetyn nollausjakson aikana.
 config-select-option-accrued = Kertyvä
 config-select-desc-accrued = Palkinnot myönnetään toistuvasti määritettyjen aktiivisuustasojen perusteella.
+config-select-placeholder-rp-notification-mode = Valitse ilmoitustila
+config-select-option-rp-notify-disabled = Pois käytöstä
+config-select-desc-rp-notify-disabled = Palkinnot myönnetään ilman ilmoitusta.
+config-select-option-rp-notify-channel = Kanavalla
+config-select-desc-rp-notify-channel = Vastaa palkittuun viestiin.
+config-select-option-rp-notify-log = Lokikanava
+config-select-desc-rp-notify-log = Lähetä kaikki palkintoilmoitukset yhdelle kanavalle.
+config-select-option-rp-notify-both = Molemmat
+config-select-desc-rp-notify-both = Vastaa kanavalla ja lähetä lokikanavalle.
+config-select-placeholder-rp-notification-channel = Valitse ilmoitusten lokikanava
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Valitse nollausjakso
@@ -519,6 +534,13 @@ config-wizard-rp-rewards = {"**"}Roolipelipalkinnot{"**"}
 config-wizard-rp-status = - Tila: { $status }
 config-wizard-rp-mode = - Tila: { $mode }
 config-wizard-rp-channels = - Seurattavat kanavat: { $count }
+config-wizard-rp-notifications = - Palkintoilmoitukset: { $mode }
+config-wizard-rp-notify-channel = - Ilmoituskanava: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Pelaajille ei ilmoiteta, kun he ansaitsevat roolipelipalkintoja.
+config-wizard-rp-notify-no-channel = - ⚠️ Lokikanavatila on valittu, mutta ilmoituskanavaa ei ole määritetty.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Ilmoituskanavaa ei löydy / poistettu palvelimelta
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } ei voi lähettää ilmoituksia kanaville: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Palkintovaluuttoja ei löydy valuuttamäärityksistä (palkintoja ei jaeta): { $currencies }
 config-wizard-shops = {"**"}Kaupat{"**"}
 config-wizard-shops-count = - Määritetyt kaupat: { $count }
 config-wizard-shops-more = - ...ja { $count } lisää
@@ -579,7 +601,7 @@ config-msg-no-gm-roles = GM-rooleja ei ole määritetty.
 config-title-channels = {"**"}Palvelimen asetukset - Kanavat{"**"}
 
 config-label-quest-board = {"**"}Quest-taulu:{"**"} { $channel }
-config-desc-quest-board = Kanava, johon uudet/aktiiviset questit julkaistaan.
+config-desc-quest-board = Kanavat, joihin uudet/aktiiviset questit julkaistaan. Jos valitset useamman kuin yhden, GM:t valitsevat quest-taulun jokaiselle questille.
 config-label-quest-board-default = {"**"}Quest-taulu:{"**"} Ei määritetty
 
 config-label-player-board = {"**"}Pelaajataulu:{"**"} { $channel }
@@ -622,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Lisää/muokkaa palkintoja{"**"}
     Avaa syötemodaalin palkintojen lisäämiseksi, muokkaamiseksi tai poistamiseksi.
 
-    > Määritetyt palkinnot ovat quest-kohtaisia. Joka kerta kun pelinjohtaja suorittaa questin,
-    hän saa alla määritetyt palkinnot aktiiviselle hahmolleen.
+    > Määritetyt palkinnot ovat quest-kohtaisia. Joka kerta kun pelinjohtaja suorittaa questin, hän saa alla määritetyt palkinnot aktiiviselle hahmolleen.
 config-msg-no-rewards = Palkintoja ei ole määritetty.
 config-label-gm-experience = {"**"}Kokemus:{"**"} { $xp }
 config-label-gm-items = {"**"}Esineet:{"**"}
@@ -704,10 +725,8 @@ config-desc-currency-info =
     - Nimellisarvon lisääminen vaatii nimen ja arvon suhteessa perusvaluuttaan.
     {"```"}Esimerkki: Kullalle on annettu kaksi nimellisarvoa: hopea (arvo 0.1) ja kupari (arvo 0.01).{"```"}
     - Kaikki tapahtumat, jotka koskevat perusvaluuttaa tai sen nimellisarvoja, muunnetaan automaattisesti.
-    {"```"}Esimerkki: Pelaajalla on 10 kultaa ja hän käyttää 3 kuparia. Uusi saldo näkyy automaattisesti
-    9 kultaa, 9 hopeaa ja 7 kuparia.{"```"}
-    - Kokonaislukuna näytetyt valuutat näyttävät jokaisen nimellisarvon, kun taas desimaalilukuna näytetyt
-    näyttävät vain perusvaluutan.
+    {"```"}Esimerkki: Pelaajalla on 10 kultaa ja hän käyttää 3 kuparia. Uusi saldo näkyy automaattisesti 9 kultaa, 9 hopeaa ja 7 kuparia.{"```"}
+    - Kokonaislukuna näytetyt valuutat näyttävät jokaisen nimellisarvon, kun taas desimaalilukuna näytetyt näyttävät vain perusvaluutan.
     {"```"}Esimerkki: Yllä oleva pelaaja desimaalinäytöllä näkyy muodossa 9.97 kultaa.{"```"}
 config-btn-toggle-display-current = Vaihda näyttö (Nykyinen: { $type })
 config-msg-no-denominations = Nimellisarvoja ei ole määritetty.
@@ -752,7 +771,6 @@ config-title-manage-shop = {"**"}Hallinnoi kauppaa: { $shopName }{"**"}
 config-label-shop-type = {"**"}Tyyppi:{"**"} { $type }
 config-label-shop-type-text = Tekstikanava
 config-label-shop-type-forum-thread = Forum-ketju
-config-label-shopkeeper = {"**"}Kauppias:{"**"} { $name }
 config-label-shop-description = {"**"}Kuvaus:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanava:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Muokkaa kaupan tietoja ja esineitä velholla.
@@ -811,6 +829,13 @@ config-msg-rp-no-rewards = Ei määritetty.
 config-label-rp-experience = {"**"}Kokemus:{"**"} { $xp }
 config-label-rp-items = {"**"}Esineet:{"**"}
 config-label-rp-currency = {"**"}Valuutta:{"**"}
+
+config-label-rp-notifications = {"**"}Palkintoilmoitukset:{"**"} { $mode }
+config-desc-rp-notifications = Ilmoita pelaajille, kun he ansaitsevat roolipelipalkintoja, joko kanavalla, jolla ne ansaittiin, tai erillisellä lokikanavalla.
+config-label-rp-notification-channel = {"**"}Ilmoituskanava:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Kanavaviestien aikakatkaisu:{"**"} { $seconds } sekuntia
+config-label-rp-notification-timeout-persist = {"**"}Kanavaviestien aikakatkaisu:{"**"} Ei mitään (viestit säilytetään)
+config-msg-rp-notification-channel-none = ⚠️ Ei määritetty. Ilmoituksia ei lähetetä, ennen kuin kanava on valittu.
 
 ## Language View
 config-title-language = {"**"}Palvelimen asetukset - Kieli{"**"}

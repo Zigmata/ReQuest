@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (รหัส: `{ $postId }`)
 player-embed-field-author = ผู้เขียน
 player-embed-footer-post-id = ID โพสต์: { $postId }
 player-error-board-channel-not-found = ไม่พบช่องกระดานผู้เล่น
+player-error-board-post-not-found = โพสต์บนกระดานผู้เล่นนี้ไม่มีอยู่แล้ว
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}ตั้งค่าคลังไอเทมสำหรับ { $characterName }{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = ไอเทม
 player-embed-field-quantity = จำนวน
 player-embed-footer-transaction-id = ID ธุรกรรม: { $transactionId }
 
+player-rp-reward-title = {"**"}รางวัลการเล่นสวมบทบาท{"**"}
+player-rp-reward-recipient = ตัวละคร {"**"}{ $characterName }{"**"} ของ { $userMention } ได้รับ:
+player-rp-reward-experience = {"**"}ประสบการณ์:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}ไอเทม{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}สกุลเงิน:{"**"}
+player-rp-reward-next-reset = -# รางวัลถัดไปพร้อมใช้งาน { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = ผู้เล่นที่คุณพยายามแลกเปลี่ยนด้วยไม่มีตัวละคร!
 player-error-trade-no-active = ผู้เล่นที่คุณพยายามแลกเปลี่ยนด้วยไม่มีตัวละครที่ใช้งานอยู่บนเซิร์ฟเวอร์นี้!
+player-error-trade-self = คุณไม่สามารถแลกเปลี่ยนกับตัวเองได้
 
 # Spend currency embed
 player-embed-title-spend = รายงานธุรกรรมผู้เล่น
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = ส่งคลังไอเทมแล�
 player-embed-desc-submission-sent =
     การส่งของคุณสำหรับ {"**"}{ $characterName }{"**"} ถูกส่งไปยังทีม GM เพื่อรอการอนุมัติแล้ว!
     คุณจะได้รับแจ้งเมื่อมีการตรวจสอบ
-    [ดูเธรดการส่ง]({ $threadUrl })
+    {"["}ดูเธรดการส่ง]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = ใช้คลังไอเทมเริ่มต้นแล้ว

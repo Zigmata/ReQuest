@@ -6,7 +6,6 @@ from typing import Any, Dict, Iterator, Tuple
 import discord
 from discord import MediaGalleryItem
 from discord.ui import (
-    View,
     Container,
     TextDisplay,
     Separator,
@@ -22,7 +21,7 @@ from ReQuest.ui.common.buttons import MenuDoneButton, BackButton
 from ReQuest.ui.common.modals import PageJumpModal
 from ReQuest.ui.common.views import MenuBaseView, LocaleLayoutView
 from ReQuest.ui.gm import buttons, selects
-from ReQuest.utilities.character import update_character_inventory, update_character_experience, batch_update_character
+from ReQuest.utilities.character import batch_update_character
 from ReQuest.utilities.constants import (
     CharacterFields, QuestFields, QuestStatus, ConfigFields, CommonFields, DatabaseCollections,
     DiscordLimits
@@ -30,11 +29,12 @@ from ReQuest.utilities.constants import (
 from ReQuest.utilities.containers import format_inventory_by_container
 from ReQuest.utilities.db_cache import (
     get_cached_data, delete_cached_data, update_cached_data, replace_cached_data, build_cache_key, get_xp_config,
-    run_in_transaction
+    run_in_transaction, invalidate_quest_list_cache
 )
 from ReQuest.utilities.discord_utils import (
-    setup_view, strip_id, attempt_delete, escape_markdown, get_guild_member, truncate_text, check_role_hierarchy,
-    sanitize_quest_image_urls,
+    add_list_fields, setup_view, strip_id, attempt_delete, edit_or_resend, escape_markdown, get_guild_member,
+    truncate_text, check_role_hierarchy, merge_pending_quest_edits, sanitize_quest_image_urls, get_quest_boards,
+    get_quest_post_channel, resolve_quest_board,
 )
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
@@ -52,6 +52,91 @@ def _build_quest_dm_embed(locale, title_key, desc_key, quest, guild_name, color=
     quest_id = quest.get(QuestFields.QUEST_ID, '')
     embed.set_footer(text=t(locale, 'gm-dm-footer-quest', questId=quest_id, guildName=guild_name))
     return embed
+
+
+_MAX_PROMOTION_ATTEMPTS = 100
+
+
+async def promote_from_wait_list(bot, guild_id, quest_id) -> list[dict]:
+    """
+    Moves players from the front of the wait list into the party, while the party
+    is below its max size.
+
+    :return: A list of promoted dicts ({user_id: {character_id: character}})
+    """
+    query = {QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id}
+    promoted = []
+    for _ in range(_MAX_PROMOTION_ATTEMPTS):
+        quest = await bot.gdb[DatabaseCollections.QUESTS].find_one(query)
+        if not quest:
+            break
+        party = quest.get(QuestFields.PARTY) or []
+        wait_list = quest.get(QuestFields.WAIT_LIST) or []
+        if not wait_list or len(party) >= quest.get(QuestFields.MAX_PARTY_SIZE, 1):
+            break
+
+        entry = wait_list[0]
+        user_key = next(iter(entry))
+        result = await update_cached_data(
+            bot=bot,
+            mongo_database=bot.gdb,
+            collection_name=DatabaseCollections.QUESTS,
+            query={
+                **query,
+                f'{QuestFields.WAIT_LIST}.0.{user_key}': {'$exists': True},
+                '$expr': {'$lt': [{'$size': f'${QuestFields.PARTY}'}, f'${QuestFields.MAX_PARTY_SIZE}']},
+            },
+            update_data={'$pop': {QuestFields.WAIT_LIST: -1}, '$push': {QuestFields.PARTY: entry}},
+            cache_id=f'{guild_id}:{quest_id}',
+            upsert=False
+        )
+        if result.matched_count:
+            promoted.append(entry)
+    return promoted
+
+
+async def notify_promoted_players(bot, guild, quest, promoted):
+    """
+    DMs each promoted player (in their own locale) and, if the roster is locked, gives them the
+    party role.
+
+    :param bot: The bot client
+    :param guild: The calling guild object
+    :param quest: The quest object for party / wait list manipulation
+    :param promoted: The list of promoted player dicts ({user_id: {character_id: character}}).
+    """
+    if not promoted or guild is None:
+        return
+    guild_id = quest.get(QuestFields.GUILD_ID)
+    role = None
+    party_role_id = quest.get(QuestFields.PARTY_ROLE_ID)
+    if quest.get(QuestFields.LOCK_STATE) and party_role_id:
+        role = guild.get_role(party_role_id)
+
+    for entry in promoted:
+        for key in entry:
+            member = await get_guild_member(guild, int(key))
+            if not member:
+                logger.warning(f'Could not find member ID {key} in guild {guild.id}.')
+                continue
+            try:
+                promoted_locale = await resolve_locale(bot=bot, user_id=int(key), guild_id=guild_id)
+                promo_embed = _build_quest_dm_embed(
+                    promoted_locale, 'gm-dm-title-party-promotion',
+                    'gm-dm-desc-party-promotion', quest, guild.name,
+                    color=discord.Color.green(),
+                    questTitle=quest.get(QuestFields.TITLE)
+                )
+                await member.send(embed=promo_embed)
+            except discord.errors.Forbidden as e:
+                logger.warning(f'Could not DM {member.id} about party promotion: {e}')
+            except Exception as e:
+                logger.warning(f'Unhandled exception when attempting to DM {member.id}: {e}')
+            if role:
+                try:
+                    await member.add_roles(role)
+                except Exception as e:
+                    logger.warning(f'Could not add party role {role.id} to promoted member {member.id}: {e}')
 
 
 class GMBaseView(MenuBaseView):
@@ -306,26 +391,27 @@ class ManageQuestsView(LocaleLayoutView):
         try:
             await interaction.response.defer()
             bot = interaction.client
-            quest = self.selected_quest
             guild_id = interaction.guild_id
             guild = interaction.guild
 
-            channel_id_query = await get_cached_data(
+            refreshed_quest = await get_cached_data(
                 bot=bot,
                 mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.QUEST_CHANNEL,
-                query={CommonFields.ID: guild_id}
+                collection_name=DatabaseCollections.QUESTS,
+                query={
+                    QuestFields.GUILD_ID: guild_id,
+                    QuestFields.QUEST_ID: self.selected_quest[QuestFields.QUEST_ID]
+                },
+                cache_id=f'{guild_id}:{self.selected_quest[QuestFields.QUEST_ID]}'
             )
-            if not channel_id_query:
-                raise UserFeedbackError(
-                    t(getattr(self, 'locale', DEFAULT_LOCALE), 'gm-error-quest-channel-not-set'),
-                    message_id='gm-error-quest-channel-not-set'
-                )
-            channel_id = strip_id(channel_id_query[ConfigFields.QUEST_CHANNEL])
-            channel = interaction.client.get_channel(channel_id)
+            if not refreshed_quest:
+                raise UserFeedbackError(message_id='gm-error-quest-not-found')
+            self.selected_quest = refreshed_quest
+            quest = self.selected_quest
+
+            channel = get_quest_post_channel(bot, quest)
 
             message_id = quest[QuestFields.MESSAGE_ID]
-            message = channel.get_partial_message(message_id)
 
             role = None
             if quest[QuestFields.PARTY_ROLE_ID]:
@@ -339,17 +425,22 @@ class ManageQuestsView(LocaleLayoutView):
             quest_id = quest[QuestFields.QUEST_ID]
             tasks = []
 
-            if not quest[QuestFields.LOCK_STATE]:
-                await update_cached_data(
-                    bot=bot,
-                    mongo_database=bot.gdb,
-                    collection_name=DatabaseCollections.QUESTS,
-                    query={QuestFields.QUEST_ID: quest_id},
-                    update_data={'$set': {QuestFields.LOCK_STATE: True}},
-                    cache_id=f'{guild_id}:{quest_id}'
-                )
-                quest[QuestFields.LOCK_STATE] = True
+            new_lock_state = not quest[QuestFields.LOCK_STATE]
+            result = await update_cached_data(
+                bot=bot,
+                mongo_database=bot.gdb,
+                collection_name=DatabaseCollections.QUESTS,
+                query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
+                update_data={'$set': {QuestFields.LOCK_STATE: new_lock_state}},
+                cache_id=f'{guild_id}:{quest_id}',
+                upsert=False
+            )
+            if result.matched_count == 0:
+                raise UserFeedbackError(message_id='gm-error-quest-not-found')
+            quest[QuestFields.LOCK_STATE] = new_lock_state
+            await invalidate_quest_list_cache(bot, quest)
 
+            if new_lock_state:
                 guild_name = guild.name
                 for player in party:
                     for key in player:
@@ -387,16 +478,6 @@ class ManageQuestsView(LocaleLayoutView):
                                     f'{guild_id} to remove quest role.'
                                 )
 
-                await update_cached_data(
-                    bot=bot,
-                    mongo_database=bot.gdb,
-                    collection_name=DatabaseCollections.QUESTS,
-                    query={QuestFields.QUEST_ID: quest_id},
-                    update_data={'$set': {QuestFields.LOCK_STATE: False}},
-                    cache_id=f'{guild_id}:{quest_id}'
-                )
-                quest[QuestFields.LOCK_STATE] = False
-
                 gm_locale = await resolve_locale(bot=bot, user_id=interaction.user.id, guild_id=guild_id)
                 gm_embed = _build_quest_dm_embed(
                     gm_locale, 'gm-dm-title-roster-unlocked', 'gm-dm-desc-roster-unlocked',
@@ -414,12 +495,29 @@ class ManageQuestsView(LocaleLayoutView):
 
             self.selected_quest = quest
 
-            quest_view = QuestPostView(quest)
-            await quest_view.setup(bot=interaction.client)
-            await message.edit(view=quest_view)
+            was_resent = False
+            if channel:
+                quest_view = QuestPostView(quest)
+                await quest_view.setup(bot=interaction.client)
+                new_message_id, was_resent = await edit_or_resend(channel, message_id, view=quest_view)
+            if was_resent:
+                result = await update_cached_data(
+                    bot=bot,
+                    mongo_database=bot.gdb,
+                    collection_name=DatabaseCollections.QUESTS,
+                    query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
+                    update_data={'$set': {QuestFields.MESSAGE_ID: new_message_id}},
+                    cache_id=f'{guild_id}:{quest_id}',
+                    upsert=False
+                )
+                if result.matched_count == 0:
+                    raise UserFeedbackError(message_id='gm-error-quest-not-found')
+                quest[QuestFields.MESSAGE_ID] = new_message_id
 
             await setup_view(self, interaction)
             await interaction.followup.edit_message(message_id=interaction.message.id, view=self)
+            if not channel:
+                raise UserFeedbackError(message_id='gm-error-quest-board-missing')
         except Exception as e:
             await log_exception(e, interaction)
 
@@ -443,7 +541,7 @@ class ManageQuestsView(LocaleLayoutView):
             )
 
             if not refreshed_quest:
-                raise Exception('Could not find the specified quest in the database.')
+                raise UserFeedbackError(message_id='gm-error-quest-not-found')
 
             self.selected_quest = refreshed_quest
             quest = self.selected_quest
@@ -767,15 +865,7 @@ class ManageQuestsView(LocaleLayoutView):
             if archive_channel:
                 await archive_channel.send(embed=quest_embed)
 
-            quest_channel_query = await get_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.QUEST_CHANNEL,
-                query={CommonFields.ID: guild_id}
-            )
-
-            quest_channel_id = quest_channel_query[ConfigFields.QUEST_CHANNEL]
-            quest_channel = interaction.client.get_channel(strip_id(quest_channel_id))
+            quest_channel = get_quest_post_channel(bot, quest)
             if quest_channel:
                 quest_message = quest_channel.get_partial_message(message_id)
                 await attempt_delete(quest_message)
@@ -816,9 +906,9 @@ class ManageQuestsView(LocaleLayoutView):
                     item_strings = []
                     for item_name, quantity in gm_items.items():
                         item_strings.append(f'{escape_markdown(titlecase(item_name))}: {quantity}')
-                    gm_rewards_embed.add_field(
-                        name=t(gm_locale, 'gm-embed-field-items'),
-                        value='\n'.join(item_strings)
+                    add_list_fields(
+                        gm_rewards_embed, t(gm_locale, 'gm-embed-field-items'), item_strings,
+                        empty_text=t(gm_locale, 'common-label-none'), inline=True
                     )
 
                 try:
@@ -1014,6 +1104,8 @@ class EditQuestView(LocaleLayoutView):
         self.quest = quest
         self.quest_role_mode = 'temporary'
         self.assigned_roles = []
+        self.quest_boards = []
+        self.quest_board = None
 
     async def setup(self, bot, interaction=None):
         try:
@@ -1063,6 +1155,9 @@ class EditQuestView(LocaleLayoutView):
                         and role < bot_top_role
                     ]
 
+            self.quest_boards = await get_quest_boards(bot, guild_id)
+            self.quest_board = resolve_quest_board(bot, self.quest, self.quest_boards)
+
             self.build_view()
         except Exception as e:
             await log_exception(e)
@@ -1070,10 +1165,16 @@ class EditQuestView(LocaleLayoutView):
     def build_view(self):
         self.clear_items()
         locale = getattr(self, 'locale', DEFAULT_LOCALE)
-        quest = self.quest
+        quest = merge_pending_quest_edits(self.quest)
+        has_pending_edits = bool(self.quest.get(QuestFields.PENDING_EDITS))
         not_set = t(locale, 'gm-label-field-not-set')
         container = Container()
 
+        if has_pending_edits:
+            container.add_item(TextDisplay(
+                t(locale, 'gm-label-unpublished-changes', button=t(locale, 'gm-btn-update-post'))
+            ))
+            container.add_item(Separator())
 
         gm = quest.get(QuestFields.GM)
         gm_label = t(locale, 'common-embed-label-gm')
@@ -1121,14 +1222,23 @@ class EditQuestView(LocaleLayoutView):
         if self.quest_role_mode in ('temporary', 'static'):
             party_role_id = quest.get(QuestFields.PARTY_ROLE_ID)
             party_role_name = quest.get(QuestFields.PARTY_ROLE_NAME)
-            if party_role_id:
+            if self.quest_role_mode == 'static' and party_role_id:
                 role_display = f'<@&{party_role_id}>'
-            elif party_role_name:
+            elif self.quest_role_mode == 'temporary' and party_role_name:
                 role_display = party_role_name
             else:
                 role_display = not_set
             container.add_item(TextDisplay(
                 t(locale, 'gm-label-current-party-role', value=role_display)
+            ))
+
+        container.add_item(TextDisplay(t(
+            locale, 'gm-label-current-quest-board',
+            value=self.quest_board.mention if self.quest_board else not_set
+        )))
+        if any(board != self.quest_board for board in self.quest_boards):
+            container.add_item(ActionRow(
+                selects.QuestBoardSelect(self, self.quest_boards, self.quest_board)
             ))
 
         container.add_item(Separator())
@@ -1139,12 +1249,14 @@ class EditQuestView(LocaleLayoutView):
         container.add_item(action_row)
 
         nav_row = ActionRow()
-        nav_row.add_item(buttons.BackToManageQuestButton(quest, locale=getattr(self, 'locale', DEFAULT_LOCALE)))
+        nav_row.add_item(buttons.BackToManageQuestButton(self.quest, locale=locale))
 
         is_locked = quest.get(QuestFields.LOCK_STATE, False)
         publish_button = buttons.PublishQuestButton(self)
         publish_button.disabled = is_locked
         nav_row.add_item(publish_button)
+        if has_pending_edits:
+            nav_row.add_item(buttons.DiscardQuestEditsButton(self))
         container.add_item(nav_row)
 
         self.add_item(container)
@@ -1247,7 +1359,22 @@ class RemovePlayerView(LocaleLayoutView):
         try:
             await interaction.response.defer()
             bot = interaction.client
+            guild_id = interaction.guild_id
+            guild = interaction.guild
 
+            refreshed_quest = await get_cached_data(
+                bot=bot,
+                mongo_database=bot.gdb,
+                collection_name=DatabaseCollections.QUESTS,
+                query={
+                    QuestFields.GUILD_ID: guild_id,
+                    QuestFields.QUEST_ID: self.quest[QuestFields.QUEST_ID]
+                },
+                cache_id=f'{guild_id}:{self.quest[QuestFields.QUEST_ID]}'
+            )
+            if not refreshed_quest:
+                raise UserFeedbackError(message_id='gm-error-quest-not-found')
+            self.quest = refreshed_quest
             quest = self.quest
             quest_id = quest[QuestFields.QUEST_ID]
             message_id = quest[QuestFields.MESSAGE_ID]
@@ -1258,19 +1385,9 @@ class RemovePlayerView(LocaleLayoutView):
             rewards = quest[QuestFields.REWARDS]
 
             removed_member_id = self.selected_member_id
-            guild_id = interaction.guild_id
-            guild = interaction.guild
             member = await get_guild_member(guild, int(removed_member_id))
 
-            channel_id_query = await get_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.QUEST_CHANNEL,
-                query={CommonFields.ID: guild_id}
-            )
-            channel_id = strip_id(channel_id_query[ConfigFields.QUEST_CHANNEL])
-            channel = interaction.client.get_channel(channel_id)
-            message = channel.get_partial_message(message_id)
+            channel = get_quest_post_channel(bot, quest)
 
             party_role_id = quest[QuestFields.PARTY_ROLE_ID]
 
@@ -1360,14 +1477,17 @@ class RemovePlayerView(LocaleLayoutView):
                                 del rewards[self.selected_character_id]
                         break
 
-            await replace_cached_data(
+            result = await replace_cached_data(
                 bot=bot,
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.QUESTS,
                 query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
                 new_data=self.quest,
-                cache_id=f'{guild_id}:{quest_id}'
+                cache_id=f'{guild_id}:{quest_id}',
+                upsert=False
             )
+            if result.matched_count == 0:
+                raise UserFeedbackError(message_id='gm-error-quest-not-found')
 
             gm_member = await get_guild_member(guild, interaction.user.id)
             if gm_member:
@@ -1381,10 +1501,25 @@ class RemovePlayerView(LocaleLayoutView):
                 logger.warning(f'Could not find GM member {interaction.user.id} in guild {guild_id} to notify about '
                                f'player removal from quest.')
 
-            quest_view = QuestPostView(self.quest)
-            await setup_view(quest_view, interaction)
+            was_resent = False
+            if channel:
+                quest_view = QuestPostView(self.quest)
+                await setup_view(quest_view, interaction)
+                new_message_id, was_resent = await edit_or_resend(channel, message_id, view=quest_view)
+            if was_resent:
+                result = await update_cached_data(
+                    bot=bot,
+                    mongo_database=bot.gdb,
+                    collection_name=DatabaseCollections.QUESTS,
+                    query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
+                    update_data={'$set': {QuestFields.MESSAGE_ID: new_message_id}},
+                    cache_id=f'{guild_id}:{quest_id}',
+                    upsert=False
+                )
+                if result.matched_count == 0:
+                    raise UserFeedbackError(message_id='gm-error-quest-not-found')
+                self.quest[QuestFields.MESSAGE_ID] = new_message_id
 
-            await message.edit(view=quest_view)
             await setup_view(self, interaction)
             await interaction.edit_original_response(view=self)
 
@@ -1400,6 +1535,8 @@ class RemovePlayerView(LocaleLayoutView):
                     f'Could not find member {removed_member_id} in guild '
                     f'{guild_id} to notify about removal from quest.'
                 )
+            if not channel:
+                raise UserFeedbackError(message_id='gm-error-quest-board-missing')
         except Exception as e:
             await log_exception(e, interaction)
 
@@ -1551,6 +1688,8 @@ class QuestPostView(LocaleLayoutView):
                 query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
                 cache_id=f'{guild_id}:{quest_id}'
             )
+            if not quest:
+                raise UserFeedbackError(message_id='gm-error-quest-not-found')
 
             current_party = quest[QuestFields.PARTY]
             current_wait_list = quest[QuestFields.WAIT_LIST]
@@ -1590,25 +1729,31 @@ class QuestPostView(LocaleLayoutView):
                 new_player_entry = {f'{user_id}': {f'{active_character_id}': active_character}}
                 if max_wait_list_size > 0:
                     if len(current_party) < max_party_size:
-                        await update_cached_data(
+                        result = await update_cached_data(
                             bot=bot,
                             mongo_database=bot.gdb,
                             collection_name=DatabaseCollections.QUESTS,
                             query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
                             update_data={'$push': {QuestFields.PARTY: new_player_entry}},
-                            cache_id=f'{guild_id}:{quest_id}'
+                            cache_id=f'{guild_id}:{quest_id}',
+                            upsert=False
                         )
-                        self.quest[QuestFields.PARTY].append(new_player_entry)
+                        if result.matched_count == 0:
+                            raise UserFeedbackError(message_id='gm-error-quest-not-found')
+                        current_party.append(new_player_entry)
                     elif len(current_party) >= max_party_size and len(current_wait_list) < max_wait_list_size:
-                        await update_cached_data(
+                        result = await update_cached_data(
                             bot=bot,
                             mongo_database=bot.gdb,
                             collection_name=DatabaseCollections.QUESTS,
                             query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
                             update_data={'$push': {QuestFields.WAIT_LIST: new_player_entry}},
-                            cache_id=f'{guild_id}:{quest_id}'
+                            cache_id=f'{guild_id}:{quest_id}',
+                            upsert=False
                         )
-                        self.quest[QuestFields.WAIT_LIST].append(new_player_entry)
+                        if result.matched_count == 0:
+                            raise UserFeedbackError(message_id='gm-error-quest-not-found')
+                        current_wait_list.append(new_player_entry)
 
                     else:
                         raise UserFeedbackError(
@@ -1617,25 +1762,37 @@ class QuestPostView(LocaleLayoutView):
                         )
                 else:
                     if len(current_party) < max_party_size:
-                        await update_cached_data(
+                        result = await update_cached_data(
                             bot=bot,
                             mongo_database=bot.gdb,
                             collection_name=DatabaseCollections.QUESTS,
                             query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
                             update_data={'$push': {QuestFields.PARTY: new_player_entry}},
-                            cache_id=f'{guild_id}:{quest_id}'
+                            cache_id=f'{guild_id}:{quest_id}',
+                            upsert=False
                         )
-                        self.quest[QuestFields.PARTY].append(new_player_entry)
+                        if result.matched_count == 0:
+                            raise UserFeedbackError(message_id='gm-error-quest-not-found')
+                        current_party.append(new_player_entry)
                     else:
                         raise UserFeedbackError(
                             message_id='gm-error-quest-full',
                             questTitle=quest[QuestFields.TITLE]
                         )
 
+                self._sync_roster(quest)
                 await self.setup(bot=bot)
                 await interaction.edit_original_response(view=self)
         except Exception as e:
             await log_exception(e, interaction)
+
+    def _sync_roster(self, quest):
+        """
+        Copies the live roster from a fresh quest doc into this post's quest object.
+        """
+        for field in (QuestFields.PARTY, QuestFields.WAIT_LIST, QuestFields.MAX_PARTY_SIZE):
+            if field in quest:
+                self.quest[field] = quest[field]
 
     async def leave_callback(self, interaction: discord.Interaction):
         try:
@@ -1644,72 +1801,48 @@ class QuestPostView(LocaleLayoutView):
             guild_id = interaction.guild_id
             user_id = interaction.user.id
             guild = interaction.client.get_guild(guild_id)
+            quest_id = self.quest[QuestFields.QUEST_ID]
+            query = {QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id}
+            cache_id = f'{guild_id}:{quest_id}'
 
-            quest = self.quest
-            quest_id = quest[QuestFields.QUEST_ID]
-            party = quest[QuestFields.PARTY]
-            wait_list = quest[QuestFields.WAIT_LIST]
-            max_wait_list_size = quest[QuestFields.MAX_WAIT_LIST_SIZE]
-            lock_state = quest[QuestFields.LOCK_STATE]
+            quest = await get_cached_data(
+                bot=bot,
+                mongo_database=bot.gdb,
+                collection_name=DatabaseCollections.QUESTS,
+                query=query,
+                cache_id=cache_id
+            )
+            if not quest:
+                raise UserFeedbackError(message_id='gm-error-quest-not-found')
 
-            in_party = False
-            for player in party:
-                if str(user_id) in player:
-                    in_party = True
-            in_wait_list = False
-            if wait_list:
-                for player in wait_list:
-                    if str(user_id) in player:
-                        in_wait_list = True
+            in_party = any(str(user_id) in player for player in quest.get(QuestFields.PARTY) or [])
+            in_wait_list = any(str(user_id) in player for player in quest.get(QuestFields.WAIT_LIST) or [])
             if not in_party and not in_wait_list:
                 raise UserFeedbackError(
                     t(getattr(self, 'locale', DEFAULT_LOCALE), 'gm-error-not-signed-up'),
                     message_id='gm-error-not-signed-up'
                 )
 
-            if in_wait_list:
-                for player in wait_list:
-                    if str(user_id) in player:
-                        wait_list.remove(player)
-                        break
-            else:
-                for player in party:
-                    if str(user_id) in player:
-                        party.remove(player)
-
-                new_member = None
-                if max_wait_list_size > 0 and wait_list:
-                    new_player = wait_list.pop(0)
-                    party.append(new_player)
-
-                    for key in new_player:
-                        new_member = await get_guild_member(guild, int(key))
-
-                    if new_member:
-                        try:
-                            promoted_locale = await resolve_locale(bot=bot, user_id=int(key), guild_id=guild_id)
-                            promo_embed = _build_quest_dm_embed(
-                                promoted_locale, 'gm-dm-title-party-promotion',
-                                'gm-dm-desc-party-promotion', quest, guild.name,
-                                color=discord.Color.green(),
-                                questTitle=quest[QuestFields.TITLE]
-                            )
-                            await new_member.send(embed=promo_embed)
-                        except discord.errors.Forbidden as e:
-                            logger.warning(f'Could not DM {new_member.id} about party promotion: {e}')
-                        except Exception as e:
-                            logger.warning(f'Unhandled exception when attempting to DM {new_member.id}: {e}')
-                    else:
-                        logger.warning(f'Could not find member ID {key} in guild {guild.id}.')
-
-            await replace_cached_data(
+            roster_field = QuestFields.WAIT_LIST if in_wait_list else QuestFields.PARTY
+            result = await update_cached_data(
                 bot=bot,
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.QUESTS,
-                query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
-                new_data=self.quest,
-                cache_id=f'{guild_id}:{quest_id}'
+                query=query,
+                update_data={'$pull': {roster_field: {str(user_id): {'$exists': True}}}},
+                cache_id=cache_id,
+                upsert=False
             )
+            if result.matched_count == 0:
+                raise UserFeedbackError(message_id='gm-error-quest-not-found')
+
+            if not in_wait_list:
+                promoted = await promote_from_wait_list(bot, guild_id, quest_id)
+                await notify_promoted_players(bot, guild, quest, promoted)
+
+            fresh_quest = await bot.gdb[DatabaseCollections.QUESTS].find_one(query)
+            if fresh_quest:
+                self._sync_roster(fresh_quest)
 
             await self.setup(bot=bot)
             await interaction.edit_original_response(view=self)

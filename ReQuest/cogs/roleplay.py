@@ -7,11 +7,23 @@ from discord.ext import commands
 from discord.ext.commands import Cog
 from pymongo import ReturnDocument
 
-from ReQuest.ui.common.enums import ScheduleType, RoleplayMode, DayOfWeek
-from ReQuest.utilities.constants import CharacterFields, RoleplayFields, DatabaseCollections
-from ReQuest.utilities.character import update_character_inventory, update_character_experience
+from discord.ui import LayoutView, Container, TextDisplay
+from titlecase import titlecase
+
+from ReQuest.ui.common.enums import ScheduleType, RoleplayMode, DayOfWeek, RoleplayNotificationMode
+from ReQuest.utilities.constants import (
+    CharacterFields, RoleplayFields, DatabaseCollections, CommonFields, DisplayLimits,
+    RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS
+)
+from ReQuest.utilities.character import batch_update_character
+from ReQuest.utilities.containers import get_container_name
+from ReQuest.utilities.currency import (
+    consolidate_currency_totals, format_consolidated_totals, find_currency_or_denomination
+)
 from ReQuest.utilities.db_cache import get_cached_data, get_xp_config
+from ReQuest.utilities.discord_utils import escape_markdown, get_guild_channel, truncate_text
 from ReQuest.utilities.exceptions import log_exception
+from ReQuest.utilities.localizer import t, resolve_locale
 
 logger = logging.getLogger(__name__)
 
@@ -20,15 +32,6 @@ class Roleplay(Cog):
     def __init__(self, bot: commands.Bot):
         super().__init__()
         self.bot = bot
-
-    class MockInteraction:
-        def __init__(self, client, user, guild, channel):
-            self.client = client
-            self.user = user
-            self.guild = guild
-            self.channel = channel
-            self.guild_id = guild.id
-            self.response = None
 
     @staticmethod
     def _get_cycle_key(config, now: datetime.datetime):
@@ -60,6 +63,148 @@ class Roleplay(Cog):
             return f"weekly-{cycle_start.strftime('%Y-%m-%d')}"
         else:
             return target_date.strftime('%Y-%m-%d')
+
+    @staticmethod
+    def _get_next_reset(config, now: datetime.datetime) -> datetime.datetime:
+        """
+        Calculates when the current Scheduled mode cycle ends, matching the boundaries used by _get_cycle_key.
+        """
+        reset_period = config.get(RoleplayFields.RESET_PERIOD, ScheduleType.HOURLY.value)
+
+        if reset_period == ScheduleType.HOURLY.value:
+            return now.replace(minute=0, second=0, microsecond=0) + datetime.timedelta(hours=1)
+
+        reset_time = config.get(RoleplayFields.RESET_TIME, 0)
+        candidate = now.replace(hour=reset_time, minute=0, second=0, microsecond=0)
+
+        if reset_period == ScheduleType.WEEKLY.value:
+            reset_day_str = config.get(RoleplayFields.RESET_DAY, DayOfWeek.MONDAY.value).lower()
+            days = [d.value for d in DayOfWeek]
+            target_weekday = days.index(reset_day_str) if reset_day_str in days else 0
+            candidate += datetime.timedelta(days=(target_weekday - now.weekday()) % 7)
+            if candidate <= now:
+                candidate += datetime.timedelta(days=7)
+        elif candidate <= now:
+            candidate += datetime.timedelta(days=1)
+
+        return candidate
+
+    @staticmethod
+    def build_reward_notification_text(locale, user_mention, character_name, location_name,
+                                       xp=None, items=None, currency=None, currency_config=None,
+                                       next_reset: datetime.datetime | None = None) -> str:
+        """
+        Builds the text of a roleplay reward notification.
+        """
+        lines = [
+            t(locale, 'player-rp-reward-title'),
+            t(locale, 'player-rp-reward-recipient',
+              userMention=user_mention, characterName=escape_markdown(character_name))
+        ]
+
+        if xp:
+            lines.append(t(locale, 'player-rp-reward-experience', xp=str(xp)))
+
+        if items:
+            lines.append(t(locale, 'player-rp-reward-items', location=escape_markdown(location_name)))
+            lines.extend(f'- {escape_markdown(titlecase(name))}: {quantity}' for name, quantity in items.items())
+
+        if currency:
+            consolidated = consolidate_currency_totals(currency, currency_config)
+            lines.append(t(locale, 'player-rp-reward-currency'))
+            lines.extend(f'- {line}' for line in format_consolidated_totals(consolidated, currency_config))
+
+        if next_reset:
+            timestamp = int(next_reset.timestamp())
+            lines.append(t(locale, 'player-rp-reward-next-reset',
+                           time=f'<t:{timestamp}:f>', relative=f'<t:{timestamp}:R>'))
+
+        return truncate_text('\n'.join(lines), DisplayLimits.TEXT_DISPLAY_MAX)
+
+    async def _send_reward_notification(self, message: discord.Message, rp_config: dict, character: dict,
+                                        xp, items: dict, currency: dict, currency_config: dict | None,
+                                        now: datetime.datetime):
+        notification_mode = rp_config.get(RoleplayFields.NOTIFICATION_MODE, RoleplayNotificationMode.DISABLED.value)
+        notify_in_channel = notification_mode in (
+            RoleplayNotificationMode.CHANNEL.value, RoleplayNotificationMode.BOTH.value
+        )
+        notify_in_log = notification_mode in (RoleplayNotificationMode.LOG.value, RoleplayNotificationMode.BOTH.value)
+
+        guild = message.guild
+        log_channel = None
+        if notify_in_log:
+            channel_id = rp_config.get(RoleplayFields.NOTIFICATION_CHANNEL)
+            log_channel = get_guild_channel(guild, channel_id)
+            if not log_channel:
+                logger.warning(f'RP reward notification channel {channel_id} not found in guild {guild.id}.')
+
+        if not notify_in_channel and not log_channel:
+            return
+
+        locale = await resolve_locale(bot=self.bot, guild_id=guild.id)
+
+        next_reset = None
+        if rp_config.get(RoleplayFields.MODE, RoleplayMode.SCHEDULED.value) == RoleplayMode.SCHEDULED.value:
+            next_reset = self._get_next_reset(rp_config.get(RoleplayFields.CONFIG, {}), now)
+
+        text = self.build_reward_notification_text(
+            locale=locale,
+            user_mention=message.author.mention,
+            character_name=character.get(CharacterFields.NAME, t(locale, 'common-label-unknown')),
+            location_name=get_container_name(character, None, locale),
+            xp=xp,
+            items=items,
+            currency=currency,
+            currency_config=currency_config,
+            next_reset=next_reset
+        )
+
+        if notify_in_channel:
+            timeout = rp_config.get(RoleplayFields.NOTIFICATION_TIMEOUT, RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS)
+            bot_member = guild.me or guild.get_member(self.bot.user.id)
+            can_reply = bool(bot_member) and message.channel.permissions_for(bot_member).read_message_history
+            try:
+                await message.channel.send(
+                    view=self._build_notification_view(text),
+                    reference=message if can_reply else None,
+                    allowed_mentions=discord.AllowedMentions.none(),
+                    delete_after=timeout if timeout and timeout > 0 else None
+                )
+            except discord.HTTPException as e:
+                logger.warning(f'Failed to send RP reward notification in channel {message.channel.id}: {e}')
+
+        if log_channel:
+            try:
+                await log_channel.send(
+                    view=self._build_notification_view(text),
+                    allowed_mentions=discord.AllowedMentions.none()
+                )
+            except discord.HTTPException as e:
+                logger.warning(f'Failed to send RP reward notification in channel {log_channel.id}: {e}')
+
+    @staticmethod
+    def _filter_valid_currency(currency: dict, currency_config: dict | None, guild_id: int) -> dict:
+        """
+        Returns only the currency rewards that match a configured currency or denomination, logging any others.
+        """
+        valid = {}
+        invalid = []
+        for name, amount in currency.items():
+            if find_currency_or_denomination(currency_config, name)[0] is None:
+                invalid.append(name)
+            else:
+                valid[name] = amount
+        if invalid:
+            logger.warning(f'Skipping unknown RP reward currencies in guild {guild_id}: {", ".join(invalid)}')
+        return valid
+
+    @staticmethod
+    def _build_notification_view(text: str) -> LayoutView:
+        view = LayoutView(timeout=None)
+        container = Container()
+        container.add_item(TextDisplay(text))
+        view.add_item(container)
+        return view
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
@@ -135,8 +280,9 @@ class Roleplay(Cog):
             trigger_reward = False
             reset_count = False
 
+            now = datetime.datetime.now(timezone.utc)
+
             if mode == RoleplayMode.SCHEDULED.value:
-                now = datetime.datetime.now(timezone.utc)
                 current_cycle = self._get_cycle_key(config_data, now)
 
                 result = await collection.find_one_and_update(
@@ -205,17 +351,39 @@ class Roleplay(Cog):
                 currency = rewards.get(RoleplayFields.CURRENCY, {})
 
                 xp_enabled = await get_xp_config(bot, guild_id)
+                xp_awarded = xp_amount if xp_enabled and xp_amount else None
 
-                mock_interaction = self.MockInteraction(bot, message.author, message.guild, message.channel)
+                currency_config = None
+                if currency:
+                    currency_config = await get_cached_data(
+                        bot=bot,
+                        mongo_database=bot.gdb,
+                        collection_name=DatabaseCollections.CURRENCY,
+                        query={CommonFields.ID: guild_id}
+                    )
+                    currency = self._filter_valid_currency(currency, currency_config, guild_id)
 
-                if xp_enabled and xp_amount:
-                    await update_character_experience(mock_interaction, user_id, active_char_id, xp_amount)
+                if not (xp_awarded or items or currency):
+                    return
 
-                for item_name, qty in items.items():
-                    await update_character_inventory(mock_interaction, user_id, active_char_id, item_name, qty)
+                await batch_update_character(
+                    bot, user_id, active_char_id,
+                    items=items or None,
+                    currency=currency or None,
+                    xp=xp_awarded,
+                    currency_config=currency_config
+                )
 
-                for curr_name, amount in currency.items():
-                    await update_character_inventory(mock_interaction, user_id, active_char_id, curr_name, amount)
+                await self._send_reward_notification(
+                    message=message,
+                    rp_config=rp_config,
+                    character=character_data.get(CharacterFields.CHARACTERS, {}).get(active_char_id, {}),
+                    xp=xp_awarded,
+                    items=items,
+                    currency=currency,
+                    currency_config=currency_config,
+                    now=now
+                )
 
         except Exception as e:
             await log_exception(e)

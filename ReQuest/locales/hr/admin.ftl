@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     Hvala na interesu za ReQuest! Vaš poslužitelj nije na popisu ovlaštenih testnih poslužitelja za ReQuest.
     Molimo pridružite se Discord poslužitelju za podršku u nastavku i kontaktirajte razvojni tim za pristup testiranju.
 
-    [ReQuest Development Discord](https://discord.gg/Zq37gj4)
+    {"["}ReQuest Development Discord](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = Sljedeće naredbe su sinkronizirane na { $guildName }, ID { $guildId }
 admin-embed-title-sync-global = Sljedeće naredbe su sinkronizirane globalno
 admin-error-missing-scope = ReQuest nema ispravan opseg na ciljanom poslužitelju. Dodajte dozvolu `applications.commands` i pokušajte ponovo.

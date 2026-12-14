@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (Идент: `{ $postId }`)
 player-embed-field-author = Автор
 player-embed-footer-post-id = ID поста: { $postId }
 player-error-board-channel-not-found = Канал доски игроков не найден.
+player-error-board-post-not-found = Эта публикация на доске игроков больше не существует.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Настройка инвентаря для { $characterName }{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = Предмет
 player-embed-field-quantity = Количество
 player-embed-footer-transaction-id = ID транзакции: { $transactionId }
 
+player-rp-reward-title = {"**"}Награды за ролевую игру{"**"}
+player-rp-reward-recipient = Персонаж {"**"}{ $characterName }{"**"} игрока { $userMention } получил:
+player-rp-reward-experience = {"**"}Опыт:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Предметы{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Валюта:{"**"}
+player-rp-reward-next-reset = -# Следующая награда будет доступна { $time } ({ $relative })
+
 # Ошибки обмена
 player-error-trade-no-characters = У игрока, с которым вы пытаетесь обменяться, нет персонажей!
 player-error-trade-no-active = У игрока, с которым вы пытаетесь обменяться, нет активного персонажа на этом сервере!
+player-error-trade-self = Вы не можете обмениваться с самим собой.
 
 # Встраиваемое сообщение траты валюты
 player-embed-title-spend = Отчёт о транзакции игрока
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = Заявка на инвентарь отп
 player-embed-desc-submission-sent =
     Ваша заявка на персонажа {"**"}{ $characterName }{"**"} отправлена команде GM на рассмотрение!
     Вы получите уведомление, когда она будет рассмотрена.
-    [Просмотреть тему заявки]({ $threadUrl })
+    {"["}Просмотреть тему заявки]({ $threadUrl })
 
 # Встраиваемые сообщения прямого применения (без очереди одобрения)
 player-embed-title-starting-inventory = Стартовый инвентарь применён

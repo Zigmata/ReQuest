@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     Cảm ơn bạn đã quan tâm đến ReQuest! Máy chủ của bạn không nằm trong danh sách máy chủ thử nghiệm được ủy quyền của ReQuest.
     Vui lòng tham gia Discord hỗ trợ bên dưới và liên hệ đội ngũ phát triển để yêu cầu quyền truy cập thử nghiệm.
 
-    [Discord phát triển ReQuest](https://discord.gg/Zq37gj4)
+    {"["}Discord phát triển ReQuest](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = Các lệnh sau đã được đồng bộ với { $guildName }, ID { $guildId }
 admin-embed-title-sync-global = Các lệnh sau đã được đồng bộ toàn cầu
 admin-error-missing-scope = ReQuest không có phạm vi quyền chính xác trong máy chủ mục tiêu. Thêm quyền `applications.commands` và thử lại.

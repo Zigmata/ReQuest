@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = 비활성화 (시작 재산 미설정)
 # 고정 키트
 config-btn-create-new-kit = 새 키트 생성
 config-btn-delete-kit = 키트 삭제
-config-btn-add-currency = 화폐 추가
+config-btn-edit-kit-currency = 화폐 편집
 
 # 롤플레이
 config-btn-toggle-rp-rewards = RP 보상 전환
@@ -75,6 +75,7 @@ config-btn-configure-quests = Quest 설정
 config-btn-configure-players = 플레이어 설정
 config-btn-configure-currency = 화폐 설정
 config-btn-configure-rp-rewards = RP 보상 설정
+config-btn-rp-notification-timeout = 메시지 시간 제한
 config-btn-configure-shops = 상점 설정
 config-btn-new-char-setup = 신규 캐릭터 설정
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = 잘못된 비용 형식: "{ $option }". 각 �
 config-error-cost-amount-invalid = 화폐 "{ $currency }"에 대한 잘못된 금액 "{ $amount }". 금액은 양수여야 합니다.
 config-error-unknown-currency = 알 수 없는 화폐 `{ $currency }`. 이 서버에 설정된 유효한 화폐를 사용해 주세요.
 config-error-item-already-exists = 이 상점에 { $itemName }이라는 이름의 아이템이 이미 존재합니다.
+config-error-item-not-found-in-stock = 편집 중인 아이템이 더 이상 이 상점의 재고에 없습니다.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = JSON으로 상점 업데이트
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = 예: 전사 스타터 키트
 config-modal-label-description = 설명
 config-modal-placeholder-kit-description = 이 키트에 대한 선택적 설명
 config-error-kit-name-exists = "{ $kitName }"이라는 이름의 고정 키트가 이미 존재합니다. 다른 이름을 선택해 주세요.
+config-error-kit-not-found = 편집 중인 키트가 더 이상 존재하지 않습니다.
+config-error-kit-item-not-found = 편집 중인 아이템이 더 이상 이 키트에 없습니다.
 
 # StaticKitItemModal
 config-modal-title-kit-item = 키트 아이템 추가/편집
 config-modal-placeholder-kit-item-quantity = 키트에 포함될 이 아이템의 수량을 입력하세요
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = 키트 화폐 추가
-config-modal-placeholder-currency-eg = 예: 골드
-config-modal-placeholder-amount-eg = 예: 100
-config-error-amount-must-be-number = 금액은 숫자여야 합니다.
+config-modal-title-kit-currency = 키트 화폐 편집
+config-modal-placeholder-currency-eg = 예: 골드: 100
+config-error-currency-amount-not-payable = 이 { $currencyName } 금액은 정확하게 지급할 수 없습니다. 가장 작은 단위는 { $denomination }입니다.
 config-error-amount-exceeds-maximum = 금액은 { $max }을(를) 초과할 수 없습니다.
 config-error-no-currencies-on-server = 서버에 설정된 화폐가 없습니다.
 config-error-currency-not-found-short = 화폐 "{ $currency }"을(를) 찾을 수 없습니다.
-config-error-denomination-not-found = 화폐 설정에서 단위 "{ $denomination }"을(를) 찾을 수 없습니다.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = 롤플레이 설정
@@ -270,6 +272,10 @@ config-error-min-length-invalid = 최소 메시지 길이는 0 이상의 정수�
 config-error-cooldown-invalid = 쿨다운은 0 이상의 정수여야 합니다.
 config-error-threshold-invalid = 메시지 임계값은 양의 정수여야 합니다.
 config-error-frequency-invalid = 빈도는 양의 정수여야 합니다.
+config-modal-title-rp-notification-timeout = 채널 내 메시지 시간 제한
+config-modal-label-rp-notification-timeout = 시간 제한(초) (0 = 삭제 안 함)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = 메시지 시간 제한은 0에서 999 사이의 정수여야 합니다.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = 롤플레이 보상 설정
@@ -348,6 +354,16 @@ config-select-option-scheduled = 예약
 config-select-desc-scheduled = 지정된 초기화 기간 내에 보상이 한 번 지급됩니다.
 config-select-option-accrued = 누적
 config-select-desc-accrued = 지정된 활동 수준에 따라 보상이 반복적으로 지급됩니다.
+config-select-placeholder-rp-notification-mode = 알림 모드 선택
+config-select-option-rp-notify-disabled = 비활성화
+config-select-desc-rp-notify-disabled = 보상이 알림 없이 지급됩니다.
+config-select-option-rp-notify-channel = 채널 내
+config-select-desc-rp-notify-channel = 보상을 받은 메시지에 답장합니다.
+config-select-option-rp-notify-log = 기록 채널
+config-select-desc-rp-notify-log = 모든 보상 알림을 하나의 채널에 게시합니다.
+config-select-option-rp-notify-both = 둘 다
+config-select-desc-rp-notify-both = 채널 내에 답장하고 기록 채널에도 게시합니다.
+config-select-placeholder-rp-notification-channel = 알림 기록 채널 선택
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = 초기화 기간을 선택하세요
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}롤플레이 보상{"**"}
 config-wizard-rp-status = - 상태: { $status }
 config-wizard-rp-mode = - 모드: { $mode }
 config-wizard-rp-channels = - 모니터링 채널: { $count }
+config-wizard-rp-notifications = - 보상 알림: { $mode }
+config-wizard-rp-notify-channel = - 알림 채널: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ 플레이어가 롤플레이 보상을 받아도 알림이 전송되지 않습니다.
+config-wizard-rp-notify-no-channel = - ⚠️ 기록 채널 모드가 선택되었지만 알림 채널이 설정되지 않았습니다.
+config-wizard-rp-notify-channel-not-found = - ⚠️ 알림 채널을 서버에서 찾을 수 없거나 삭제되었습니다
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention }이(가) 다음 채널에 알림을 게시할 수 없습니다: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ 화폐 설정에서 찾을 수 없는 보상 화폐 (보상이 지급되지 않음): { $currencies }
 config-wizard-shops = {"**"}상점{"**"}
 config-wizard-shops-count = - 설정된 상점: { $count }
 config-wizard-shops-more = - ...외 { $count }개 더
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = 설정된 GM 역할이 없습니다.
 config-title-channels = {"**"}서버 설정 - 채널{"**"}
 
 config-label-quest-board = {"**"}Quest 게시판:{"**"} { $channel }
-config-desc-quest-board = 새로운/활성 Quest가 게시되는 채널입니다.
+config-desc-quest-board = 새로운/활성 Quest가 게시되는 채널입니다. 두 개 이상 선택하면 GM이 Quest마다 게시판을 선택합니다.
 config-label-quest-board-default = {"**"}Quest 게시판:{"**"} 미설정
 
 config-label-player-board = {"**"}플레이어 게시판:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}보상 추가/수정{"**"}
     GM 보상을 추가, 수정 또는 제거할 수 있는 입력 모달을 엽니다.
 
-    > 설정된 보상은 Quest 단위입니다. GM이 Quest를 완료할 때마다
-    활성 캐릭터에 아래 설정된 보상이 지급됩니다.
+    > 설정된 보상은 Quest 단위입니다. GM이 Quest를 완료할 때마다 활성 캐릭터에 아래 설정된 보상이 지급됩니다.
 config-msg-no-rewards = 설정된 보상이 없습니다.
 config-label-gm-experience = {"**"}경험치:{"**"} { $xp }
 config-label-gm-items = {"**"}아이템:{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - 단위를 추가하려면 기본 화폐에 대한 상대적 이름과 값을 지정해야 합니다.
     {"```"}예: 골드에 두 개의 단위가 추가됩니다: 실버(값 0.1), 코퍼(값 0.01).{"```"}
     - 기본 화폐 또는 그 단위를 포함하는 모든 거래는 자동으로 변환됩니다.
-    {"```"}예: 플레이어가 10 골드를 보유하고 3 코퍼를 사용합니다. 새 잔액은 자동으로
-    9 골드, 9 실버, 7 코퍼로 표시됩니다.{"```"}
-    - 정수로 표시되는 화폐는 각 단위를 보여주고, 소수점으로 표시되는 화폐는
-    기본 화폐로만 표시됩니다.
+    {"```"}예: 플레이어가 10 골드를 보유하고 3 코퍼를 사용합니다. 새 잔액은 자동으로 9 골드, 9 실버, 7 코퍼로 표시됩니다.{"```"}
+    - 정수로 표시되는 화폐는 각 단위를 보여주고, 소수점으로 표시되는 화폐는 기본 화폐로만 표시됩니다.
     {"```"}예: 위 플레이어가 소수점 표시를 활성화하면 9.97 골드로 표시됩니다.{"```"}
 config-btn-toggle-display-current = 표시 전환 (현재: { $type })
 config-msg-no-denominations = 설정된 단위가 없습니다.
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}상점 관리: { $shopName }{"**"}
 config-label-shop-type = {"**"}유형:{"**"} { $type }
 config-label-shop-type-text = 텍스트 채널
 config-label-shop-type-forum-thread = 포럼 스레드
-config-label-shopkeeper = {"**"}상점 주인:{"**"} { $name }
 config-label-shop-description = {"**"}설명:{"**"} { $description }
 config-label-shop-channel-info = {"**"}채널:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = 마법사를 통해 상점 상세 및 아이템을 편집합니다.
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = 설정된 보상이 없습니다.
 config-label-rp-experience = {"**"}경험치:{"**"} { $xp }
 config-label-rp-items = {"**"}아이템:{"**"}
 config-label-rp-currency = {"**"}화폐:{"**"}
+
+config-label-rp-notifications = {"**"}보상 알림:{"**"} { $mode }
+config-desc-rp-notifications = 플레이어가 롤플레이 보상을 받으면 보상을 받은 채널 또는 전용 기록 채널에서 알림을 보냅니다.
+config-label-rp-notification-channel = {"**"}알림 채널:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}채널 내 메시지 시간 제한:{"**"} { $seconds }초
+config-label-rp-notification-timeout-persist = {"**"}채널 내 메시지 시간 제한:{"**"} 없음 (메시지가 유지됩니다)
+config-msg-rp-notification-channel-none = ⚠️ 미설정. 채널을 선택하기 전까지 알림이 전송되지 않습니다.
 
 ## 언어 뷰
 config-title-language = {"**"}서버 설정 - 언어{"**"}

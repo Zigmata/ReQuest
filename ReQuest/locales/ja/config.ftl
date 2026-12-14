@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = 無効（初期所持金が未設定です）
 # Static kits
 config-btn-create-new-kit = 新しいキットを作成
 config-btn-delete-kit = キットを削除
-config-btn-add-currency = 通貨を追加
+config-btn-edit-kit-currency = 通貨を編集
 
 # Roleplay
 config-btn-toggle-rp-rewards = RP 報酬の切替
@@ -75,6 +75,7 @@ config-btn-configure-quests = Quest を設定
 config-btn-configure-players = プレイヤーを設定
 config-btn-configure-currency = 通貨を設定
 config-btn-configure-rp-rewards = RP 報酬を設定
+config-btn-rp-notification-timeout = メッセージのタイムアウト
 config-btn-configure-shops = ショップを設定
 config-btn-new-char-setup = 新キャラ設定
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = オプション「{ $option }」のコスト�
 config-error-cost-amount-invalid = 通貨「{ $currency }」の金額「{ $amount }」が無効です。金額は正の数値でなければなりません。
 config-error-unknown-currency = 不明な通貨 `{ $currency }`。このサーバーで設定されている有効な通貨を使用してください。
 config-error-item-already-exists = { $itemName } という名前のアイテムはこのショップに既に存在します。
+config-error-item-not-found-in-stock = 編集中のアイテムは、このショップの在庫に存在しなくなりました。
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = JSON でショップを更新
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = 例: 戦士スターターキット
 config-modal-label-description = 説明
 config-modal-placeholder-kit-description = キットの説明（任意）
 config-error-kit-name-exists = 「{ $kitName }」という名前のスタティックキットは既に存在します。別の名前を選択してください。
+config-error-kit-not-found = 編集中のキットは存在しなくなりました。
+config-error-kit-item-not-found = 編集中のアイテムは、このキットに存在しなくなりました。
 
 # StaticKitItemModal
 config-modal-title-kit-item = キットアイテムの追加/編集
 config-modal-placeholder-kit-item-quantity = キットに含めるこのアイテムの数量を入力してください
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = キット通貨を追加
-config-modal-placeholder-currency-eg = 例: ゴールド
-config-modal-placeholder-amount-eg = 例: 100
-config-error-amount-must-be-number = 金額は数値でなければなりません。
+config-modal-title-kit-currency = キット通貨を編集
+config-modal-placeholder-currency-eg = 例: ゴールド: 100
+config-error-currency-amount-not-payable = この { $currencyName } の金額は正確に支払えません。最小単位は { $denomination } です。
 config-error-amount-exceeds-maximum = 金額は { $max } を超えることはできません。
 config-error-no-currencies-on-server = サーバーに通貨が設定されていません。
 config-error-currency-not-found-short = 通貨「{ $currency }」が見つかりません。
-config-error-denomination-not-found = 額面「{ $denomination }」が通貨設定に見つかりません。
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = ロールプレイ設定
@@ -270,6 +272,10 @@ config-error-min-length-invalid = 最小メッセージ長は0以上の整数で
 config-error-cooldown-invalid = クールダウンは0以上の整数でなければなりません。
 config-error-threshold-invalid = メッセージ閾値は正の整数でなければなりません。
 config-error-frequency-invalid = 頻度は正の整数でなければなりません。
+config-modal-title-rp-notification-timeout = チャンネル内メッセージのタイムアウト
+config-modal-label-rp-notification-timeout = タイムアウト秒数（0 = 削除しない）
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = メッセージのタイムアウトは0から999までの整数でなければなりません。
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = ロールプレイ報酬の設定
@@ -348,6 +354,16 @@ config-select-option-scheduled = スケジュール
 config-select-desc-scheduled = 指定されたリセット期間内に報酬が1回付与されます。
 config-select-option-accrued = アキュムレーション
 config-select-desc-accrued = 指定された活動レベルに基づいて報酬が繰り返し付与されます。
+config-select-placeholder-rp-notification-mode = 通知モードを選択
+config-select-option-rp-notify-disabled = 無効
+config-select-desc-rp-notify-disabled = 報酬は通知なしで付与されます。
+config-select-option-rp-notify-channel = チャンネル内
+config-select-desc-rp-notify-channel = 報酬対象のメッセージに返信します。
+config-select-option-rp-notify-log = ログチャンネル
+config-select-desc-rp-notify-log = すべての報酬通知を1つのチャンネルに投稿します。
+config-select-option-rp-notify-both = 両方
+config-select-desc-rp-notify-both = チャンネル内で返信し、ログチャンネルにも投稿します。
+config-select-placeholder-rp-notification-channel = 通知ログチャンネルを選択
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = リセット期間を選択
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}ロールプレイ報酬{"**"}
 config-wizard-rp-status = - ステータス: { $status }
 config-wizard-rp-mode = - モード: { $mode }
 config-wizard-rp-channels = - 監視チャンネル数: { $count }
+config-wizard-rp-notifications = - 報酬通知: { $mode }
+config-wizard-rp-notify-channel = - 通知チャンネル: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ プレイヤーはロールプレイ報酬を獲得しても通知されません。
+config-wizard-rp-notify-no-channel = - ⚠️ ログチャンネルモードが選択されていますが、通知チャンネルが設定されていません。
+config-wizard-rp-notify-channel-not-found = - ⚠️ 通知チャンネルがサーバーで見つからない/削除されています
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } は次のチャンネルに通知を投稿できません: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ 通貨設定に見つからない報酬通貨（報酬は付与されません）：{ $currencies }
 config-wizard-shops = {"**"}ショップ{"**"}
 config-wizard-shops-count = - 設定済みショップ数: { $count }
 config-wizard-shops-more = - ...他 { $count } 件
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = GM ロールが設定されていません。
 config-title-channels = {"**"}サーバー設定 - チャンネル{"**"}
 
 config-label-quest-board = {"**"}Quest ボード:{"**"} { $channel }
-config-desc-quest-board = 新しい/アクティブな Quest が投稿されるチャンネルです。
+config-desc-quest-board = 新しい/アクティブな Quest が投稿されるチャンネルです。複数選択した場合、GM が Quest ごとにボードを選択します。
 config-label-quest-board-default = {"**"}Quest ボード:{"**"} 未設定
 
 config-label-player-board = {"**"}プレイヤーボード:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}報酬の追加/変更{"**"}
     入力モーダルを開いて GM 報酬を追加、変更、または削除します。
 
-    > 設定された報酬は Quest ごとに適用されます。GM が Quest を完了するたびに、
-    有効なキャラクターに以下の報酬が付与されます。
+    > 設定された報酬は Quest ごとに適用されます。GM が Quest を完了するたびに、有効なキャラクターに以下の報酬が付与されます。
 config-msg-no-rewards = 報酬が設定されていません。
 config-label-gm-experience = {"**"}経験値:{"**"} { $xp }
 config-label-gm-items = {"**"}アイテム:{"**"}
@@ -749,7 +771,6 @@ config-title-manage-shop = {"**"}ショップ管理: { $shopName }{"**"}
 config-label-shop-type = {"**"}タイプ:{"**"} { $type }
 config-label-shop-type-text = テキストチャンネル
 config-label-shop-type-forum-thread = Forum スレッド
-config-label-shopkeeper = {"**"}店主:{"**"} { $name }
 config-label-shop-description = {"**"}説明:{"**"} { $description }
 config-label-shop-channel-info = {"**"}チャンネル:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = ウィザードでショップの詳細とアイテムを編集します。
@@ -808,6 +829,13 @@ config-msg-rp-no-rewards = 設定されていません。
 config-label-rp-experience = {"**"}経験値:{"**"} { $xp }
 config-label-rp-items = {"**"}アイテム:{"**"}
 config-label-rp-currency = {"**"}通貨:{"**"}
+
+config-label-rp-notifications = {"**"}報酬通知:{"**"} { $mode }
+config-desc-rp-notifications = プレイヤーがロールプレイ報酬を獲得したときに、獲得したチャンネルまたは専用のログチャンネルで通知します。
+config-label-rp-notification-channel = {"**"}通知チャンネル:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}チャンネル内メッセージのタイムアウト:{"**"} { $seconds } 秒
+config-label-rp-notification-timeout-persist = {"**"}チャンネル内メッセージのタイムアウト:{"**"} なし（メッセージは保持されます）
+config-msg-rp-notification-channel-none = ⚠️ 未設定です。チャンネルが選択されるまで通知は送信されません。
 
 ## Language View
 config-title-language = {"**"}サーバー設定 - 言語{"**"}

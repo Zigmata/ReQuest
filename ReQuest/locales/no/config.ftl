@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Deaktivert (ingen startformue konfigurert)
 # Static kits
 config-btn-create-new-kit = Opprett nytt sett
 config-btn-delete-kit = Slett sett
-config-btn-add-currency = Legg til valuta
+config-btn-edit-kit-currency = Rediger valuta
 
 # Roleplay
 config-btn-toggle-rp-rewards = Veksle RP-belønninger
@@ -75,6 +75,7 @@ config-btn-configure-quests = Konfigurer quester
 config-btn-configure-players = Konfigurer spillere
 config-btn-configure-currency = Konfigurer valuta
 config-btn-configure-rp-rewards = Konfigurer RP-belønninger
+config-btn-rp-notification-timeout = Tidsgrense for meldinger
 config-btn-configure-shops = Konfigurer butikker
 config-btn-new-char-setup = Oppsett ny karakter
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = Ugyldig kostnadsformat i alternativ: "{ $opti
 config-error-cost-amount-invalid = Ugyldig beløp "{ $amount }" for valuta: "{ $currency }". Beløpet må være et positivt tall.
 config-error-unknown-currency = Ukjent valuta `{ $currency }`. Vennligst bruk en gyldig valuta konfigurert for denne serveren.
 config-error-item-already-exists = En gjenstand med navnet { $itemName } eksisterer allerede i denne butikken.
+config-error-item-not-found-in-stock = Gjenstanden som redigeres finnes ikke lenger i denne butikkens lager.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Oppdater butikk via JSON
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = f.eks. Krigerstartsett
 config-modal-label-description = Beskrivelse
 config-modal-placeholder-kit-description = Valgfri beskrivelse for dette settet
 config-error-kit-name-exists = Et statisk sett med navnet "{ $kitName }" eksisterer allerede. Vennligst velg et annet navn.
+config-error-kit-not-found = Settet som redigeres finnes ikke lenger.
+config-error-kit-item-not-found = Gjenstanden som redigeres finnes ikke lenger i dette settet.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Legg til/rediger settgjenstand
 config-modal-placeholder-kit-item-quantity = Skriv inn antallet av denne gjenstanden som skal inkluderes i settet
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Legg til settvaluta
-config-modal-placeholder-currency-eg = f.eks. Gull
-config-modal-placeholder-amount-eg = f.eks. 100
-config-error-amount-must-be-number = Beløp må være et tall.
+config-modal-title-kit-currency = Rediger settvaluta
+config-modal-placeholder-currency-eg = f.eks. Gull: 100
+config-error-currency-amount-not-payable = Dette beløpet i { $currencyName } kan ikke utbetales nøyaktig. Den minste enheten er { $denomination }.
 config-error-amount-exceeds-maximum = Beløpet kan ikke overstige { $max }.
 config-error-no-currencies-on-server = Ingen valutaer konfigurert på serveren.
 config-error-currency-not-found-short = Valutaen "{ $currency }" ble ikke funnet.
-config-error-denomination-not-found = Valøren "{ $denomination }" ble ikke funnet i valutakonfigurasjonen.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Rollespillinnstillinger
@@ -270,6 +272,10 @@ config-error-min-length-invalid = Minimum meldingslengde må være et ikke-negat
 config-error-cooldown-invalid = Nedkjøling må være et ikke-negativt heltall.
 config-error-threshold-invalid = Meldingsterskel må være et positivt heltall.
 config-error-frequency-invalid = Frekvens må være et positivt heltall.
+config-modal-title-rp-notification-timeout = Tidsgrense for meldinger i kanalen
+config-modal-label-rp-notification-timeout = Tidsgrense i sekunder (0 = slett aldri)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Tidsgrensen for meldinger må være et heltall fra 0 til 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Konfigurer rollespillbelønninger
@@ -348,6 +354,16 @@ config-select-option-scheduled = Planlagt
 config-select-desc-scheduled = Belønninger gis én gang innenfor en angitt tilbakestillingsperiode.
 config-select-option-accrued = Opptjent
 config-select-desc-accrued = Belønninger gis gjentatte ganger basert på angitte aktivitetsnivåer.
+config-select-placeholder-rp-notification-mode = Velg varslingsmodus
+config-select-option-rp-notify-disabled = Deaktivert
+config-select-desc-rp-notify-disabled = Belønninger gis uten varsel.
+config-select-option-rp-notify-channel = I kanalen
+config-select-desc-rp-notify-channel = Svar på den belønnede meldingen.
+config-select-option-rp-notify-log = Loggkanal
+config-select-desc-rp-notify-log = Publiser alle belønningsvarsler i én kanal.
+config-select-option-rp-notify-both = Begge
+config-select-desc-rp-notify-both = Svar i kanalen og publiser i loggkanalen.
+config-select-placeholder-rp-notification-channel = Velg loggkanal for varsler
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Velg tilbakestillingsperiode
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}Rollespillbelønninger{"**"}
 config-wizard-rp-status = - Status: { $status }
 config-wizard-rp-mode = - Modus: { $mode }
 config-wizard-rp-channels = - Overvåkede kanaler: { $count }
+config-wizard-rp-notifications = - Belønningsvarsler: { $mode }
+config-wizard-rp-notify-channel = - Varslingskanal: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Spillere varsles ikke når de tjener rollespillbelønninger.
+config-wizard-rp-notify-no-channel = - ⚠️ Loggkanal-modus er valgt, men ingen varslingskanal er konfigurert.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Varslingskanal ikke funnet/slettet fra serveren
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } kan ikke publisere varsler i: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Belønningsvalutaer finnes ikke i valutakonfigurasjonen (belønninger blir ikke gitt): { $currencies }
 config-wizard-shops = {"**"}Butikker{"**"}
 config-wizard-shops-count = - Konfigurerte butikker: { $count }
 config-wizard-shops-more = - ...og { $count } til
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = Ingen GM-roller konfigurert.
 config-title-channels = {"**"}Serverkonfigurasjon - Kanaler{"**"}
 
 config-label-quest-board = {"**"}Quest-tavle:{"**"} { $channel }
-config-desc-quest-board = Kanalen der nye/aktive quester vil bli publisert.
+config-desc-quest-board = Kanalene der nye/aktive quester vil bli publisert. Hvis du velger flere, velger GM-er en quest-tavle for hver quest.
 config-label-quest-board-default = {"**"}Quest-tavle:{"**"} Ikke konfigurert
 
 config-label-player-board = {"**"}Spillertavle:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Legg til/endre belønninger{"**"}
     Åpner et inndataskjema for å legge til, endre eller fjerne GM-belønninger.
 
-    > Belønninger som konfigureres er per quest. Hver gang en spillleder fullfører en quest, vil de
-    motta belønningene konfigurert nedenfor på sin aktive karakter.
+    > Belønninger som konfigureres er per quest. Hver gang en spillleder fullfører en quest, vil de motta belønningene konfigurert nedenfor på sin aktive karakter.
 config-msg-no-rewards = Ingen belønninger konfigurert.
 config-label-gm-experience = {"**"}Erfaring:{"**"} { $xp }
 config-label-gm-items = {"**"}Gjenstander:{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - Å legge til en valør krever at du oppgir et navn og en verdi relativt til basisvalutaen.
     {"```"}Eksempel: Gull får to valører: sølv (verdi 0.1) og kobber (verdi 0.01).{"```"}
     - Alle transaksjoner som involverer en basisvaluta eller dens valører vil automatisk konvertere dem.
-    {"```"}Eksempel: En spiller har 10 gull og bruker 3 kobber. Den nye saldoen vil automatisk vise
-    9 gull, 9 sølv og 7 kobber.{"```"}
-    - Valutaer som vises som heltall vil vise hver valør, mens valutaer som vises som desimal
-    bare vil vises som basisvalutaen.
+    {"```"}Eksempel: En spiller har 10 gull og bruker 3 kobber. Den nye saldoen vil automatisk vise 9 gull, 9 sølv og 7 kobber.{"```"}
+    - Valutaer som vises som heltall vil vise hver valør, mens valutaer som vises som desimal bare vil vises som basisvalutaen.
     {"```"}Eksempel: Spilleren ovenfor med desimalvisning aktivert vil vises som 9.97 gull.{"```"}
 config-btn-toggle-display-current = Veksle visning (nåværende: { $type })
 config-msg-no-denominations = Ingen valører konfigurert.
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}Administrer butikk: { $shopName }{"**"}
 config-label-shop-type = {"**"}Type:{"**"} { $type }
 config-label-shop-type-text = Tekstkanal
 config-label-shop-type-forum-thread = Forumtråd
-config-label-shopkeeper = {"**"}Butikkeier:{"**"} { $name }
 config-label-shop-description = {"**"}Beskrivelse:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanal:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Rediger butikkdetaljer og gjenstander via veiviseren.
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = Ingen konfigurert.
 config-label-rp-experience = {"**"}Erfaring:{"**"} { $xp }
 config-label-rp-items = {"**"}Gjenstander:{"**"}
 config-label-rp-currency = {"**"}Valuta:{"**"}
+
+config-label-rp-notifications = {"**"}Belønningsvarsler:{"**"} { $mode }
+config-desc-rp-notifications = Varsle spillere når de tjener rollespillbelønninger, enten i kanalen der de ble opptjent eller i en egen loggkanal.
+config-label-rp-notification-channel = {"**"}Varslingskanal:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Tidsgrense for meldinger i kanalen:{"**"} { $seconds } sekunder
+config-label-rp-notification-timeout-persist = {"**"}Tidsgrense for meldinger i kanalen:{"**"} Ingen (meldinger beholdes)
+config-msg-rp-notification-channel-none = ⚠️ Ikke konfigurert. Varsler sendes ikke før en kanal er valgt.
 
 ## Language View
 config-title-language = {"**"}Serverkonfigurasjon - Språk{"**"}

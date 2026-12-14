@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Nonaktif (Kekayaan Awal Belum Dikonfigurasi)
 # Static kits
 config-btn-create-new-kit = Buat Kit Baru
 config-btn-delete-kit = Hapus Kit
-config-btn-add-currency = Tambah Mata Uang
+config-btn-edit-kit-currency = Edit Mata Uang
 
 # Roleplay
 config-btn-toggle-rp-rewards = Aktifkan/Nonaktifkan Hadiah RP
@@ -75,6 +75,7 @@ config-btn-configure-quests = Konfigurasi Quest
 config-btn-configure-players = Konfigurasi Pemain
 config-btn-configure-currency = Konfigurasi Mata Uang
 config-btn-configure-rp-rewards = Konfigurasi Hadiah RP
+config-btn-rp-notification-timeout = Batas Waktu Pesan
 config-btn-configure-shops = Konfigurasi Toko
 config-btn-new-char-setup = Pengaturan Karakter Baru
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = Format harga tidak valid pada opsi: "{ $optio
 config-error-cost-amount-invalid = Jumlah tidak valid "{ $amount }" untuk mata uang: "{ $currency }". Jumlah harus berupa angka positif.
 config-error-unknown-currency = Mata uang tidak dikenal `{ $currency }`. Silakan gunakan mata uang yang valid yang dikonfigurasi untuk server ini.
 config-error-item-already-exists = Barang bernama { $itemName } sudah ada di toko ini.
+config-error-item-not-found-in-stock = Barang yang sedang diedit tidak lagi ada dalam stok toko ini.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Perbarui Toko via JSON
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = contoh: Kit Starter Prajurit
 config-modal-label-description = Deskripsi
 config-modal-placeholder-kit-description = Deskripsi opsional untuk kit ini
 config-error-kit-name-exists = Kit statis bernama "{ $kitName }" sudah ada. Silakan pilih nama yang berbeda.
+config-error-kit-not-found = Kit yang sedang diedit tidak lagi ada.
+config-error-kit-item-not-found = Barang yang sedang diedit tidak lagi ada dalam kit ini.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Tambah/Ubah Barang Kit
 config-modal-placeholder-kit-item-quantity = Masukkan jumlah barang ini yang akan dimasukkan ke dalam kit
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Tambah Mata Uang Kit
-config-modal-placeholder-currency-eg = contoh: Gold
-config-modal-placeholder-amount-eg = contoh: 100
-config-error-amount-must-be-number = Jumlah harus berupa angka.
+config-modal-title-kit-currency = Edit Mata Uang Kit
+config-modal-placeholder-currency-eg = contoh: Gold: 100
+config-error-currency-amount-not-payable = Jumlah { $currencyName } ini tidak dapat diberikan secara tepat. Denominasi terkecilnya adalah { $denomination }.
 config-error-amount-exceeds-maximum = Jumlah tidak boleh melebihi { $max }.
 config-error-no-currencies-on-server = Tidak ada mata uang yang dikonfigurasi di server.
 config-error-currency-not-found-short = Mata uang "{ $currency }" tidak ditemukan.
-config-error-denomination-not-found = Denominasi "{ $denomination }" tidak ditemukan dalam konfigurasi mata uang.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Pengaturan Roleplay
@@ -270,6 +272,10 @@ config-error-min-length-invalid = Panjang Pesan Minimum harus berupa bilangan bu
 config-error-cooldown-invalid = Cooldown harus berupa bilangan bulat non-negatif.
 config-error-threshold-invalid = Ambang Batas Pesan harus berupa bilangan bulat positif.
 config-error-frequency-invalid = Frekuensi harus berupa bilangan bulat positif.
+config-modal-title-rp-notification-timeout = Batas Waktu Pesan Di Kanal
+config-modal-label-rp-notification-timeout = Batas waktu dalam detik (0 = tidak dihapus)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Batas waktu pesan harus berupa bilangan bulat dari 0 hingga 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Konfigurasi Hadiah Roleplay
@@ -348,6 +354,16 @@ config-select-option-scheduled = Terjadwal
 config-select-desc-scheduled = Hadiah diberikan satu kali dalam periode reset yang ditentukan.
 config-select-option-accrued = Akumulasi
 config-select-desc-accrued = Hadiah diberikan berulang kali berdasarkan tingkat aktivitas yang ditentukan.
+config-select-placeholder-rp-notification-mode = Pilih Mode Notifikasi
+config-select-option-rp-notify-disabled = Nonaktif
+config-select-desc-rp-notify-disabled = Hadiah diberikan tanpa pemberitahuan.
+config-select-option-rp-notify-channel = Di Kanal
+config-select-desc-rp-notify-channel = Balas pesan yang diberi hadiah.
+config-select-option-rp-notify-log = Kanal Log
+config-select-desc-rp-notify-log = Kirim semua notifikasi hadiah ke satu kanal.
+config-select-option-rp-notify-both = Keduanya
+config-select-desc-rp-notify-both = Balas di kanal dan kirim ke kanal log.
+config-select-placeholder-rp-notification-channel = Pilih Kanal Log Notifikasi
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Pilih Periode Reset
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}Hadiah Roleplay{"**"}
 config-wizard-rp-status = - Status: { $status }
 config-wizard-rp-mode = - Mode: { $mode }
 config-wizard-rp-channels = - Kanal yang Dipantau: { $count }
+config-wizard-rp-notifications = - Notifikasi Hadiah: { $mode }
+config-wizard-rp-notify-channel = - Kanal Notifikasi: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Pemain tidak diberi tahu saat mendapatkan hadiah roleplay.
+config-wizard-rp-notify-no-channel = - ⚠️ Mode Kanal Log dipilih, tetapi belum ada kanal notifikasi yang dikonfigurasi.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Kanal Notifikasi Tidak Ditemukan/Dihapus dari Server
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } tidak dapat mengirim notifikasi di: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Mata uang hadiah tidak ditemukan di konfigurasi mata uang (hadiah tidak akan diberikan): { $currencies }
 config-wizard-shops = {"**"}Toko{"**"}
 config-wizard-shops-count = - Toko yang Dikonfigurasi: { $count }
 config-wizard-shops-more = - ...dan { $count } lagi
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = Peran GM belum dikonfigurasi.
 config-title-channels = {"**"}Konfigurasi Server - Kanal{"**"}
 
 config-label-quest-board = {"**"}Papan Quest:{"**"} { $channel }
-config-desc-quest-board = Kanal tempat quest baru/aktif akan diposting.
+config-desc-quest-board = Kanal tempat quest baru/aktif akan diposting. Jika Anda memilih lebih dari satu, GM memilih papan untuk setiap quest.
 config-label-quest-board-default = {"**"}Papan Quest:{"**"} Belum Dikonfigurasi
 
 config-label-player-board = {"**"}Papan Pemain:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Tambah/Ubah Hadiah{"**"}
     Membuka modal input untuk menambah, mengubah, atau menghapus hadiah GM.
 
-    > Hadiah yang dikonfigurasi berlaku per quest. Setiap kali GM menyelesaikan quest, mereka akan
-    menerima hadiah yang dikonfigurasi di bawah ini pada karakter aktif mereka.
+    > Hadiah yang dikonfigurasi berlaku per quest. Setiap kali GM menyelesaikan quest, mereka akan menerima hadiah yang dikonfigurasi di bawah ini pada karakter aktif mereka.
 config-msg-no-rewards = Tidak ada hadiah yang dikonfigurasi.
 config-label-gm-experience = {"**"}Pengalaman:{"**"} { $xp }
 config-label-gm-items = {"**"}Barang:{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - Menambahkan denominasi memerlukan penentuan nama dan nilai relatif terhadap mata uang dasar.
     {"```"}Contoh: Gold diberikan dua denominasi: silver (nilai 0.1), dan copper (nilai 0.01).{"```"}
     - Semua transaksi yang melibatkan mata uang dasar atau denominasinya akan dikonversi secara otomatis.
-    {"```"}Contoh: Seorang pemain memiliki 10 gold dan membelanjakan 3 copper. Saldo baru mereka akan otomatis menampilkan
-    9 gold, 9 silver, dan 7 copper.{"```"}
-    - Mata uang yang ditampilkan sebagai bilangan bulat akan menunjukkan setiap denominasi, sementara mata uang yang ditampilkan sebagai desimal
-    hanya akan ditampilkan sebagai mata uang dasar.
+    {"```"}Contoh: Seorang pemain memiliki 10 gold dan membelanjakan 3 copper. Saldo baru mereka akan otomatis menampilkan 9 gold, 9 silver, dan 7 copper.{"```"}
+    - Mata uang yang ditampilkan sebagai bilangan bulat akan menunjukkan setiap denominasi, sementara mata uang yang ditampilkan sebagai desimal hanya akan ditampilkan sebagai mata uang dasar.
     {"```"}Contoh: Pemain di atas dengan tampilan desimal akan ditampilkan sebagai 9.97 gold.{"```"}
 config-btn-toggle-display-current = Alihkan Tampilan (Saat Ini: { $type })
 config-msg-no-denominations = Tidak ada denominasi yang dikonfigurasi.
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}Kelola Toko: { $shopName }{"**"}
 config-label-shop-type = {"**"}Tipe:{"**"} { $type }
 config-label-shop-type-text = Kanal Teks
 config-label-shop-type-forum-thread = Thread Forum
-config-label-shopkeeper = {"**"}Penjaga Toko:{"**"} { $name }
 config-label-shop-description = {"**"}Deskripsi:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanal:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Ubah detail dan barang toko melalui Wizard.
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = Belum dikonfigurasi.
 config-label-rp-experience = {"**"}Pengalaman:{"**"} { $xp }
 config-label-rp-items = {"**"}Barang:{"**"}
 config-label-rp-currency = {"**"}Mata Uang:{"**"}
+
+config-label-rp-notifications = {"**"}Notifikasi Hadiah:{"**"} { $mode }
+config-desc-rp-notifications = Beri tahu pemain saat mereka mendapatkan hadiah roleplay, baik di kanal tempat hadiah diperoleh maupun di kanal log khusus.
+config-label-rp-notification-channel = {"**"}Kanal Notifikasi:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Batas Waktu Pesan Di Kanal:{"**"} { $seconds } detik
+config-label-rp-notification-timeout-persist = {"**"}Batas Waktu Pesan Di Kanal:{"**"} Tidak ada (pesan tetap disimpan)
+config-msg-rp-notification-channel-none = ⚠️ Belum dikonfigurasi. Notifikasi tidak akan dikirim sampai kanal dipilih.
 
 ## Language View
 config-title-language = {"**"}Konfigurasi Server - Bahasa{"**"}

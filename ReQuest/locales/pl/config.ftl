@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Wyłączone (brak skonfigurowanego majątku star
 # Static kits
 config-btn-create-new-kit = Utwórz nowy zestaw
 config-btn-delete-kit = Usuń zestaw
-config-btn-add-currency = Dodaj walutę
+config-btn-edit-kit-currency = Edytuj walutę
 
 # Roleplay
 config-btn-toggle-rp-rewards = Przełącz nagrody za RP
@@ -75,6 +75,7 @@ config-btn-configure-quests = Konfiguruj questy
 config-btn-configure-players = Konfiguruj graczy
 config-btn-configure-currency = Konfiguruj walutę
 config-btn-configure-rp-rewards = Konfiguruj nagrody za RP
+config-btn-rp-notification-timeout = Limit czasu wiadomości
 config-btn-configure-shops = Konfiguruj sklepy
 config-btn-new-char-setup = Ustawienia nowej postaci
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = Nieprawidłowy format kosztu w opcji: "{ $opt
 config-error-cost-amount-invalid = Nieprawidłowa kwota "{ $amount }" dla waluty: "{ $currency }". Kwota musi być liczbą dodatnią.
 config-error-unknown-currency = Nieznana waluta `{ $currency }`. Użyj prawidłowej waluty skonfigurowanej dla tego serwera.
 config-error-item-already-exists = Przedmiot o nazwie { $itemName } już istnieje w tym sklepie.
+config-error-item-not-found-in-stock = Edytowany przedmiot nie znajduje się już w zapasach tego sklepu.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Zaktualizuj sklep przez JSON
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = np. Zestaw startowy wojownika
 config-modal-label-description = Opis
 config-modal-placeholder-kit-description = Opcjonalny opis tego zestawu
 config-error-kit-name-exists = Zestaw startowy o nazwie "{ $kitName }" już istnieje. Wybierz inną nazwę.
+config-error-kit-not-found = Edytowany zestaw już nie istnieje.
+config-error-kit-item-not-found = Edytowanego przedmiotu nie ma już w tym zestawie.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Dodaj/Edytuj przedmiot zestawu
 config-modal-placeholder-kit-item-quantity = Wpisz ilość tego przedmiotu w zestawie
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Dodaj walutę do zestawu
-config-modal-placeholder-currency-eg = np. Gold
-config-modal-placeholder-amount-eg = np. 100
-config-error-amount-must-be-number = Kwota musi być liczbą.
+config-modal-title-kit-currency = Edytuj walutę zestawu
+config-modal-placeholder-currency-eg = np. Gold: 100
+config-error-currency-amount-not-payable = Tej kwoty w walucie { $currencyName } nie można wypłacić dokładnie. Najmniejszy nominał to { $denomination }.
 config-error-amount-exceeds-maximum = Kwota nie może przekraczać { $max }.
 config-error-no-currencies-on-server = Na serwerze nie skonfigurowano walut.
 config-error-currency-not-found-short = Waluta "{ $currency }" nie została znaleziona.
-config-error-denomination-not-found = Nominał "{ $denomination }" nie został znaleziony w konfiguracji waluty.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Ustawienia odgrywania ról
@@ -270,6 +272,10 @@ config-error-min-length-invalid = Minimalna długość wiadomości musi być nie
 config-error-cooldown-invalid = Czas odnowienia musi być nieujemną liczbą całkowitą.
 config-error-threshold-invalid = Próg wiadomości musi być dodatnią liczbą całkowitą.
 config-error-frequency-invalid = Częstotliwość musi być dodatnią liczbą całkowitą.
+config-modal-title-rp-notification-timeout = Limit czasu wiadomości na kanale
+config-modal-label-rp-notification-timeout = Limit czasu w sekundach (0 = nie usuwaj)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Limit czasu wiadomości musi być liczbą całkowitą od 0 do 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Konfiguruj nagrody za odgrywanie ról
@@ -348,6 +354,16 @@ config-select-option-scheduled = Zaplanowany
 config-select-desc-scheduled = Nagrody są przyznawane raz w określonym okresie resetowania.
 config-select-option-accrued = Kumulacyjny
 config-select-desc-accrued = Nagrody są przyznawane wielokrotnie na podstawie określonego poziomu aktywności.
+config-select-placeholder-rp-notification-mode = Wybierz tryb powiadomień
+config-select-option-rp-notify-disabled = Wyłączone
+config-select-desc-rp-notify-disabled = Nagrody są przyznawane bez powiadomień.
+config-select-option-rp-notify-channel = Na kanale
+config-select-desc-rp-notify-channel = Odpowiedz na nagrodzoną wiadomość.
+config-select-option-rp-notify-log = Kanał dziennika
+config-select-desc-rp-notify-log = Publikuj wszystkie powiadomienia o nagrodach na jednym kanale.
+config-select-option-rp-notify-both = Oba
+config-select-desc-rp-notify-both = Odpowiedz na kanale i opublikuj na kanale dziennika.
+config-select-placeholder-rp-notification-channel = Wybierz kanał dziennika powiadomień
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Wybierz okres resetowania
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}Nagrody za odgrywanie ról{"**"}
 config-wizard-rp-status = - Status: { $status }
 config-wizard-rp-mode = - Tryb: { $mode }
 config-wizard-rp-channels = - Monitorowane kanały: { $count }
+config-wizard-rp-notifications = - Powiadomienia o nagrodach: { $mode }
+config-wizard-rp-notify-channel = - Kanał powiadomień: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Gracze nie są powiadamiani o otrzymaniu nagród za odgrywanie ról.
+config-wizard-rp-notify-no-channel = - ⚠️ Wybrano tryb kanału dziennika, ale nie skonfigurowano kanału powiadomień.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Kanał powiadomień nie znaleziony/usunięty z serwera
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } nie może publikować powiadomień na kanałach: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Waluty nagród nie zostały znalezione w konfiguracji walut (nagrody nie zostaną przyznane): { $currencies }
 config-wizard-shops = {"**"}Sklepy{"**"}
 config-wizard-shops-count = - Skonfigurowane sklepy: { $count }
 config-wizard-shops-more = - ...i jeszcze { $count }
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = Nie skonfigurowano ról GM.
 config-title-channels = {"**"}Konfiguracja serwera - Kanały{"**"}
 
 config-label-quest-board = {"**"}Tablica questów:{"**"} { $channel }
-config-desc-quest-board = Kanał, na którym będą publikowane nowe/aktywne questy.
+config-desc-quest-board = Kanały, na których będą publikowane nowe/aktywne questy. Jeśli wybierzesz więcej niż jeden, GM wybierają tablicę dla każdego questa.
 config-label-quest-board-default = {"**"}Tablica questów:{"**"} Nie skonfigurowano
 
 config-label-player-board = {"**"}Tablica graczy:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Dodaj/Zmień nagrody{"**"}
     Otwiera formularz do dodawania, modyfikowania lub usuwania nagród GM.
 
-    > Skonfigurowane nagrody obowiązują na quest. Za każdym razem, gdy Mistrz Gry ukończy quest,
-    otrzyma skonfigurowane poniżej nagrody na swoją aktywną postać.
+    > Skonfigurowane nagrody obowiązują na quest. Za każdym razem, gdy Mistrz Gry ukończy quest, otrzyma skonfigurowane poniżej nagrody na swoją aktywną postać.
 config-msg-no-rewards = Nie skonfigurowano nagród.
 config-label-gm-experience = {"**"}Doświadczenie:{"**"} { $xp }
 config-label-gm-items = {"**"}Przedmioty:{"**"}
@@ -749,7 +771,6 @@ config-title-manage-shop = {"**"}Zarządzaj sklepem: { $shopName }{"**"}
 config-label-shop-type = {"**"}Typ:{"**"} { $type }
 config-label-shop-type-text = Kanał tekstowy
 config-label-shop-type-forum-thread = Wątek Forum
-config-label-shopkeeper = {"**"}Sklepikarz:{"**"} { $name }
 config-label-shop-description = {"**"}Opis:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanał:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Edytuj szczegóły i przedmioty sklepu za pomocą Kreatora.
@@ -808,6 +829,13 @@ config-msg-rp-no-rewards = Nie skonfigurowano.
 config-label-rp-experience = {"**"}Doświadczenie:{"**"} { $xp }
 config-label-rp-items = {"**"}Przedmioty:{"**"}
 config-label-rp-currency = {"**"}Waluta:{"**"}
+
+config-label-rp-notifications = {"**"}Powiadomienia o nagrodach:{"**"} { $mode }
+config-desc-rp-notifications = Powiadamiaj graczy o zdobyciu nagród za odgrywanie ról na kanale, na którym je zdobyli, lub na dedykowanym kanale dziennika.
+config-label-rp-notification-channel = {"**"}Kanał powiadomień:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Limit czasu wiadomości na kanale:{"**"} { $seconds } s
+config-label-rp-notification-timeout-persist = {"**"}Limit czasu wiadomości na kanale:{"**"} Brak (wiadomości są zachowywane)
+config-msg-rp-notification-channel-none = ⚠️ Nie skonfigurowano. Powiadomienia nie będą wysyłane, dopóki nie zostanie wybrany kanał.
 
 ## Language View
 config-title-language = {"**"}Konfiguracja serwera - Język{"**"}

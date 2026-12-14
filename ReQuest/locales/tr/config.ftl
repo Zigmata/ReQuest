@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Devre Dışı (Başlangıç Serveti Yapılandır
 # Static kits
 config-btn-create-new-kit = Yeni Kit Oluştur
 config-btn-delete-kit = Kiti Sil
-config-btn-add-currency = Para Birimi Ekle
+config-btn-edit-kit-currency = Para Birimini Düzenle
 
 # Roleplay
 config-btn-toggle-rp-rewards = RP Ödüllerini Aç/Kapat
@@ -75,6 +75,7 @@ config-btn-configure-quests = Quest'leri Yapılandır
 config-btn-configure-players = Oyuncuları Yapılandır
 config-btn-configure-currency = Para Birimini Yapılandır
 config-btn-configure-rp-rewards = RP Ödüllerini Yapılandır
+config-btn-rp-notification-timeout = Mesaj Zaman Aşımı
 config-btn-configure-shops = Mağazaları Yapılandır
 config-btn-new-char-setup = Yeni Karakter Kurulumu
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = Seçenekte geçersiz maliyet biçimi: "{ $opt
 config-error-cost-amount-invalid = "{ $currency }" para birimi için geçersiz miktar "{ $amount }". Miktar pozitif bir sayı olmalıdır.
 config-error-unknown-currency = Bilinmeyen para birimi `{ $currency }`. Lütfen bu sunucu için yapılandırılmış geçerli bir para birimi kullanın.
 config-error-item-already-exists = Bu mağazada { $itemName } adlı bir eşya zaten mevcut.
+config-error-item-not-found-in-stock = Düzenlenen eşya artık bu mağazanın stoğunda değil.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = JSON ile Mağazayı Güncelle
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = ör. Savaşçı Başlangıç Kiti
 config-modal-label-description = Açıklama
 config-modal-placeholder-kit-description = Bu kit için isteğe bağlı açıklama
 config-error-kit-name-exists = "{ $kitName }" adında bir sabit kit zaten mevcut. Lütfen farklı bir ad seçin.
+config-error-kit-not-found = Düzenlenen kit artık mevcut değil.
+config-error-kit-item-not-found = Düzenlenen eşya artık bu kitte değil.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Kit Eşyası Ekle/Düzenle
 config-modal-placeholder-kit-item-quantity = Kite dahil edilecek eşya miktarını girin
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Kit Para Birimi Ekle
-config-modal-placeholder-currency-eg = ör. Altın
-config-modal-placeholder-amount-eg = ör. 100
-config-error-amount-must-be-number = Miktar bir sayı olmalıdır.
+config-modal-title-kit-currency = Kit Para Birimini Düzenle
+config-modal-placeholder-currency-eg = ör. Altın: 100
+config-error-currency-amount-not-payable = Bu { $currencyName } miktarı tam olarak verilemez. En küçük birim: { $denomination }.
 config-error-amount-exceeds-maximum = Miktar { $max } değerini aşamaz.
 config-error-no-currencies-on-server = Sunucuda para birimi yapılandırılmamış.
 config-error-currency-not-found-short = "{ $currency }" para birimi bulunamadı.
-config-error-denomination-not-found = "{ $denomination }" birimi para birimi yapılandırmasında bulunamadı.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Rol Yapma Ayarları
@@ -270,6 +272,10 @@ config-error-min-length-invalid = Minimum Mesaj Uzunluğu negatif olmayan bir ta
 config-error-cooldown-invalid = Bekleme Süresi negatif olmayan bir tam sayı olmalıdır.
 config-error-threshold-invalid = Mesaj Eşiği pozitif bir tam sayı olmalıdır.
 config-error-frequency-invalid = Sıklık pozitif bir tam sayı olmalıdır.
+config-modal-title-rp-notification-timeout = Kanal İçi Mesaj Zaman Aşımı
+config-modal-label-rp-notification-timeout = Zaman aşımı, saniye (0 = asla silinmez)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Mesaj zaman aşımı 0 ile 999 arasında bir tam sayı olmalıdır.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Rol Yapma Ödüllerini Yapılandır
@@ -348,6 +354,16 @@ config-select-option-scheduled = Zamanlanmış
 config-select-desc-scheduled = Ödüller belirtilen sıfırlama periyodunda bir kez verilir.
 config-select-option-accrued = Birikimli
 config-select-desc-accrued = Ödüller belirtilen aktivite seviyelerine göre tekrar tekrar verilir.
+config-select-placeholder-rp-notification-mode = Bildirim Modunu Seçin
+config-select-option-rp-notify-disabled = Devre Dışı
+config-select-desc-rp-notify-disabled = Ödüller bildirim olmadan verilir.
+config-select-option-rp-notify-channel = Kanal İçi
+config-select-desc-rp-notify-channel = Ödüllendirilen mesaja yanıt verir.
+config-select-option-rp-notify-log = Günlük Kanalı
+config-select-desc-rp-notify-log = Tüm ödül bildirimlerini tek bir kanalda yayınlar.
+config-select-option-rp-notify-both = Her İkisi
+config-select-desc-rp-notify-both = Kanalda yanıt verir ve günlük kanalında yayınlar.
+config-select-placeholder-rp-notification-channel = Bildirim Günlük Kanalını Seçin
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Sıfırlama Periyodunu Seçin
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}Rol Yapma Ödülleri{"**"}
 config-wizard-rp-status = - Durum: { $status }
 config-wizard-rp-mode = - Mod: { $mode }
 config-wizard-rp-channels = - İzlenen Kanallar: { $count }
+config-wizard-rp-notifications = - Ödül Bildirimleri: { $mode }
+config-wizard-rp-notify-channel = - Bildirim Kanalı: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Oyunculara rol yapma ödülü kazandıklarında bildirim gönderilmez.
+config-wizard-rp-notify-no-channel = - ⚠️ Günlük Kanalı modu seçili, ancak bir bildirim kanalı yapılandırılmamış.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Bildirim Kanalı Bulunamadı/Sunucudan Silindi
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } şu kanallarda bildirim yayınlayamıyor: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Ödül para birimleri para birimi yapılandırmasında bulunamadı (ödüller verilmeyecek): { $currencies }
 config-wizard-shops = {"**"}Mağazalar{"**"}
 config-wizard-shops-count = - Yapılandırılmış Mağazalar: { $count }
 config-wizard-shops-more = - ...ve { $count } tane daha
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = GM rolleri yapılandırılmamış.
 config-title-channels = {"**"}Sunucu Yapılandırması - Kanallar{"**"}
 
 config-label-quest-board = {"**"}Quest Panosu:{"**"} { $channel }
-config-desc-quest-board = Yeni/aktif quest'lerin yayınlanacağı kanal.
+config-desc-quest-board = Yeni/aktif quest'lerin yayınlanacağı kanallar. Birden fazla seçerseniz GM'ler her quest için bir pano seçer.
 config-label-quest-board-default = {"**"}Quest Panosu:{"**"} Yapılandırılmamış
 
 config-label-player-board = {"**"}Oyuncu Panosu:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Ödül Ekle/Düzenle{"**"}
     Ödülleri eklemek, düzenlemek veya kaldırmak için giriş penceresi açar.
 
-    > Yapılandırılan ödüller quest başınadır. Bir GM her quest tamamladığında,
-    aşağıda yapılandırılan ödülleri aktif karakterinde alacaktır.
+    > Yapılandırılan ödüller quest başınadır. Bir GM her quest tamamladığında, aşağıda yapılandırılan ödülleri aktif karakterinde alacaktır.
 config-msg-no-rewards = Ödül yapılandırılmamış.
 config-label-gm-experience = {"**"}Deneyim:{"**"} { $xp }
 config-label-gm-items = {"**"}Eşyalar:{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - Bir birim eklemek, bir ad ve temel para birimine göre bir değer belirtmeyi gerektirir.
     {"```"}Örnek: Altına iki birim eklenir: gümüş (değeri 0.1) ve bakır (değeri 0.01).{"```"}
     - Temel para birimi veya birimleriyle ilgili işlemler otomatik olarak dönüştürülür.
-    {"```"}Örnek: 10 altını olan bir oyuncu 3 bakır harcar. Yeni bakiyesi otomatik olarak
-    9 altın, 9 gümüş ve 7 bakır olarak görüntülenir.{"```"}
-    - Tam sayı olarak görüntülenen para birimleri her birimi gösterirken, ondalık olarak görüntülenen
-    para birimleri yalnızca temel para birimi olarak gösterilir.
+    {"```"}Örnek: 10 altını olan bir oyuncu 3 bakır harcar. Yeni bakiyesi otomatik olarak 9 altın, 9 gümüş ve 7 bakır olarak görüntülenir.{"```"}
+    - Tam sayı olarak görüntülenen para birimleri her birimi gösterirken, ondalık olarak görüntülenen para birimleri yalnızca temel para birimi olarak gösterilir.
     {"```"}Örnek: Yukarıdaki oyuncu ondalık görüntüleme etkinken 9.97 altın olarak gösterilir.{"```"}
 config-btn-toggle-display-current = Görünümü Aç/Kapat (Mevcut: { $type })
 config-msg-no-denominations = Birim yapılandırılmamış.
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}Mağaza Yönet: { $shopName }{"**"}
 config-label-shop-type = {"**"}Tür:{"**"} { $type }
 config-label-shop-type-text = Metin Kanalı
 config-label-shop-type-forum-thread = Forum Konusu
-config-label-shopkeeper = {"**"}Mağazacı:{"**"} { $name }
 config-label-shop-description = {"**"}Açıklama:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanal:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Mağaza detaylarını ve eşyalarını Sihirbaz ile düzenleyin.
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = Yapılandırılmamış.
 config-label-rp-experience = {"**"}Deneyim:{"**"} { $xp }
 config-label-rp-items = {"**"}Eşyalar:{"**"}
 config-label-rp-currency = {"**"}Para Birimi:{"**"}
+
+config-label-rp-notifications = {"**"}Ödül Bildirimleri:{"**"} { $mode }
+config-desc-rp-notifications = Oyuncular rol yapma ödülü kazandığında, ödülün kazanıldığı kanalda veya özel bir günlük kanalında onları bilgilendirin.
+config-label-rp-notification-channel = {"**"}Bildirim Kanalı:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Kanal İçi Mesaj Zaman Aşımı:{"**"} { $seconds } saniye
+config-label-rp-notification-timeout-persist = {"**"}Kanal İçi Mesaj Zaman Aşımı:{"**"} Yok (mesajlar saklanır)
+config-msg-rp-notification-channel-none = ⚠️ Yapılandırılmamış. Bir kanal seçilene kadar bildirim gönderilmeyecek.
 
 ## Language View
 config-title-language = {"**"}Sunucu Yapılandırması - Dil{"**"}

@@ -15,10 +15,12 @@ gm-btn-complete-quest = Завершити квест
 gm-btn-edit-details-modal = Редагувати деталі
 gm-btn-edit-images = Редагувати зображення
 gm-select-placeholder-party-role = Оберіть роль групи...
+gm-select-placeholder-quest-board = Оберіть дошку квестів...
 gm-modal-title-edit-details = Редагування деталей квесту
 gm-modal-title-edit-images = Редагування зображень квесту
 gm-btn-publish = Опублікувати
 gm-btn-update-post = Оновити публікацію
+gm-btn-discard-changes = Скасувати зміни
 
 # Модальні вікна GM
 gm-modal-title-create-quest = Створити новий квест
@@ -63,7 +65,8 @@ gm-error-quest-locked = Помилка приєднання до квесту {"
 gm-error-quest-full = Помилка приєднання до квесту {"**"}{ $questTitle }{"**"}: Список учасників квесту заповнений!
 gm-error-not-signed-up = Ви не зареєстровані на цей квест.
 gm-error-quest-not-found = Завдання більше не існує.
-gm-error-quest-channel-not-set = Канал квестів не встановлено!
+gm-error-choose-quest-board = Оберіть дошку квестів, перш ніж публікувати цей квест.
+gm-error-quest-board-missing = Не вдалося оновити публікацію цього квесту, оскільки її канал більше не існує. Щоб опублікувати квест знову, переконайтеся, що його розблоковано, відкрийте {"**"}{ gm-btn-edit-details }{"**"} і натисніть {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Ви не можете завершити квест з порожнім списком учасників. Спробуйте скасувати натомість.
 gm-error-invalid-xp-value = Значення XP має бути додатнім цілим числом!
 gm-error-role-hierarchy = ReQuest не може керувати роллю "{ $roleName }" (ID: { $roleId }), оскільки вона розташована вище найвищої ролі ReQuest в ієрархії сервера. Будь ласка, зверніться до адміністратора сервера, щоб перемістити роль нижче ролі ReQuest або призначити ReQuest вищу роль, а потім повторіть операцію.
@@ -148,8 +151,10 @@ gm-title-manage-quest = Керування квестом - { $questTitle } `{ $
 gm-desc-edit-quest = Редагувати деталі квесту, такі як назва, опис та розмір групи.
 gm-label-field-not-set = Не задано
 gm-label-description-not-set = Опис не задано
+gm-label-unpublished-changes = {"**"}Неопубліковані зміни.{"**"} Гравці не побачать їх, доки ви не натиснете {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Максимальний розмір групи:{"**"} { $value }
 gm-label-current-party-role = {"**"}Роль групи:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Дошка квестів:{"**"} { $value }
 gm-desc-toggle-ready = Перемкнути стан готовності (Поточний: {"**"}{ $status }{"**"})
     - Блокує список учасників квесту та повідомляє членів групи про швидкий початок квесту. Якщо налаштовано роль, вона буде призначена членам групи при блокуванні.
     - Розблоковує список учасників при встановленні на Відкрито.

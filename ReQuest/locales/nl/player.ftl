@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Auteur
 player-embed-footer-post-id = Bericht-ID: { $postId }
 player-error-board-channel-not-found = Spelerbord-kanaal niet gevonden.
+player-error-board-post-not-found = Dit bericht op het spelersbord bestaat niet meer.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Inventaris instellen voor { $characterName }{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = Voorwerp
 player-embed-field-quantity = Hoeveelheid
 player-embed-footer-transaction-id = Transactie-ID: { $transactionId }
 
+player-rp-reward-title = {"**"}Roleplay-beloningen{"**"}
+player-rp-reward-recipient = Personage {"**"}{ $characterName }{"**"} van { $userMention } ontving:
+player-rp-reward-experience = {"**"}Ervaring:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Voorwerpen{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Valuta:{"**"}
+player-rp-reward-next-reset = -# Volgende beloning beschikbaar { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = De speler waarmee je probeert te handelen heeft geen personages!
 player-error-trade-no-active = De speler waarmee je probeert te handelen heeft geen actief personage op deze server!
+player-error-trade-self = Je kunt niet met jezelf handelen.
 
 # Spend currency embed
 player-embed-title-spend = Spelertransactierapport
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = Inventarisinzending verstuurd
 player-embed-desc-submission-sent =
     Je inzending voor {"**"}{ $characterName }{"**"} is ter goedkeuring naar het GM-team gestuurd!
     Je ontvangt een melding zodra deze is beoordeeld.
-    [Inzendingstopic bekijken]({ $threadUrl })
+    {"["}Inzendingstopic bekijken]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Startinventaris toegepast

@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Autor
 player-embed-footer-post-id = ID postare: { $postId }
 player-error-board-channel-not-found = Canalul panoului jucătorilor nu a fost găsit.
+player-error-board-post-not-found = Această postare de pe panoul jucătorilor nu mai există.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Configurare inventar pentru { $characterName }{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = Obiect
 player-embed-field-quantity = Cantitate
 player-embed-footer-transaction-id = ID tranzacție: { $transactionId }
 
+player-rp-reward-title = {"**"}Recompense roleplay{"**"}
+player-rp-reward-recipient = Personajul {"**"}{ $characterName }{"**"} al lui { $userMention } a primit:
+player-rp-reward-experience = {"**"}Experiență:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Obiecte{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Monedă:{"**"}
+player-rp-reward-next-reset = -# Următoarea recompensă disponibilă { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Jucătorul cu care încercați să faceți schimb nu are personaje!
 player-error-trade-no-active = Jucătorul cu care încercați să faceți schimb nu are un personaj activ pe acest server!
+player-error-trade-self = Nu puteți face schimb cu dumneavoastră înșivă.
 
 # Spend currency embed
 player-embed-title-spend = Raport tranzacție jucător
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = Trimitere inventar trimisă
 player-embed-desc-submission-sent =
     Trimiterea dumneavoastră pentru {"**"}{ $characterName }{"**"} a fost trimisă echipei GM pentru aprobare!
     Veți fi notificat odată ce a fost revizuită.
-    [Vezi firul trimiterii]({ $threadUrl })
+    {"["}Vezi firul trimiterii]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Inventar de start aplicat

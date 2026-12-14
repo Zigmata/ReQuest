@@ -16,7 +16,9 @@ gm-btn-edit-details-modal = Editar Detalles
 gm-btn-edit-images = Editar Imágenes
 gm-btn-publish = Publicar
 gm-btn-update-post = Actualizar Publicación
+gm-btn-discard-changes = Descartar Cambios
 gm-select-placeholder-party-role = Selecciona un rol de grupo...
+gm-select-placeholder-quest-board = Selecciona un tablero de quests...
 gm-modal-title-edit-details = Editar Detalles del Quest
 gm-modal-title-edit-images = Editar Imágenes del Quest
 
@@ -63,7 +65,8 @@ gm-error-quest-locked = Error al unirse al quest {"**"}{ $questTitle }{"**"}: El
 gm-error-quest-full = Error al unirse al quest {"**"}{ $questTitle }{"**"}: ¡La lista del grupo está llena!
 gm-error-not-signed-up = No estás inscrito en este quest.
 gm-error-quest-not-found = La misión ya no existe.
-gm-error-quest-channel-not-set = ¡El canal de quests no ha sido configurado!
+gm-error-choose-quest-board = Selecciona un tablero de quests antes de publicar este quest.
+gm-error-quest-board-missing = No se pudo actualizar la publicación de este quest porque su canal ya no existe. Para volver a publicarlo, asegúrate de que el quest esté desbloqueado, abre {"**"}{ gm-btn-edit-details }{"**"} y haz clic en {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = No puedes completar un quest con una lista vacía. Intenta cancelarlo en su lugar.
 gm-error-invalid-xp-value = ¡El valor de XP debe ser un número entero positivo!
 gm-error-party-size-positive = El tamaño del grupo debe ser un número positivo.
@@ -147,8 +150,10 @@ gm-title-manage-quest = Administrar Quest - { $questTitle } `{ $questId }`
 gm-desc-edit-quest = Editar detalles del quest como título, descripción y tamaño del grupo.
 gm-label-field-not-set = No establecido
 gm-label-description-not-set = Descripción no establecida
+gm-label-unpublished-changes = {"**"}Cambios sin publicar.{"**"} Los jugadores no los verán hasta que hagas clic en {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Tamaño Máx. del Grupo:{"**"} { $value }
 gm-label-current-party-role = {"**"}Rol del Grupo:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Tablero de Quests:{"**"} { $value }
 gm-desc-toggle-ready = Alternar estado de preparación (Actual: {"**"}{ $status }{"**"})
     - Bloquea la lista del grupo y notifica a los miembros que el quest comenzará pronto. Si un rol está configurado, se asignará a los miembros del grupo al bloquearse.
     - Desbloquea la lista cuando se establece en Abierto.

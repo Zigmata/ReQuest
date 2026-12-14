@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     Dėkojame už susidomėjimą ReQuest! Jūsų serveris nėra ReQuest autorizuotų testavimo serverių sąraše.
     Prisijunkite prie palaikymo Discord ir susisiekite su kūrėjų komanda, kad paprašytumėte prieigos testavimui.
 
-    [ReQuest kūrėjų Discord](https://discord.gg/Zq37gj4)
+    {"["}ReQuest kūrėjų Discord](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = Šios komandos buvo sinchronizuotos su { $guildName }, ID { $guildId }
 admin-embed-title-sync-global = Šios komandos buvo sinchronizuotos globaliai
 admin-error-missing-scope = ReQuest neturi teisingų teisių tiksliniame serveryje. Pridėkite `applications.commands` leidimą ir bandykite dar kartą.

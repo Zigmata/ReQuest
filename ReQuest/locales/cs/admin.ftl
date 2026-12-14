@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     Děkujeme za váš zájem o ReQuest! Váš server není v seznamu autorizovaných testovacích serverů ReQuestu.
     Připojte se prosím k Discord serveru podpory níže a kontaktujte vývojový tým pro žádost o testovací přístup.
 
-    [Discord pro vývoj ReQuestu](https://discord.gg/Zq37gj4)
+    {"["}Discord pro vývoj ReQuestu](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = Následující příkazy byly synchronizovány na { $guildName }, ID { $guildId }
 admin-embed-title-sync-global = Následující příkazy byly synchronizovány globálně
 admin-error-missing-scope = ReQuest nemá správný rozsah oprávnění v cílovém serveru. Přidejte oprávnění `applications.commands` a zkuste to znovu.

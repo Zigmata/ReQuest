@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (Идент: `{ $postId }`)
 player-embed-field-author = Автор
 player-embed-footer-post-id = ID на публикация: { $postId }
 player-error-board-channel-not-found = Каналът на дъската за играчи не е намерен.
+player-error-board-post-not-found = Тази публикация в таблото на играчите вече не съществува.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Настройка на инвентар за { $characterName }{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = Предмет
 player-embed-field-quantity = Количество
 player-embed-footer-transaction-id = ID на транзакция: { $transactionId }
 
+player-rp-reward-title = {"**"}Награди за ролева игра{"**"}
+player-rp-reward-recipient = Персонажът {"**"}{ $characterName }{"**"} на { $userMention } получи:
+player-rp-reward-experience = {"**"}Опит:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Предмети{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Валута:{"**"}
+player-rp-reward-next-reset = -# Следващата награда ще бъде достъпна на { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Играчът, с когото се опитвате да търгувате, няма персонажи!
 player-error-trade-no-active = Играчът, с когото се опитвате да търгувате, няма активен персонаж на този сървър!
+player-error-trade-self = Не можете да търгувате със себе си.
 
 # Spend currency embed
 player-embed-title-spend = Доклад за транзакция на играча
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = Заявката за инвентар е �
 player-embed-desc-submission-sent =
     Вашата заявка за {"**"}{ $characterName }{"**"} беше изпратена на екипа на GM за одобрение!
     Ще бъдете уведомени, след като бъде прегледана.
-    [Преглед на темата на заявката]({ $threadUrl })
+    {"["}Преглед на темата на заявката]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Приложен начален инвентар

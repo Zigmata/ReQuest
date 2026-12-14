@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Deaktiviert (Kein Startvermögen konfiguriert)
 # Statische Ausrüstungssets
 config-btn-create-new-kit = Neues Set erstellen
 config-btn-delete-kit = Set löschen
-config-btn-add-currency = Währung hinzufügen
+config-btn-edit-kit-currency = Währung bearbeiten
 
 # Rollenspiel
 config-btn-toggle-rp-rewards = RP-Belohnungen umschalten
@@ -75,6 +75,7 @@ config-btn-configure-quests = Quests konfigurieren
 config-btn-configure-players = Spieler konfigurieren
 config-btn-configure-currency = Währung konfigurieren
 config-btn-configure-rp-rewards = RP-Belohnungen konfigurieren
+config-btn-rp-notification-timeout = Nachrichten-Timeout
 config-btn-configure-shops = Shops konfigurieren
 config-btn-new-char-setup = Neuer-Charakter-Setup
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = Ungültiges Kostenformat in Option: "{ $optio
 config-error-cost-amount-invalid = Ungültiger Betrag "{ $amount }" für Währung: "{ $currency }". Der Betrag muss eine positive Zahl sein.
 config-error-unknown-currency = Unbekannte Währung `{ $currency }`. Bitte verwenden Sie eine gültige, für diesen Server konfigurierte Währung.
 config-error-item-already-exists = Ein Gegenstand mit dem Namen { $itemName } existiert bereits in diesem Shop.
+config-error-item-not-found-in-stock = Der bearbeitete Gegenstand ist nicht mehr im Bestand dieses Shops.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Shop via JSON aktualisieren
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = z.B. Krieger-Starterpaket
 config-modal-label-description = Beschreibung
 config-modal-placeholder-kit-description = Optionale Beschreibung für dieses Set
 config-error-kit-name-exists = Ein statisches Set mit dem Namen "{ $kitName }" existiert bereits. Bitte wählen Sie einen anderen Namen.
+config-error-kit-not-found = Das bearbeitete Set existiert nicht mehr.
+config-error-kit-item-not-found = Der bearbeitete Gegenstand ist nicht mehr in diesem Set.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Set-Gegenstand hinzufügen/bearbeiten
 config-modal-placeholder-kit-item-quantity = Geben Sie die Menge dieses Gegenstands ein, die im Set enthalten sein soll
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Set-Währung hinzufügen
-config-modal-placeholder-currency-eg = z.B. Gold
-config-modal-placeholder-amount-eg = z.B. 100
-config-error-amount-must-be-number = Der Betrag muss eine Zahl sein.
+config-modal-title-kit-currency = Set-Währung bearbeiten
+config-modal-placeholder-currency-eg = z.B. Gold: 100
+config-error-currency-amount-not-payable = Dieser Betrag in { $currencyName } kann nicht genau ausgezahlt werden. Die kleinste Einheit ist { $denomination }.
 config-error-amount-exceeds-maximum = Der Betrag darf { $max } nicht überschreiten.
 config-error-no-currencies-on-server = Keine Währungen auf dem Server konfiguriert.
 config-error-currency-not-found-short = Währung "{ $currency }" nicht gefunden.
-config-error-denomination-not-found = Stückelung "{ $denomination }" in der Währungskonfiguration nicht gefunden.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Rollenspiel-Einstellungen
@@ -270,6 +272,10 @@ config-error-min-length-invalid = Die Mindestlänge der Nachricht muss eine nich
 config-error-cooldown-invalid = Die Abklingzeit muss eine nicht-negative Ganzzahl sein.
 config-error-threshold-invalid = Die Nachrichtenschwelle muss eine positive Ganzzahl sein.
 config-error-frequency-invalid = Die Häufigkeit muss eine positive Ganzzahl sein.
+config-modal-title-rp-notification-timeout = Timeout für Nachrichten im Kanal
+config-modal-label-rp-notification-timeout = Timeout in Sekunden (0 = nie löschen)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Das Nachrichten-Timeout muss eine ganze Zahl von 0 bis 999 sein.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Rollenspiel-Belohnungen konfigurieren
@@ -348,6 +354,16 @@ config-select-option-scheduled = Geplant
 config-select-desc-scheduled = Belohnungen werden einmal innerhalb eines festgelegten Rücksetzungszeitraums vergeben.
 config-select-option-accrued = Angesammelt
 config-select-desc-accrued = Belohnungen werden wiederholt basierend auf festgelegten Aktivitätsniveaus vergeben.
+config-select-placeholder-rp-notification-mode = Benachrichtigungsmodus auswählen
+config-select-option-rp-notify-disabled = Deaktiviert
+config-select-desc-rp-notify-disabled = Belohnungen werden ohne Benachrichtigung vergeben.
+config-select-option-rp-notify-channel = Im Kanal
+config-select-desc-rp-notify-channel = Antwortet auf die Nachricht, die die Belohnung eingebracht hat.
+config-select-option-rp-notify-log = Protokollkanal
+config-select-desc-rp-notify-log = Alle Belohnungsbenachrichtigungen in einem einzigen Kanal posten.
+config-select-option-rp-notify-both = Beides
+config-select-desc-rp-notify-both = Antwortet im Kanal und postet im Protokollkanal.
+config-select-placeholder-rp-notification-channel = Protokollkanal für Benachrichtigungen auswählen
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Rücksetzungszeitraum auswählen
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}Rollenspiel-Belohnungen{"**"}
 config-wizard-rp-status = - Status: { $status }
 config-wizard-rp-mode = - Modus: { $mode }
 config-wizard-rp-channels = - Überwachte Kanäle: { $count }
+config-wizard-rp-notifications = - Belohnungsbenachrichtigungen: { $mode }
+config-wizard-rp-notify-channel = - Benachrichtigungskanal: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Spieler werden nicht benachrichtigt, wenn sie Rollenspiel-Belohnungen erhalten.
+config-wizard-rp-notify-no-channel = - ⚠️ Der Modus Protokollkanal ist ausgewählt, aber es ist kein Benachrichtigungskanal konfiguriert.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Benachrichtigungskanal nicht gefunden/vom Server gelöscht
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } kann keine Benachrichtigungen posten in: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Belohnungswährungen nicht in der Währungskonfiguration gefunden (Belohnungen werden nicht vergeben): { $currencies }
 config-wizard-shops = {"**"}Shops{"**"}
 config-wizard-shops-count = - Konfigurierte Shops: { $count }
 config-wizard-shops-more = - ...und { $count } weitere
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = Keine GM-Rollen konfiguriert.
 config-title-channels = {"**"}Serverkonfiguration - Kanäle{"**"}
 
 config-label-quest-board = {"**"}Quest-Tafel:{"**"} { $channel }
-config-desc-quest-board = Der Kanal, in dem neue/aktive Quests veröffentlicht werden.
+config-desc-quest-board = Die Kanäle, in denen neue/aktive Quests veröffentlicht werden. Wenn Sie mehrere auswählen, wählen GMs für jede Quest eine Quest-Tafel.
 config-label-quest-board-default = {"**"}Quest-Tafel:{"**"} Nicht konfiguriert
 
 config-label-player-board = {"**"}Spielertafel:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Belohnungen hinzufügen/ändern{"**"}
     Öffnet ein Eingabedialog zum Hinzufügen, Ändern oder Entfernen von GM-Belohnungen.
 
-    > Die konfigurierten Belohnungen gelten pro Quest. Jedes Mal, wenn ein Spielleiter einen Quest abschließt, erhält er
-    die unten konfigurierten Belohnungen auf seinen aktiven Charakter.
+    > Die konfigurierten Belohnungen gelten pro Quest. Jedes Mal, wenn ein Spielleiter einen Quest abschließt, erhält er die unten konfigurierten Belohnungen auf seinen aktiven Charakter.
 config-msg-no-rewards = Keine Belohnungen konfiguriert.
 config-label-gm-experience = {"**"}Erfahrung:{"**"} { $xp }
 config-label-gm-items = {"**"}Gegenstände:{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - Das Hinzufügen einer Stückelung erfordert die Angabe eines Namens und eines Werts relativ zur Basiswährung.
     {"```"}Beispiel: Gold erhält zwei Stückelungen: Silber (Wert 0,1) und Kupfer (Wert 0,01).{"```"}
     - Alle Transaktionen mit einer Basiswährung oder ihren Stückelungen werden automatisch umgerechnet.
-    {"```"}Beispiel: Ein Spieler hat 10 Gold und gibt 3 Kupfer aus. Sein neues Guthaben wird automatisch als
-    9 Gold, 9 Silber und 7 Kupfer angezeigt.{"```"}
-    - Währungen, die als Ganzzahl angezeigt werden, zeigen jede Stückelung, während Währungen, die als Dezimal angezeigt werden,
-    nur als Basiswährung angezeigt werden.
+    {"```"}Beispiel: Ein Spieler hat 10 Gold und gibt 3 Kupfer aus. Sein neues Guthaben wird automatisch als 9 Gold, 9 Silber und 7 Kupfer angezeigt.{"```"}
+    - Währungen, die als Ganzzahl angezeigt werden, zeigen jede Stückelung, während Währungen, die als Dezimal angezeigt werden, nur als Basiswährung angezeigt werden.
     {"```"}Beispiel: Der oben genannte Spieler mit aktivierter Dezimalanzeige wird als 9,97 Gold angezeigt.{"```"}
 config-btn-toggle-display-current = Anzeige umschalten (Aktuell: { $type })
 config-msg-no-denominations = Keine Stückelungen konfiguriert.
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}Shop verwalten: { $shopName }{"**"}
 config-label-shop-type = {"**"}Typ:{"**"} { $type }
 config-label-shop-type-text = Textkanal
 config-label-shop-type-forum-thread = Forum-Thread
-config-label-shopkeeper = {"**"}Shopbesitzer:{"**"} { $name }
 config-label-shop-description = {"**"}Beschreibung:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanal:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Shopdetails und Gegenstände über den Assistenten bearbeiten.
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = Keine konfiguriert.
 config-label-rp-experience = {"**"}Erfahrung:{"**"} { $xp }
 config-label-rp-items = {"**"}Gegenstände:{"**"}
 config-label-rp-currency = {"**"}Währung:{"**"}
+
+config-label-rp-notifications = {"**"}Belohnungsbenachrichtigungen:{"**"} { $mode }
+config-desc-rp-notifications = Spieler benachrichtigen, wenn sie Rollenspiel-Belohnungen erhalten, entweder im Kanal, in dem sie verdient wurden, oder in einem eigenen Protokollkanal.
+config-label-rp-notification-channel = {"**"}Benachrichtigungskanal:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Timeout für Nachrichten im Kanal:{"**"} { $seconds } Sekunden
+config-label-rp-notification-timeout-persist = {"**"}Timeout für Nachrichten im Kanal:{"**"} Keins (Nachrichten bleiben erhalten)
+config-msg-rp-notification-channel-none = ⚠️ Nicht konfiguriert. Benachrichtigungen werden erst gesendet, wenn ein Kanal ausgewählt ist.
 
 ## Sprachansicht
 config-title-language = {"**"}Serverkonfiguration - Sprache{"**"}

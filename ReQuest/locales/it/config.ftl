@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Disabilitato (nessuna ricchezza iniziale configu
 # Kit statici
 config-btn-create-new-kit = Crea nuovo kit
 config-btn-delete-kit = Elimina kit
-config-btn-add-currency = Aggiungi valuta
+config-btn-edit-kit-currency = Modifica valuta
 
 # Gioco di ruolo
 config-btn-toggle-rp-rewards = Attiva/Disattiva ricompense GdR
@@ -75,6 +75,7 @@ config-btn-configure-quests = Configura quest
 config-btn-configure-players = Configura giocatori
 config-btn-configure-currency = Configura valuta
 config-btn-configure-rp-rewards = Configura ricompense GdR
+config-btn-rp-notification-timeout = Timeout messaggi
 config-btn-configure-shops = Configura negozi
 config-btn-new-char-setup = Setup nuovo pers.
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = Formato costo non valido nell'opzione: "{ $op
 config-error-cost-amount-invalid = Importo non valido "{ $amount }" per la valuta: "{ $currency }". L'importo deve essere un numero positivo.
 config-error-unknown-currency = Valuta sconosciuta `{ $currency }`. Usa una valuta valida configurata per questo server.
 config-error-item-already-exists = Un oggetto chiamato { $itemName } esiste già in questo negozio.
+config-error-item-not-found-in-stock = L'oggetto in fase di modifica non è più tra le scorte di questo negozio.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Aggiorna negozio tramite JSON
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = es., Kit iniziale guerriero
 config-modal-label-description = Descrizione
 config-modal-placeholder-kit-description = Descrizione opzionale per questo kit
 config-error-kit-name-exists = Un kit statico chiamato "{ $kitName }" esiste già. Scegli un nome diverso.
+config-error-kit-not-found = Il kit in fase di modifica non esiste più.
+config-error-kit-item-not-found = L'oggetto in fase di modifica non è più in questo kit.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Aggiungi/Modifica oggetto del kit
 config-modal-placeholder-kit-item-quantity = Inserisci la quantità di questo oggetto da includere nel kit
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Aggiungi valuta al kit
-config-modal-placeholder-currency-eg = es., Oro
-config-modal-placeholder-amount-eg = es., 100
-config-error-amount-must-be-number = L'importo deve essere un numero.
+config-modal-title-kit-currency = Modifica valuta del kit
+config-modal-placeholder-currency-eg = es., Oro: 100
+config-error-currency-amount-not-payable = Questo importo in { $currencyName } non può essere erogato esattamente. Il taglio più piccolo è { $denomination }.
 config-error-amount-exceeds-maximum = L'importo non può superare { $max }.
 config-error-no-currencies-on-server = Nessuna valuta configurata sul server.
 config-error-currency-not-found-short = Valuta "{ $currency }" non trovata.
-config-error-denomination-not-found = Denominazione "{ $denomination }" non trovata nella configurazione della valuta.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Impostazioni gioco di ruolo
@@ -270,6 +272,10 @@ config-error-min-length-invalid = La lunghezza minima del messaggio deve essere 
 config-error-cooldown-invalid = Il tempo di attesa deve essere un intero non negativo.
 config-error-threshold-invalid = La soglia messaggi deve essere un intero positivo.
 config-error-frequency-invalid = La frequenza deve essere un intero positivo.
+config-modal-title-rp-notification-timeout = Timeout messaggi nel canale
+config-modal-label-rp-notification-timeout = Timeout in secondi (0 = non eliminare mai)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Il timeout dei messaggi deve essere un numero intero da 0 a 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Configura ricompense gioco di ruolo
@@ -348,6 +354,16 @@ config-select-option-scheduled = Programmato
 config-select-desc-scheduled = Le ricompense vengono assegnate una volta entro un periodo di reset specificato.
 config-select-option-accrued = Cumulativo
 config-select-desc-accrued = Le ricompense vengono assegnate ripetutamente in base ai livelli di attività specificati.
+config-select-placeholder-rp-notification-mode = Seleziona modalità di notifica
+config-select-option-rp-notify-disabled = Disabilitato
+config-select-desc-rp-notify-disabled = Le ricompense vengono assegnate senza notifica.
+config-select-option-rp-notify-channel = Nel canale
+config-select-desc-rp-notify-channel = Risponde al messaggio che ha ottenuto la ricompensa.
+config-select-option-rp-notify-log = Canale log
+config-select-desc-rp-notify-log = Pubblica tutte le notifiche delle ricompense in un unico canale.
+config-select-option-rp-notify-both = Entrambi
+config-select-desc-rp-notify-both = Risponde nel canale e pubblica nel canale log.
+config-select-placeholder-rp-notification-channel = Seleziona canale log notifiche
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Seleziona periodo di reset
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}Ricompense gioco di ruolo{"**"}
 config-wizard-rp-status = - Stato: { $status }
 config-wizard-rp-mode = - Modalità: { $mode }
 config-wizard-rp-channels = - Canali monitorati: { $count }
+config-wizard-rp-notifications = - Notifiche ricompense: { $mode }
+config-wizard-rp-notify-channel = - Canale notifiche: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ I giocatori non vengono avvisati quando ottengono ricompense gioco di ruolo.
+config-wizard-rp-notify-no-channel = - ⚠️ È selezionata la modalità Canale log, ma non è configurato alcun canale notifiche.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Canale notifiche non trovato/eliminato dal server
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } non può pubblicare notifiche in: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Valute di ricompensa non trovate nella configurazione delle valute (le ricompense non verranno assegnate): { $currencies }
 config-wizard-shops = {"**"}Negozi{"**"}
 config-wizard-shops-count = - Negozi configurati: { $count }
 config-wizard-shops-more = - ...e altri { $count }
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = Nessun ruolo GM configurato.
 config-title-channels = {"**"}Configurazione server - Canali{"**"}
 
 config-label-quest-board = {"**"}Bacheca quest:{"**"} { $channel }
-config-desc-quest-board = Il canale dove verranno pubblicati le quest nuove/attive.
+config-desc-quest-board = I canali dove verranno pubblicate le quest nuove/attive. Se ne scegli più di uno, i GM selezionano una bacheca per ogni quest.
 config-label-quest-board-default = {"**"}Bacheca quest:{"**"} Non configurato
 
 config-label-player-board = {"**"}Bacheca giocatori:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Aggiungi/Modifica ricompense{"**"}
     Apre una modale di input per aggiungere, modificare o rimuovere le ricompense GM.
 
-    > Le ricompense configurate sono su base per-quest. Ogni volta che un Game Master completa una quest, riceverà
-    le ricompense configurate qui sotto sul proprio personaggio attivo.
+    > Le ricompense configurate sono su base per-quest. Ogni volta che un Game Master completa una quest, riceverà le ricompense configurate qui sotto sul proprio personaggio attivo.
 config-msg-no-rewards = Nessuna ricompensa configurata.
 config-label-gm-experience = {"**"}Esperienza:{"**"} { $xp }
 config-label-gm-items = {"**"}Oggetti:{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - Aggiungere una denominazione richiede di specificare un nome e un valore relativo alla valuta base.
     {"```"}Esempio: All'oro vengono assegnate due denominazioni: argento (valore 0.1) e rame (valore 0.01).{"```"}
     - Qualsiasi transazione che coinvolga una valuta base o le sue denominazioni le convertirà automaticamente.
-    {"```"}Esempio: Un giocatore ha 10 oro e spende 3 rame. Il suo nuovo saldo mostrerà automaticamente
-    9 oro, 9 argento e 7 rame.{"```"}
-    - Le valute visualizzate come intero mostreranno ogni denominazione, mentre le valute visualizzate come decimale
-    mostreranno solo la valuta base.
+    {"```"}Esempio: Un giocatore ha 10 oro e spende 3 rame. Il suo nuovo saldo mostrerà automaticamente 9 oro, 9 argento e 7 rame.{"```"}
+    - Le valute visualizzate come intero mostreranno ogni denominazione, mentre le valute visualizzate come decimale mostreranno solo la valuta base.
     {"```"}Esempio: Il giocatore sopra con visualizzazione decimale attiva mostrerà 9.97 oro.{"```"}
 config-btn-toggle-display-current = Cambia visualizzazione (Attuale: { $type })
 config-msg-no-denominations = Nessuna denominazione configurata.
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}Gestisci negozio: { $shopName }{"**"}
 config-label-shop-type = {"**"}Tipo:{"**"} { $type }
 config-label-shop-type-text = Canale di testo
 config-label-shop-type-forum-thread = Thread del forum
-config-label-shopkeeper = {"**"}Negoziante:{"**"} { $name }
 config-label-shop-description = {"**"}Descrizione:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Canale:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Modifica dettagli e oggetti del negozio tramite procedura guidata.
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = Nessuna configurata.
 config-label-rp-experience = {"**"}Esperienza:{"**"} { $xp }
 config-label-rp-items = {"**"}Oggetti:{"**"}
 config-label-rp-currency = {"**"}Valuta:{"**"}
+
+config-label-rp-notifications = {"**"}Notifiche ricompense:{"**"} { $mode }
+config-desc-rp-notifications = Avvisa i giocatori quando ottengono ricompense gioco di ruolo, nel canale in cui sono state ottenute o in un canale log dedicato.
+config-label-rp-notification-channel = {"**"}Canale notifiche:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Timeout messaggi nel canale:{"**"} { $seconds } secondi
+config-label-rp-notification-timeout-persist = {"**"}Timeout messaggi nel canale:{"**"} Nessuno (i messaggi vengono mantenuti)
+config-msg-rp-notification-channel-none = ⚠️ Non configurato. Le notifiche non verranno inviate finché non viene selezionato un canale.
 
 ## Vista lingua
 config-title-language = {"**"}Configurazione server - Lingua{"**"}

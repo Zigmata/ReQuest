@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (Kimlik: `{ $postId }`)
 player-embed-field-author = Yazar
 player-embed-footer-post-id = Gönderi ID: { $postId }
 player-error-board-channel-not-found = Oyuncu Panosu kanalı bulunamadı.
+player-error-board-post-not-found = Bu Oyuncu Panosu gönderisi artık mevcut değil.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}{ $characterName } için Envanter Kurulumu{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = Eşya
 player-embed-field-quantity = Miktar
 player-embed-footer-transaction-id = İşlem ID: { $transactionId }
 
+player-rp-reward-title = {"**"}Rol Yapma Ödülleri{"**"}
+player-rp-reward-recipient = { $userMention } kullanıcısının karakteri {"**"}{ $characterName }{"**"} şunları aldı:
+player-rp-reward-experience = {"**"}Deneyim:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Eşyalar{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Para Birimi:{"**"}
+player-rp-reward-next-reset = -# Sonraki ödül { $time } tarihinde kullanılabilir ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Takas yapmaya çalıştığınız oyuncunun hiç karakteri yok!
 player-error-trade-no-active = Takas yapmaya çalıştığınız oyuncunun bu sunucuda aktif bir karakteri yok!
+player-error-trade-self = Kendinizle takas yapamazsınız.
 
 # Spend currency embed
 player-embed-title-spend = Oyuncu İşlem Raporu
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = Envanter Başvurusu Gönderildi
 player-embed-desc-submission-sent =
     {"**"}{ $characterName }{"**"} için başvurunuz GM ekibine onay için gönderildi!
     İncelendikten sonra bilgilendirileceksiniz.
-    [Başvuru Konusunu Görüntüle]({ $threadUrl })
+    {"["}Başvuru Konusunu Görüntüle]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Başlangıç Envanteri Uygulandı

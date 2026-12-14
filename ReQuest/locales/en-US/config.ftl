@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Disabled (No Starting Wealth Configured)
 # Static kits
 config-btn-create-new-kit = Create New Kit
 config-btn-delete-kit = Delete Kit
-config-btn-add-currency = Add Currency
+config-btn-edit-kit-currency = Edit Currency
 
 # Roleplay
 config-btn-toggle-rp-rewards = Toggle RP Rewards
@@ -75,6 +75,7 @@ config-btn-configure-quests = Configure Quests
 config-btn-configure-players = Configure Players
 config-btn-configure-currency = Configure Currency
 config-btn-configure-rp-rewards = Configure RP Rewards
+config-btn-rp-notification-timeout = Message Timeout
 config-btn-configure-shops = Configure Shops
 config-btn-new-char-setup = New Char Setup
 
@@ -212,6 +213,7 @@ config-error-cost-format-invalid = Invalid cost format in option: "{ $option }".
 config-error-cost-amount-invalid = Invalid amount "{ $amount }" for currency: "{ $currency }". Amount must be a positive number.
 config-error-unknown-currency = Unknown currency `{ $currency }`. Please use a valid currency configured for this server.
 config-error-item-already-exists = An item named { $itemName } already exists in this shop.
+config-error-item-not-found-in-stock = The item being edited is no longer in this shop's stock.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Update Shop via JSON
@@ -247,20 +249,20 @@ config-modal-placeholder-kit-name = e.g., Warrior Starter Kit
 config-modal-label-description = Description
 config-modal-placeholder-kit-description = Optional description for this kit
 config-error-kit-name-exists = A static kit named "{ $kitName }" already exists. Please choose a different name.
+config-error-kit-not-found = The kit being edited no longer exists.
+config-error-kit-item-not-found = The item being edited is no longer in this kit.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Add/Edit Kit Item
 config-modal-placeholder-kit-item-quantity = Enter the quantity of this item to be included in the kit
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Add Kit Currency
-config-modal-placeholder-currency-eg = e.g., Gold
-config-modal-placeholder-amount-eg = e.g., 100
-config-error-amount-must-be-number = Amount must be a number.
+config-modal-title-kit-currency = Edit Kit Currency
+config-modal-placeholder-currency-eg = e.g., Gold: 100
+config-error-currency-amount-not-payable = This amount of { $currencyName } cannot be paid out exactly. Its smallest denomination is { $denomination }.
 config-error-amount-exceeds-maximum = Amount cannot exceed { $max }.
 config-error-no-currencies-on-server = No currencies configured on server.
 config-error-currency-not-found-short = Currency "{ $currency }" not found.
-config-error-denomination-not-found = Denomination "{ $denomination }" not found in currency configuration.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Roleplay Settings
@@ -276,6 +278,10 @@ config-error-min-length-invalid = Minimum Message Length must be a non-negative 
 config-error-cooldown-invalid = Cooldown must be a non-negative integer.
 config-error-threshold-invalid = Message Threshold must be a positive integer.
 config-error-frequency-invalid = Frequency must be a positive integer.
+config-modal-title-rp-notification-timeout = In-Channel Message Timeout
+config-modal-label-rp-notification-timeout = Timeout in seconds (0 = never delete)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Message timeout must be a whole number from 0 to 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Configure Roleplay Rewards
@@ -354,6 +360,16 @@ config-select-option-scheduled = Scheduled
 config-select-desc-scheduled = Rewards are granted once within a specified reset period.
 config-select-option-accrued = Accrued
 config-select-desc-accrued = Rewards are repeatedly granted based on specified activity levels.
+config-select-placeholder-rp-notification-mode = Select Notification Mode
+config-select-option-rp-notify-disabled = Disabled
+config-select-desc-rp-notify-disabled = Rewards are issued silently.
+config-select-option-rp-notify-channel = In-Channel
+config-select-desc-rp-notify-channel = Reply to the message that earned the reward.
+config-select-option-rp-notify-log = Log Channel
+config-select-desc-rp-notify-log = Post all reward notifications to a single channel.
+config-select-option-rp-notify-both = Both
+config-select-desc-rp-notify-both = Reply in the channel and post to the log channel.
+config-select-placeholder-rp-notification-channel = Select Notification Log Channel
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Select Reset Period
@@ -524,6 +540,13 @@ config-wizard-rp-rewards = {"**"}Roleplay Rewards{"**"}
 config-wizard-rp-status = - Status: { $status }
 config-wizard-rp-mode = - Mode: { $mode }
 config-wizard-rp-channels = - Monitored Channels: { $count }
+config-wizard-rp-notifications = - Reward Notifications: { $mode }
+config-wizard-rp-notify-channel = - Notification Channel: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Players are not notified when they earn roleplay rewards.
+config-wizard-rp-notify-no-channel = - ⚠️ Log Channel mode is selected, but no notification channel is configured.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Notification Channel Not Found/Deleted from Server
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } cannot post notifications in: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Reward currencies not found in the currency config (rewards will not be granted): { $currencies }
 config-wizard-shops = {"**"}Shops{"**"}
 config-wizard-shops-count = - Configured Shops: { $count }
 config-wizard-shops-more = - ...and { $count } more
@@ -584,7 +607,7 @@ config-msg-no-gm-roles = No GM roles configured.
 config-title-channels = {"**"}Server Configuration - Channels{"**"}
 
 config-label-quest-board = {"**"}Quest Board:{"**"} { $channel }
-config-desc-quest-board = The channel where new/active quests will be posted.
+config-desc-quest-board = The channels where new/active quests will be posted. If you choose more than one, GMs select a quest board for each quest.
 config-label-quest-board-default = {"**"}Quest Board:{"**"} Not Configured
 
 config-label-player-board = {"**"}Player Board:{"**"} { $channel }
@@ -627,8 +650,7 @@ config-desc-gm-rewards-detail =
     {"**"}Add/Modify Rewards{"**"}
     Opens an input modal to add, modify, or remove GM rewards.
 
-    > Rewards configured are on a per-quest basis. Every time a Game Master completes a quest, they will
-    receive the rewards configured below on their active character.
+    > Rewards configured are on a per-quest basis. Every time a Game Master completes a quest, they will receive the rewards configured below on their active character.
 config-msg-no-rewards = No rewards configured.
 config-label-gm-experience = {"**"}Experience:{"**"} { $xp }
 config-label-gm-items = {"**"}Items:{"**"}
@@ -709,10 +731,8 @@ config-desc-currency-info =
     - Adding a denomination requires specifying a name and a value relative to the base currency.
     {"```"}Example: Gold is given two denominations: silver (value of 0.1), and copper (value of 0.01).{"```"}
     - Any transactions involving a base currency or its denominations will automatically convert them.
-    {"```"}Example: A player has 10 gold and spends 3 copper. Their new balance will automatically display
-    9 gold, 9 silver, and 7 copper.{"```"}
-    - Currencies displayed as an integer will show each denomination, while currencies displayed as a double
-    will show only as the base currency.
+    {"```"}Example: A player has 10 gold and spends 3 copper. Their new balance will automatically display 9 gold, 9 silver, and 7 copper.{"```"}
+    - Currencies displayed as an integer will show each denomination, while currencies displayed as a double will show only as the base currency.
     {"```"}Example: The player above with double display enabled will show as 9.97 gold.{"```"}
 config-btn-toggle-display-current = Toggle Display (Current: { $type })
 config-msg-no-denominations = No denominations configured.
@@ -757,7 +777,6 @@ config-title-manage-shop = {"**"}Manage Shop: { $shopName }{"**"}
 config-label-shop-type = {"**"}Type:{"**"} { $type }
 config-label-shop-type-text = Text Channel
 config-label-shop-type-forum-thread = Forum Thread
-config-label-shopkeeper = {"**"}Shopkeeper:{"**"} { $name }
 config-label-shop-description = {"**"}Description:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Channel:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Edit Shop details and items via Wizard.
@@ -816,6 +835,13 @@ config-msg-rp-no-rewards = None configured.
 config-label-rp-experience = {"**"}Experience:{"**"} { $xp }
 config-label-rp-items = {"**"}Items:{"**"}
 config-label-rp-currency = {"**"}Currency:{"**"}
+
+config-label-rp-notifications = {"**"}Reward Notifications:{"**"} { $mode }
+config-desc-rp-notifications = Notify players when they earn roleplay rewards, either in the channel where they were earned or in a dedicated log channel.
+config-label-rp-notification-channel = {"**"}Notification Channel:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}In-Channel Message Timeout:{"**"} { $seconds } seconds
+config-label-rp-notification-timeout-persist = {"**"}In-Channel Message Timeout:{"**"} None (messages are kept)
+config-msg-rp-notification-channel-none = ⚠️ Not configured. Notifications will not be sent until a channel is selected.
 
 ## Language View
 config-title-language = {"**"}Server Configuration - Language{"**"}

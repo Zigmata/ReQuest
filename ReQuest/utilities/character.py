@@ -1,9 +1,10 @@
 from titlecase import titlecase
 
 from ReQuest.utilities.constants import CharacterFields, CommonFields, DatabaseCollections
-from ReQuest.utilities.containers import get_total_item_quantity, get_item_locations
+from ReQuest.utilities.containers import get_total_item_quantity, get_item_locations, merge_item_names
 from ReQuest.utilities.currency import (
-    find_currency_or_denomination, get_denomination_map, normalize_currency_keys, check_sufficient_funds
+    currency_key, find_currency_or_denomination, get_base_currency_info, get_denomination_map, make_change,
+    normalize_currency_keys, check_sufficient_funds
 )
 from ReQuest.utilities.db_cache import get_cached_data, update_cached_data
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
@@ -16,14 +17,20 @@ __all__ = [
     'batch_update_character',
     'apply_item_change_local',
     'apply_currency_change_local',
+    'build_starting_currency',
     'find_member_and_character_id_in_lists',
 ]
 
 
 async def trade_currency(interaction, currency_name, amount, sending_member_id, receiving_member_id,
                          guild_id, session=None):
+    if sending_member_id == receiving_member_id:
+        raise UserFeedbackError('You cannot trade with yourself.', message_id='player-error-trade-self')
+    if not amount > 0:
+        raise UserFeedbackError('Please enter a valid positive number.',
+                                message_id='player-error-enter-valid-number')
+
     bot = interaction.client
-    currency_name = currency_name.lower()
     sender_data = await get_cached_data(
         bot=bot,
         mongo_database=bot.mdb,
@@ -75,6 +82,12 @@ async def trade_currency(interaction, currency_name, amount, sending_member_id, 
 
 async def trade_item(bot, item_name, quantity, sending_member_id, receiving_member_id, guild_id,
                      session=None):
+    if sending_member_id == receiving_member_id:
+        raise UserFeedbackError('You cannot trade with yourself.', message_id='player-error-trade-self')
+    if not quantity > 0:
+        raise UserFeedbackError('Please enter a valid positive number.',
+                                message_id='player-error-enter-valid-number')
+
     normalized_item_name = item_name.lower()
 
     sender_data = await get_cached_data(
@@ -235,7 +248,7 @@ async def update_character_inventory(interaction, player_id: int, character_id: 
             for denom, value in denomination_map.items():
                 total_in_lowest_denom += character_currency.get(denom, 0) * (value / min_value)
 
-            change_value_in_lowest = quantity * (denomination_map[item_name.lower()] / min_value)
+            change_value_in_lowest = quantity * (denomination_map[currency_key(item_name)] / min_value)
 
             total_in_lowest_denom += change_value_in_lowest
 
@@ -247,13 +260,8 @@ async def update_character_inventory(interaction, player_id: int, character_id: 
             if total_in_lowest_denom < 0:
                 total_in_lowest_denom = 0
 
-            new_character_currency = {}
-            for denom, value in sorted(denomination_map.items(), key=lambda x: -x[1]):
-                denom_value_in_lowest = value / min_value
-                if total_in_lowest_denom + tolerance >= denom_value_in_lowest:
-                    qty = int(total_in_lowest_denom // denom_value_in_lowest)
-                    new_character_currency[denom] = qty
-                    total_in_lowest_denom %= denom_value_in_lowest
+            _, _, is_double = get_base_currency_info(currency_query, normalized_item_name)
+            new_character_currency = make_change(total_in_lowest_denom, denomination_map, is_double)
 
             final_wallet = normalize_currency_keys(
                 character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.CURRENCY, {})
@@ -280,9 +288,8 @@ async def update_character_inventory(interaction, player_id: int, character_id: 
             )
             return character_currency_db
         else:
-            character_inventory = normalize_currency_keys(
-                character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.INVENTORY, {})
-            )
+            stored_inventory = character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.INVENTORY, {})
+            character_inventory = {k.lower(): v for k, v in merge_item_names(stored_inventory).items()}
             found_key = normalized_item_name
 
             if found_key in character_inventory:
@@ -419,7 +426,8 @@ def apply_item_change_local(character_data: dict, item_name: str, quantity: int)
 
     :return: The updated character data dictionary
     """
-    inventory = normalize_currency_keys(character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.INVENTORY, {}))
+    stored_inventory = character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.INVENTORY, {})
+    inventory = {k.lower(): v for k, v in merge_item_names(stored_inventory).items()}
     item_name_lower = item_name.lower()
 
     found_key = item_name_lower
@@ -475,7 +483,7 @@ def apply_currency_change_local(character_data: dict, currency_config: dict, ite
     for denom, value in denomination_map.items():
         total_in_lowest_denom += character_currency.get(denom, 0) * (value / min_value)
 
-    change_value_in_lowest = quantity * (denomination_map[item_name.lower()] / min_value)
+    change_value_in_lowest = quantity * (denomination_map[currency_key(item_name)] / min_value)
 
     total_in_lowest_denom += change_value_in_lowest
 
@@ -486,13 +494,8 @@ def apply_currency_change_local(character_data: dict, currency_config: dict, ite
     if total_in_lowest_denom < 0:
         total_in_lowest_denom = 0.0
 
-    new_character_currency = {}
-    for denom, value in sorted(denomination_map.items(), key=lambda x: -x[1]):
-        denom_value_in_lowest = value / min_value
-        if total_in_lowest_denom + tolerance >= denom_value_in_lowest:
-            qty = int(total_in_lowest_denom // denom_value_in_lowest)
-            new_character_currency[denom] = qty
-            total_in_lowest_denom %= denom_value_in_lowest
+    _, _, is_double = get_base_currency_info(currency_config, normalized_item_name)
+    new_character_currency = make_change(total_in_lowest_denom, denomination_map, is_double)
 
     final_wallet = normalize_currency_keys(
         character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.CURRENCY, {})
@@ -507,6 +510,28 @@ def apply_currency_change_local(character_data: dict, currency_config: dict, ite
         titlecase(k): v for k, v in final_wallet.items() if v > 0
     }
     return character_data
+
+
+def build_starting_currency(currency: dict, currency_config: dict | None) -> dict:
+    """
+    Builds a new character's currency dict, making change into the server's configured denominations.
+    Currencies missing from the server's config are carried over with their amounts unchanged.
+
+    :param currency: A dict mapping currency or denomination names to their starting amounts
+    :param currency_config: The server's currency config dict, or None if not configured
+
+    :return: A dict mapping currency and denomination names to their quantities
+    """
+    character_data = {CharacterFields.ATTRIBUTES: {CharacterFields.CURRENCY: {}}}
+    unconfigured = {}
+    for name, amount in currency.items():
+        found_name, _ = find_currency_or_denomination(currency_config, name)
+        if found_name:
+            character_data = apply_currency_change_local(character_data, currency_config, name, amount)
+        else:
+            unconfigured[titlecase(name)] = amount
+
+    return {**unconfigured, **character_data[CharacterFields.ATTRIBUTES][CharacterFields.CURRENCY]}
 
 
 def find_member_and_character_id_in_lists(lists, selected_member_id):

@@ -20,19 +20,24 @@ from titlecase import titlecase
 from ReQuest.ui.common import modals as common_modals, views as common_views
 from ReQuest.ui.common.views import LocaleLayoutView
 from ReQuest.ui.common.buttons import MenuViewButton, BackButton
-from ReQuest.ui.common.enums import QuestRoleMode, ShopChannelType, RestockMode, ScheduleType, RoleplayMode
+from ReQuest.ui.common.enums import (
+    InventoryType, QuestRoleMode, ShopChannelType, RestockMode, ScheduleType, RoleplayMode,
+    RoleplayNotificationMode
+)
 from ReQuest.ui.config import buttons, selects
 from ReQuest.ui.config.buttons import AddShopJSONButton
 from ReQuest.utilities.constants import (
     ConfigFields, CurrencyFields, ShopFields, RestockFields, RoleplayFields, CommonFields,
-    DatabaseCollections, DiscordLimits, DisplayLimits, MAX_QUEST_ROLES_PER_GM
+    DatabaseCollections, DiscordLimits, DisplayLimits, MAX_QUEST_ROLES_PER_GM,
+    RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS
 )
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE
 from ReQuest.utilities.currency import (
-    format_complex_cost, format_price_string, format_consolidated_totals, consolidate_currency_totals
+    format_complex_cost, format_price_string, format_consolidated_totals, consolidate_currency_totals,
+    find_currency_or_denomination, split_base_amount
 )
 from ReQuest.utilities.db_cache import get_cached_data, encode_mongo_key, decode_mongo_key, get_xp_config
-from ReQuest.utilities.discord_utils import strip_id, escape_markdown, truncate_text
+from ReQuest.utilities.discord_utils import strip_id, escape_markdown, get_guild_channel, truncate_text
 from ReQuest.utilities.exceptions import log_exception
 from ReQuest.utilities.shop import get_shop_stock
 
@@ -506,7 +511,7 @@ class ConfigWizardView(LocaleLayoutView):
         )
         button.disabled = not has_warnings
 
-        return '\n'.join(report_lines), button
+        return truncate_text('\n'.join(report_lines), 3500), button
 
     def _has_escalations(self, role, default_role):
         locale = self.locale
@@ -720,9 +725,97 @@ class ConfigWizardView(LocaleLayoutView):
             'sections': components
         }
 
+    def _format_rp_notification_report(self, guild, roleplay_config) -> List[str]:
+        """
+        Returns the rp reward notification mode, and any relevant warnings.
+        """
+        locale = self.locale
+        config = roleplay_config or {}
+        mode = config.get(RoleplayFields.NOTIFICATION_MODE, RoleplayNotificationMode.DISABLED.value)
+        if mode not in selects.RP_NOTIFICATION_MODE_LABELS:
+            mode = RoleplayNotificationMode.DISABLED.value
+
+        report_lines = [
+            t(locale, 'config-wizard-rp-notifications', mode=t(locale, selects.RP_NOTIFICATION_MODE_LABELS[mode]))
+        ]
+
+        if not config.get(RoleplayFields.ENABLED, False) or guild is None:
+            return report_lines
+
+        bot_member = guild.me
+
+        if mode == RoleplayNotificationMode.DISABLED.value:
+            report_lines.append(t(locale, 'config-wizard-rp-notify-disabled-hint'))
+            return report_lines
+
+        if mode in (RoleplayNotificationMode.LOG.value, RoleplayNotificationMode.BOTH.value):
+            channel_id = config.get(RoleplayFields.NOTIFICATION_CHANNEL)
+            channel = get_guild_channel(guild, channel_id)
+            if not channel_id:
+                report_lines.append(t(locale, 'config-wizard-rp-notify-no-channel'))
+            elif not channel:
+                report_lines.append(t(locale, 'config-wizard-rp-notify-channel-not-found'))
+            else:
+                report_lines.append(t(locale, 'config-wizard-rp-notify-channel', channelMention=channel.mention))
+                if bot_member:
+                    permissions = channel.permissions_for(bot_member)
+                    if not permissions.view_channel:
+                        report_lines.append(t(locale, 'config-wizard-bot-cannot-view', botMention=bot_member.mention))
+                    if not permissions.send_messages:
+                        report_lines.append(t(locale, 'config-wizard-bot-cannot-send', botMention=bot_member.mention))
+
+        if bot_member and mode in (RoleplayNotificationMode.CHANNEL.value, RoleplayNotificationMode.BOTH.value):
+            blocked_channels = []
+            for channel_id in config.get(RoleplayFields.CHANNELS, []):
+                channel = get_guild_channel(guild, channel_id)
+                if not channel:
+                    continue
+                permissions = channel.permissions_for(bot_member)
+                if channel.type == discord.ChannelType.forum:
+                    can_send = permissions.send_messages_in_threads
+                else:
+                    can_send = permissions.send_messages
+                if not (permissions.view_channel and can_send):
+                    blocked_channels.append(channel.mention)
+
+            if blocked_channels:
+                channel_list = ', '.join(blocked_channels[:3])
+                if len(blocked_channels) > 3:
+                    channel_list += t(
+                        locale, 'config-wizard-escalation-more', count=str(len(blocked_channels) - 3)
+                    )
+                report_lines.append(t(
+                    locale, 'config-wizard-rp-notify-blocked-channels',
+                    botMention=bot_member.mention, channels=channel_list
+                ))
+
+        return report_lines
+
+    def _format_rp_currency_reward_report(self, roleplay_config, currency_config) -> List[str]:
+        """
+        Returns a warning listing rp currency rewards that do not match any configured currency or denomination.
+        """
+        config = roleplay_config or {}
+        if not config.get(RoleplayFields.ENABLED, False):
+            return []
+
+        reward_currency = config.get(RoleplayFields.REWARDS, {}).get(RoleplayFields.CURRENCY, {})
+        invalid_names = [
+            escape_markdown(titlecase(name)) for name in reward_currency
+            if find_currency_or_denomination(currency_config, name)[0] is None
+        ]
+        if not invalid_names:
+            return []
+
+        locale = self.locale
+        currency_list = ', '.join(invalid_names[:3])
+        if len(invalid_names) > 3:
+            currency_list += t(locale, 'config-wizard-escalation-more', count=str(len(invalid_names) - 3))
+        return [t(locale, 'config-wizard-rp-invalid-currency', currencies=currency_list)]
+
     def validate_dashboard_settings(self, wait_list_query, quest_summary_query, gm_rewards_query,
                                     player_xp_query, currency_config, roleplay_config,
-                                    shops_config, inventory_config, new_char_shop, static_kits):
+                                    shops_config, inventory_config, new_char_shop, static_kits, guild=None):
         locale = self.locale
         xp_enabled = player_xp_query.get(ConfigFields.PLAYER_EXPERIENCE, False) if player_xp_query else False
 
@@ -769,6 +862,8 @@ class ConfigWizardView(LocaleLayoutView):
             t(locale, 'config-wizard-rp-mode', mode=rp_mode.capitalize()),
             t(locale, 'config-wizard-rp-channels', count=str(len(rp_channels)))
         ]
+        roleplay_section_content.extend(self._format_rp_notification_report(guild, roleplay_config))
+        roleplay_section_content.extend(self._format_rp_currency_reward_report(roleplay_config, currency_config))
         components.append({
             'content': '\n'.join(roleplay_section_content),
             'shortcut_button': MenuViewButton(
@@ -812,7 +907,7 @@ class ConfigWizardView(LocaleLayoutView):
 
         inv_type = inventory_config.get(ConfigFields.INVENTORY_TYPE, 'none') if inventory_config else 'none'
         shop_items = new_char_shop.get(ShopFields.SHOP_STOCK, []) if new_char_shop else []
-        kits = static_kits.get('kits', []) if static_kits else []
+        kits = static_kits.get(ConfigFields.KITS, []) if static_kits else []
         new_char_section_content = [
             t(locale, 'config-wizard-new-char-setup'),
             t(locale, 'config-wizard-inventory-type', type=inv_type.capitalize()),
@@ -876,12 +971,14 @@ class ConfigWizardView(LocaleLayoutView):
                 collection_name=DatabaseCollections.QUEST_CHANNEL,
                 query={CommonFields.ID: guild.id}
             )
-            channels.append(
-                {
-                    'name': t(locale, 'config-wizard-channel-quest-board'),
-                    'mention': quest_channel_query[ConfigFields.QUEST_CHANNEL] if quest_channel_query else None,
-                    'required': True}
-            )
+            quest_channel_ids = (quest_channel_query or {}).get(ConfigFields.QUEST_CHANNELS) or []
+            for mention in [f'<#{channel_id}>' for channel_id in quest_channel_ids] or [None]:
+                channels.append(
+                    {
+                        'name': t(locale, 'config-wizard-channel-quest-board'),
+                        'mention': mention,
+                        'required': True}
+                )
 
             player_channel_query = await get_cached_data(
                 bot=bot,
@@ -1057,7 +1154,8 @@ class ConfigWizardView(LocaleLayoutView):
 
             dashboard_data = self.validate_dashboard_settings(
                 wait_list_query, quest_summary_query, gm_rewards_query, player_xp_query, currency_config_query,
-                roleplay_config_query, shops_query, inventory_config_query, new_char_shop_query, static_kits_query
+                roleplay_config_query, shops_query, inventory_config_query, new_char_shop_query, static_kits_query,
+                guild=guild
             )
 
             quest_page_data = self.validate_quest_settings(
@@ -1360,11 +1458,7 @@ class ConfigChannelsView(LocaleLayoutView):
             t(locale, 'config-label-shop-log-default') + '\n' +
             t(locale, 'config-desc-shop-log')
         )
-        self.quest_channel_select = selects.SingleChannelConfigSelect(
-            calling_view=self,
-            config_type=ConfigFields.QUEST_CHANNEL,
-            config_name='Quest Board'
-        )
+        self.quest_channel_select = selects.QuestChannelsSelect(self)
         self.player_board_channel_select = selects.SingleChannelConfigSelect(
             calling_view=self,
             config_type=ConfigFields.PLAYER_BOARD_CHANNEL,
@@ -1402,7 +1496,7 @@ class ConfigChannelsView(LocaleLayoutView):
         container.add_item(header_section)
         container.add_item(Separator())
 
-        quest_board_section = Section(accessory=buttons.ClearChannelButton(self, ConfigFields.QUEST_CHANNEL))
+        quest_board_section = Section(accessory=buttons.ClearChannelButton(self, DatabaseCollections.QUEST_CHANNEL))
         quest_board_section.add_item(self.quest_board_info)
         container.add_item(quest_board_section)
         quest_board_select_row = ActionRow(self.quest_channel_select)
@@ -1466,7 +1560,11 @@ class ConfigChannelsView(LocaleLayoutView):
                 collection_name=DatabaseCollections.QUEST_CHANNEL,
                 query={CommonFields.ID: guild.id}
             )
-            quest_board = quest_board_query.get(ConfigFields.QUEST_CHANNEL) if quest_board_query else None
+            quest_board_ids = (quest_board_query or {}).get(ConfigFields.QUEST_CHANNELS) or []
+            self.quest_channel_select.default_values = [
+                discord.SelectDefaultValue(id=channel_id, type=discord.SelectDefaultValueType.channel)
+                for channel_id in quest_board_ids if guild.get_channel(channel_id)
+            ]
 
             quest_archive_query = await get_cached_data(
                 bot=bot,
@@ -1504,7 +1602,8 @@ class ConfigChannelsView(LocaleLayoutView):
             shop_log = shop_log_query.get(ConfigFields.SHOP_LOG_CHANNEL) if shop_log_query else None
 
             self.quest_board_info.content = (
-                t(locale, 'config-label-quest-board', channel=str(quest_board)) + '\n' +
+                (t(locale, 'config-label-quest-board', channel=', '.join(f'<#{i}>' for i in quest_board_ids))
+                 if quest_board_ids else t(locale, 'config-label-quest-board-default')) + '\n' +
                 t(locale, 'config-desc-quest-board')
             )
             self.player_board_info.content = (
@@ -2159,6 +2258,7 @@ class ConfigNewCharacterView(LocaleLayoutView):
         )
         self.approval_queue_clear_button = buttons.ClearChannelButton(self, ConfigFields.APPROVAL_QUEUE_CHANNEL)
 
+        self.inventory_type = InventoryType.DISABLED.value
         self.new_character_wealth = None
         self.currency_config = {}
         self.new_character_shop_button = MenuViewButton(
@@ -2185,13 +2285,13 @@ class ConfigNewCharacterView(LocaleLayoutView):
         container.add_item(ActionRow(self.inventory_type_select))
         container.add_item(Separator())
 
-        new_character_wealth_row = ActionRow()
-        new_character_wealth_row.add_item(self.new_character_shop_button)
-        new_character_wealth_row.add_item(self.new_character_wealth_button)
-        new_character_wealth_row.add_item(self.static_kits_button)
-        container.add_item(new_character_wealth_row)
-        container.add_item(self.new_character_wealth_info)
-        container.add_item(Separator())
+        if self.inventory_type in (InventoryType.SELECTION.value, InventoryType.PURCHASE.value):
+            container.add_item(ActionRow(self.new_character_shop_button, self.new_character_wealth_button))
+            container.add_item(self.new_character_wealth_info)
+            container.add_item(Separator())
+        elif self.inventory_type == InventoryType.STATIC.value:
+            container.add_item(ActionRow(self.static_kits_button))
+            container.add_item(Separator())
 
         approval_section = Section(accessory=self.approval_queue_clear_button)
         approval_section.add_item(self.approval_queue_info)
@@ -2218,6 +2318,7 @@ class ConfigNewCharacterView(LocaleLayoutView):
                 inventory_config.get(ConfigFields.NEW_CHARACTER_WEALTH, None)
                 if inventory_config else None
             )
+            self.inventory_type = inventory_type
             self.new_character_wealth = new_character_wealth
 
             type_description = {
@@ -2249,7 +2350,6 @@ class ConfigNewCharacterView(LocaleLayoutView):
             self.new_character_wealth_button.label = t(
                 locale, 'config-btn-configure-new-character-wealth'
             )[:DiscordLimits.BUTTON_LABEL]
-            self.static_kits_button.disabled = True
 
             if inventory_type == 'selection':
                 self.new_character_shop_button.disabled = False
@@ -2276,9 +2376,6 @@ class ConfigNewCharacterView(LocaleLayoutView):
                         )[:DiscordLimits.BUTTON_LABEL]
                     else:
                         self.new_character_shop_button.disabled = False
-
-            if inventory_type == 'static':
-                self.static_kits_button.disabled = False
 
             if new_character_wealth:
                 amount = new_character_wealth.get(CommonFields.AMOUNT, 0)
@@ -2508,7 +2605,7 @@ class ConfigStaticKitsView(LocaleLayoutView):
                 collection_name=DatabaseCollections.STATIC_KITS,
                 query={CommonFields.ID: guild.id}
             )
-            self.kits = query.get('kits', {}) if query else {}
+            self.kits = query.get(ConfigFields.KITS, {}) if query else {}
 
             self.sorted_kits = sorted(self.kits.items(), key=lambda x: x[1].get(CommonFields.NAME, '').lower())
 
@@ -2561,7 +2658,7 @@ class ConfigStaticKitsView(LocaleLayoutView):
                     info_text += f"\n*{description}*"
 
                 items = kit_data.get(CommonFields.ITEMS, [])
-                currency = kit_data.get('currency', {})
+                currency = {decode_mongo_key(k): v for k, v in kit_data.get('currency', {}).items()}
                 contents = []
 
                 for item in items[:3]:
@@ -2695,7 +2792,7 @@ class EditStaticKitView(LocaleLayoutView):
         container.add_item(Separator())
 
         kit_actions = ActionRow()
-        kit_actions.add_item(buttons.AddKitCurrencyButton(self))
+        kit_actions.add_item(buttons.EditKitCurrencyButton(self))
         kit_actions.add_item(buttons.AddKitItemButton(self))
         container.add_item(kit_actions)
         container.add_item(Separator())
@@ -2715,7 +2812,10 @@ class EditStaticKitView(LocaleLayoutView):
                     amount = entry['amount']
 
                     currency_section = Section(accessory=buttons.DeleteKitCurrencyButton(self, currency_name))
-                    display = format_price_string(amount, currency_name, self.currency_config)
+                    display = ', '.join(
+                        format_price_string(quantity, name, self.currency_config)
+                        for name, quantity in split_base_amount(amount, currency_name, self.currency_config).items()
+                    )
                     currency_section.add_item(TextDisplay(t(
                         locale, 'config-label-kit-currency',
                         display=display
@@ -2730,7 +2830,7 @@ class EditStaticKitView(LocaleLayoutView):
 
                     item_actions = ActionRow()
                     item_actions.add_item(buttons.EditKitItemButton(self, item_data, index))
-                    item_actions.add_item(buttons.DeleteKitItemButton(self, index))
+                    item_actions.add_item(buttons.DeleteKitItemButton(self, item_data, index))
 
                     display = t(
                         locale, 'config-label-kit-item',
@@ -3950,6 +4050,45 @@ class ConfigRoleplayView(LocaleLayoutView):
         channel_select_row.add_item(self.channel_select)
         container.add_item(channel_section)
         container.add_item(channel_select_row)
+        container.add_item(Separator())
+
+        notification_mode = self.config.get(
+            RoleplayFields.NOTIFICATION_MODE, RoleplayNotificationMode.DISABLED.value
+        )
+        if notification_mode not in selects.RP_NOTIFICATION_MODE_LABELS:
+            notification_mode = RoleplayNotificationMode.DISABLED.value
+        notification_lines = [
+            t(locale, 'config-label-rp-notifications',
+              mode=t(locale, selects.RP_NOTIFICATION_MODE_LABELS[notification_mode])),
+            t(locale, 'config-desc-rp-notifications')
+        ]
+        notify_in_channel = notification_mode in (
+            RoleplayNotificationMode.CHANNEL.value, RoleplayNotificationMode.BOTH.value
+        )
+        notify_in_log = notification_mode in (RoleplayNotificationMode.LOG.value, RoleplayNotificationMode.BOTH.value)
+        if notify_in_channel:
+            timeout = self.config.get(RoleplayFields.NOTIFICATION_TIMEOUT, RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS)
+            if timeout and timeout > 0:
+                notification_lines.append(t(locale, 'config-label-rp-notification-timeout', seconds=str(timeout)))
+            else:
+                notification_lines.append(t(locale, 'config-label-rp-notification-timeout-persist'))
+        if notify_in_log:
+            notification_channel = self.config.get(RoleplayFields.NOTIFICATION_CHANNEL)
+            notification_lines.append(t(
+                locale, 'config-label-rp-notification-channel',
+                channel=f'<#{notification_channel}>' if notification_channel
+                else t(locale, 'config-msg-rp-notification-channel-none')
+            ))
+        notification_text = TextDisplay('\n'.join(notification_lines))
+        if notify_in_channel:
+            notification_section = Section(accessory=buttons.RoleplayNotificationTimeoutButton(self))
+            notification_section.add_item(notification_text)
+            container.add_item(notification_section)
+        else:
+            container.add_item(notification_text)
+        container.add_item(ActionRow(selects.RoleplayNotificationModeSelect(self)))
+        if notify_in_log:
+            container.add_item(ActionRow(selects.RoleplayNotificationChannelSelect(self)))
         container.add_item(Separator())
 
         rewards_text = t(locale, 'config-label-rp-rewards') + '\n'

@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Autor
 player-embed-footer-post-id = ID objave: { $postId }
 player-error-board-channel-not-found = Kanal ploče igrača nije pronađen.
+player-error-board-post-not-found = Ova objava na ploči igrača više ne postoji.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Postavljanje inventara za { $characterName }{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = Predmet
 player-embed-field-quantity = Količina
 player-embed-footer-transaction-id = ID transakcije: { $transactionId }
 
+player-rp-reward-title = {"**"}Nagrade za igranje uloga{"**"}
+player-rp-reward-recipient = Lik {"**"}{ $characterName }{"**"} korisnika { $userMention } primio je:
+player-rp-reward-experience = {"**"}Iskustvo:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Predmeti{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Valuta:{"**"}
+player-rp-reward-next-reset = -# Sljedeća nagrada dostupna { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Igrač s kojim pokušavate trgovati nema likova!
 player-error-trade-no-active = Igrač s kojim pokušavate trgovati nema aktivnog lika na ovom poslužitelju!
+player-error-trade-self = Ne možete trgovati sami sa sobom.
 
 # Spend currency embed
 player-embed-title-spend = Izvješće o transakciji igrača
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = Prijava inventara poslana
 player-embed-desc-submission-sent =
     Vaša prijava za {"**"}{ $characterName }{"**"} je poslana GM timu na odobrenje!
     Bit ćete obaviješteni kada bude pregledana.
-    [Pogledaj temu prijave]({ $threadUrl })
+    {"["}Pogledaj temu prijave]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Početni inventar primijenjen

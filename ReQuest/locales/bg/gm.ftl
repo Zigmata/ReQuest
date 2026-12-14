@@ -15,10 +15,12 @@ gm-btn-complete-quest = Завършване на quest
 gm-btn-edit-details-modal = Редакция на детайли
 gm-btn-edit-images = Редакция на изображения
 gm-select-placeholder-party-role = Изберете роля за групата...
+gm-select-placeholder-quest-board = Изберете дъска за куестове...
 gm-modal-title-edit-details = Редактиране на детайли на Quest
 gm-modal-title-edit-images = Редактиране на изображения на Quest
 gm-btn-publish = Публикуване
 gm-btn-update-post = Обновяване на публикацията
+gm-btn-discard-changes = Отхвърляне на промените
 
 # GM modals
 gm-modal-title-create-quest = Създаване на нов quest
@@ -63,7 +65,8 @@ gm-error-quest-locked = Грешка при присъединяване към 
 gm-error-quest-full = Грешка при присъединяване към quest {"**"}{ $questTitle }{"**"}: Групата е пълна!
 gm-error-not-signed-up = Не сте записани за този quest.
 gm-error-quest-not-found = Куестът вече не съществува.
-gm-error-quest-channel-not-set = Каналът за куестове не е зададен!
+gm-error-choose-quest-board = Изберете дъска за куестове, преди да публикувате този куест.
+gm-error-quest-board-missing = Публикацията на този куест не можа да бъде обновена, защото каналът ѝ вече не съществува. За да го публикувате отново, уверете се, че куестът е отключен, отворете {"**"}{ gm-btn-edit-details }{"**"} и натиснете {"**"}{ gm-btn-update-post }{"**"}.
 gm-error-empty-roster = Не можете да завършите quest с празен списък. Опитайте да отмените вместо това.
 gm-error-invalid-xp-value = Стойността на XP трябва да е положително цяло число!
 gm-error-party-size-positive = Размерът на групата трябва да е положително число.
@@ -148,8 +151,10 @@ gm-title-manage-quest = Управление на quest - { $questTitle } `{ $qu
 gm-desc-edit-quest = Редакция на детайлите на quest, като заглавие, описание и размер на групата.
 gm-label-field-not-set = Не е зададено
 gm-label-description-not-set = Описанието не е зададено
+gm-label-unpublished-changes = {"**"}Непубликувани промени.{"**"} Играчите няма да ги видят, докато не натиснете {"**"}{ $button }{"**"}.
 gm-label-current-party-size = {"**"}Максимален размер на групата:{"**"} { $value }
 gm-label-current-party-role = {"**"}Роля за групата:{"**"} { $value }
+gm-label-current-quest-board = {"**"}Дъска за куестове:{"**"} { $value }
 gm-desc-toggle-ready = Превключване на състояние на готовност (Текущо: {"**"}{ $status }{"**"})
     - Заключва списъка на групата и уведомява членовете, че quest ще започне скоро. Ако е конфигурирана роля, тя ще бъде присвоена на членовете при заключване.
     - Отключва списъка, когато е зададено на Отворен.

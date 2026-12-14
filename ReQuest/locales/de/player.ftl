@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Autor
 player-embed-footer-post-id = Beitrags-ID: { $postId }
 player-error-board-channel-not-found = Spielertafel-Kanal nicht gefunden.
+player-error-board-post-not-found = Dieser Beitrag auf der Spielertafel existiert nicht mehr.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Inventar einrichten für { $characterName }{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = Gegenstand
 player-embed-field-quantity = Menge
 player-embed-footer-transaction-id = Transaktions-ID: { $transactionId }
 
+player-rp-reward-title = {"**"}Rollenspiel-Belohnungen{"**"}
+player-rp-reward-recipient = Der Charakter {"**"}{ $characterName }{"**"} von { $userMention } hat erhalten:
+player-rp-reward-experience = {"**"}Erfahrung:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Gegenstände{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Währung:{"**"}
+player-rp-reward-next-reset = -# Nächste Belohnung verfügbar am { $time } ({ $relative })
+
 # Handelsfehler
 player-error-trade-no-characters = Der Spieler, mit dem Sie handeln möchten, hat keine Charaktere!
 player-error-trade-no-active = Der Spieler, mit dem Sie handeln möchten, hat keinen aktiven Charakter auf diesem Server!
+player-error-trade-self = Sie können nicht mit sich selbst handeln.
 
 # Währung-ausgeben-Einbettung
 player-embed-title-spend = Spieler-Transaktionsbericht
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = Inventareinreichung gesendet
 player-embed-desc-submission-sent =
     Ihre Einreichung für {"**"}{ $characterName }{"**"} wurde zur Genehmigung an das GM-Team gesendet!
     Sie werden benachrichtigt, sobald sie geprüft wurde.
-    [Einreichungs-Thread anzeigen]({ $threadUrl })
+    {"["}Einreichungs-Thread anzeigen]({ $threadUrl })
 
 # Direkte Anwendung (keine Genehmigungswarteschlange)
 player-embed-title-starting-inventory = Startinventar angewendet

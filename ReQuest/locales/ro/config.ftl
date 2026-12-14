@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Dezactivat (Nicio avere inițială configurată)
 # Static kits
 config-btn-create-new-kit = Creează kit nou
 config-btn-delete-kit = Șterge kit
-config-btn-add-currency = Adaugă monedă
+config-btn-edit-kit-currency = Editează moneda
 
 # Roleplay
 config-btn-toggle-rp-rewards = Comută recompense RP
@@ -75,6 +75,7 @@ config-btn-configure-quests = Configurează quest-uri
 config-btn-configure-players = Configurează jucători
 config-btn-configure-currency = Configurează moneda
 config-btn-configure-rp-rewards = Configurează recompense RP
+config-btn-rp-notification-timeout = Expirare mesaje
 config-btn-configure-shops = Configurează magazine
 config-btn-new-char-setup = Configurare personaj nou
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = Format de cost invalid în opțiunea: „{ $o
 config-error-cost-amount-invalid = Suma invalidă „{ $amount }" pentru moneda: „{ $currency }". Suma trebuie să fie un număr pozitiv.
 config-error-unknown-currency = Monedă necunoscută `{ $currency }`. Vă rugăm să folosiți o monedă validă configurată pentru acest server.
 config-error-item-already-exists = Un obiect cu numele { $itemName } există deja în acest magazin.
+config-error-item-not-found-in-stock = Obiectul care este editat nu mai este în stocul acestui magazin.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Actualizează magazin prin JSON
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = de ex., Kit de luptător începător
 config-modal-label-description = Descriere
 config-modal-placeholder-kit-description = Descriere opțională pentru acest kit
 config-error-kit-name-exists = Un kit static cu numele „{ $kitName }" există deja. Vă rugăm să alegeți un alt nume.
+config-error-kit-not-found = Kitul care este editat nu mai există.
+config-error-kit-item-not-found = Obiectul care este editat nu mai este în acest kit.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Adaugă/Editează obiect de kit
 config-modal-placeholder-kit-item-quantity = Introduceți cantitatea acestui obiect de inclus în kit
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Adaugă monedă la kit
-config-modal-placeholder-currency-eg = de ex., Aur
-config-modal-placeholder-amount-eg = de ex., 100
-config-error-amount-must-be-number = Suma trebuie să fie un număr.
+config-modal-title-kit-currency = Editează moneda kitului
+config-modal-placeholder-currency-eg = de ex., Aur: 100
+config-error-currency-amount-not-payable = Această sumă în { $currencyName } nu poate fi acordată exact. Cea mai mică unitate este { $denomination }.
 config-error-amount-exceeds-maximum = Suma nu poate depăși { $max }.
 config-error-no-currencies-on-server = Nicio monedă configurată pe server.
 config-error-currency-not-found-short = Moneda „{ $currency }" nu a fost găsită.
-config-error-denomination-not-found = Denominația „{ $denomination }" nu a fost găsită în configurarea monedei.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Setări roleplay
@@ -270,6 +272,10 @@ config-error-min-length-invalid = Lungimea minimă a mesajului trebuie să fie u
 config-error-cooldown-invalid = Pauza de așteptare trebuie să fie un număr întreg non-negativ.
 config-error-threshold-invalid = Pragul de mesaje trebuie să fie un număr întreg pozitiv.
 config-error-frequency-invalid = Frecvența trebuie să fie un număr întreg pozitiv.
+config-modal-title-rp-notification-timeout = Expirarea mesajelor din canal
+config-modal-label-rp-notification-timeout = Expirare în secunde (0 = nu se șterg)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Expirarea mesajelor trebuie să fie un număr întreg de la 0 la 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Configurează recompense roleplay
@@ -348,6 +354,16 @@ config-select-option-scheduled = Programat
 config-select-desc-scheduled = Recompensele sunt acordate o singură dată în cadrul unei perioade de resetare specificate.
 config-select-option-accrued = Acumulat
 config-select-desc-accrued = Recompensele sunt acordate repetat pe baza nivelurilor de activitate specificate.
+config-select-placeholder-rp-notification-mode = Selectați modul de notificare
+config-select-option-rp-notify-disabled = Dezactivat
+config-select-desc-rp-notify-disabled = Recompensele sunt acordate fără notificare.
+config-select-option-rp-notify-channel = În canal
+config-select-desc-rp-notify-channel = Răspunde la mesajul recompensat.
+config-select-option-rp-notify-log = Canal de jurnal
+config-select-desc-rp-notify-log = Publică toate notificările de recompensă într-un singur canal.
+config-select-option-rp-notify-both = Ambele
+config-select-desc-rp-notify-both = Răspunde în canal și publică în canalul de jurnal.
+config-select-placeholder-rp-notification-channel = Selectați canalul de jurnal pentru notificări
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Selectați perioada de resetare
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}Recompense roleplay{"**"}
 config-wizard-rp-status = - Status: { $status }
 config-wizard-rp-mode = - Mod: { $mode }
 config-wizard-rp-channels = - Canale monitorizate: { $count }
+config-wizard-rp-notifications = - Notificări recompense: { $mode }
+config-wizard-rp-notify-channel = - Canal de notificări: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Jucătorii nu sunt notificați când primesc recompense roleplay.
+config-wizard-rp-notify-no-channel = - ⚠️ Modul Canal de jurnal este selectat, dar nu este configurat niciun canal de notificări.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Canalul de notificări nu a fost găsit/a fost șters de pe server
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } nu poate publica notificări în: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Monedele recompenselor nu au fost găsite în configurația monedelor (recompensele nu vor fi acordate): { $currencies }
 config-wizard-shops = {"**"}Magazine{"**"}
 config-wizard-shops-count = - Magazine configurate: { $count }
 config-wizard-shops-more = - ...și încă { $count }
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = Niciun rol GM configurat.
 config-title-channels = {"**"}Configurare server - Canale{"**"}
 
 config-label-quest-board = {"**"}Panou quest-uri:{"**"} { $channel }
-config-desc-quest-board = Canalul unde quest-urile noi/active vor fi postate.
+config-desc-quest-board = Canalele unde quest-urile noi/active vor fi postate. Dacă alegeți mai multe, GM-ii selectează un panou pentru fiecare quest.
 config-label-quest-board-default = {"**"}Panou quest-uri:{"**"} Neconfigurat
 
 config-label-player-board = {"**"}Panou jucători:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Adaugă/Modifică recompense{"**"}
     Deschide un formular de introducere pentru a adăuga, modifica sau elimina recompensele GM.
 
-    > Recompensele configurate sunt pe bază de quest. De fiecare dată când un Game Master finalizează un quest, va
-    primi recompensele configurate mai jos pe personajul său activ.
+    > Recompensele configurate sunt pe bază de quest. De fiecare dată când un Game Master finalizează un quest, va primi recompensele configurate mai jos pe personajul său activ.
 config-msg-no-rewards = Nicio recompensă configurată.
 config-label-gm-experience = {"**"}Experiență:{"**"} { $xp }
 config-label-gm-items = {"**"}Obiecte:{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - Adăugarea unei denominații necesită specificarea unui nume și a unei valori relative la moneda de bază.
     {"```"}Exemplu: Aurul primește două denominații: argint (valoare de 0.1) și cupru (valoare de 0.01).{"```"}
     - Orice tranzacții care implică o monedă de bază sau denominațiile sale le vor converti automat.
-    {"```"}Exemplu: Un jucător are 10 aur și cheltuiește 3 cupru. Noul său sold va afișa automat
-    9 aur, 9 argint și 7 cupru.{"```"}
-    - Monedele afișate ca întreg vor arăta fiecare denominație, în timp ce monedele afișate ca zecimal
-    vor arăta doar ca moneda de bază.
+    {"```"}Exemplu: Un jucător are 10 aur și cheltuiește 3 cupru. Noul său sold va afișa automat 9 aur, 9 argint și 7 cupru.{"```"}
+    - Monedele afișate ca întreg vor arăta fiecare denominație, în timp ce monedele afișate ca zecimal vor arăta doar ca moneda de bază.
     {"```"}Exemplu: Jucătorul de mai sus cu afișarea zecimală activată va fi arătat ca 9.97 aur.{"```"}
 config-btn-toggle-display-current = Comută afișarea (Curent: { $type })
 config-msg-no-denominations = Nicio denominație configurată.
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}Gestionare magazin: { $shopName }{"**"}
 config-label-shop-type = {"**"}Tip:{"**"} { $type }
 config-label-shop-type-text = Canal text
 config-label-shop-type-forum-thread = Fir Forum
-config-label-shopkeeper = {"**"}Vânzător:{"**"} { $name }
 config-label-shop-description = {"**"}Descriere:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Canal:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Editați detaliile și obiectele magazinului prin Asistent.
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = Niciuna configurată.
 config-label-rp-experience = {"**"}Experiență:{"**"} { $xp }
 config-label-rp-items = {"**"}Obiecte:{"**"}
 config-label-rp-currency = {"**"}Monedă:{"**"}
+
+config-label-rp-notifications = {"**"}Notificări recompense:{"**"} { $mode }
+config-desc-rp-notifications = Notifică jucătorii când primesc recompense roleplay, fie în canalul în care au fost obținute, fie într-un canal de jurnal dedicat.
+config-label-rp-notification-channel = {"**"}Canal de notificări:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Expirarea mesajelor din canal:{"**"} { $seconds } s
+config-label-rp-notification-timeout-persist = {"**"}Expirarea mesajelor din canal:{"**"} Niciuna (mesajele sunt păstrate)
+config-msg-rp-notification-channel-none = ⚠️ Neconfigurat. Notificările nu vor fi trimise până când nu este selectat un canal.
 
 ## Language View
 config-title-language = {"**"}Configurare server - Limbă{"**"}

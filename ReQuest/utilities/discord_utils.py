@@ -10,13 +10,20 @@ from ReQuest.utilities.exceptions import UserFeedbackError
 logger = logging.getLogger(__name__)
 
 __all__ = [
+    'add_list_fields',
     'attempt_delete',
     'check_role_hierarchy',
+    'edit_or_resend',
+    'group_lines',
     'strip_id',
     'truncate_text',
     'escape_markdown',
     'get_guild_member',
+    'get_quest_boards',
+    'get_quest_post_channel',
     'is_valid_image_url',
+    'merge_pending_quest_edits',
+    'resolve_quest_board',
     'sanitize_quest_image_urls',
     'setup_view',
 ]
@@ -54,6 +61,64 @@ def _redact_url_for_logging(value) -> str:
             redacted += '?<redacted>'
         return redacted[:200]
     return repr(value[:120])
+
+
+def merge_pending_quest_edits(quest: dict) -> dict:
+    """
+    Returns a copy of the quest as it would look once its unpublished edits are published.
+    """
+    from ReQuest.utilities.constants import QuestFields
+
+    merged = {**quest, **(quest.get(QuestFields.PENDING_EDITS) or {})}
+    merged.pop(QuestFields.PENDING_EDITS, None)
+    return merged
+
+
+async def get_quest_boards(bot, guild_id) -> list:
+    """
+    Returns the guild's configured quest board channels, leaving out any that have been deleted.
+    """
+    from ReQuest.utilities.constants import CommonFields, ConfigFields, DatabaseCollections
+    from ReQuest.utilities.db_cache import get_cached_data
+
+    config = await get_cached_data(
+        bot=bot,
+        mongo_database=bot.gdb,
+        collection_name=DatabaseCollections.QUEST_CHANNEL,
+        query={CommonFields.ID: guild_id}
+    )
+    channel_ids = (config or {}).get(ConfigFields.QUEST_CHANNELS) or []
+    return [channel for channel_id in channel_ids if (channel := bot.get_channel(channel_id))]
+
+
+def get_quest_post_channel(bot, quest: dict):
+    """
+    Returns the channel a quest is posted in, or None if it has no channel or the channel was deleted.
+    """
+    from ReQuest.utilities.constants import QuestFields
+
+    channel_id = quest.get(QuestFields.CHANNEL_ID)
+    return bot.get_channel(channel_id) if channel_id else None
+
+
+def resolve_quest_board(bot, quest: dict, boards: list):
+    """
+    Returns the channel a quest will be posted in the next time it is published: the GM's choice, else the
+    channel it is already posted in, else the only configured board. Returns None if the GM has to choose.
+
+    :param bot: The bot client
+    :param quest: The quest record, including any pending edits
+    :param boards: The configured quest board channels
+    """
+    from ReQuest.utilities.constants import QuestFields, QuestStatus
+
+    boards_by_id = {board.id: board for board in boards}
+    if quest.get(QuestFields.STATUS, QuestStatus.PUBLISHED) == QuestStatus.DRAFT:
+        chosen = boards_by_id.get(quest.get(QuestFields.CHANNEL_ID))
+    else:
+        staged_id = (quest.get(QuestFields.PENDING_EDITS) or {}).get(QuestFields.CHANNEL_ID)
+        chosen = boards_by_id.get(staged_id) or get_quest_post_channel(bot, quest)
+    return chosen or (boards[0] if len(boards) == 1 else None)
 
 
 async def sanitize_quest_image_urls(bot, quest: dict) -> bool:
@@ -121,10 +186,30 @@ async def attempt_delete(message: discord.Message | discord.PartialMessage):
     """
     try:
         await message.delete()
+    except discord.NotFound:
+        logger.debug(f'attempt_delete: message {getattr(message, "id", "?")} already deleted.')
     except discord.HTTPException as e:
         logger.error(f'HTTPException while deleting message: {e}')
     except Exception as e:
         logger.error(f'Unexpected error while deleting message: {e}')
+
+
+async def edit_or_resend(channel, message_id: int, **send_kwargs) -> tuple[int, bool]:
+    """
+    Edit the message at message_id in channel with send_kwargs. If the message is
+    gone, send a fresh one.
+    """
+    message = channel.get_partial_message(message_id)
+    try:
+        await message.edit(**send_kwargs)
+        return message_id, False
+    except discord.NotFound as e:
+        logger.warning(
+            f'edit_or_resend: message {message_id} in channel {getattr(channel, "id", "?")} '
+            f'was not found ({e}); resending.'
+        )
+        new_message = await channel.send(**send_kwargs)
+        return new_message.id, True
 
 
 def check_role_hierarchy(guild: discord.Guild, role: discord.Role):
@@ -151,6 +236,16 @@ def strip_id(mention: str) -> int:
     return parsed_id
 
 
+def get_guild_channel(guild: discord.Guild, channel_id):
+    """
+    Returns the cached guild channel for a stored channel ID, or None if the ID is missing, malformed, or not found.
+    """
+    try:
+        return guild.get_channel(int(channel_id))
+    except (TypeError, ValueError):
+        return None
+
+
 def truncate_text(text: str, max_length: int) -> str:
     """Truncates text to max_length, appending '...' if truncated."""
     if not text:
@@ -160,6 +255,50 @@ def truncate_text(text: str, max_length: int) -> str:
     if len(text) <= max_length:
         return text
     return text[:max_length - 3] + '...'
+
+
+def group_lines(lines: list[str], max_length: int) -> list[str]:
+    """
+    Joins lines into as few newline-separated blocks as possible, keeping the lines in order and whole.
+
+    :param lines: The lines to join, each no longer than max_length
+    :param max_length: The maximum length of each block
+
+    :return: A list of blocks, or an empty list if there are no lines
+    """
+    blocks = []
+    for line in lines:
+        if blocks and len(blocks[-1]) + 1 + len(line) <= max_length:
+            blocks[-1] += f'\n{line}'
+        else:
+            blocks.append(line)
+    return blocks
+
+
+def add_list_fields(embed: discord.Embed, name: str, lines: list[str], empty_text: str, inline: bool = False,
+                    max_fields: int = 4) -> None:
+    """
+    Adds a list to an embed, continuing into further fields when it is too long for one. A list too long for
+    max_fields is cut off after the last line that fits, and ends with '...'.
+
+    :param embed: The embed to add the list to
+    :param name: The name of the first field; any further fields are unnamed
+    :param lines: The lines of the list
+    :param empty_text: The text to show if there are no lines
+    :param inline: Whether the fields are displayed inline
+    :param max_fields: The maximum number of fields to add
+    """
+    from ReQuest.utilities.constants import DiscordLimits
+
+    marker = '\n...'
+    limit = DiscordLimits.EMBED_FIELD_VALUE - len(marker)
+    blocks = group_lines([truncate_text(line, limit) for line in lines], limit) or [empty_text]
+    if len(blocks) > max_fields:
+        blocks = blocks[:max_fields]
+        blocks[-1] += marker
+    for index, block in enumerate(blocks):
+        field_name = name[:DiscordLimits.EMBED_FIELD_NAME] if index == 0 else '\u200b'
+        embed.add_field(name=field_name, value=block, inline=inline)
 
 
 def escape_markdown(text: str) -> str:

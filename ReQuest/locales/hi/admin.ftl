@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     ReQuest में आपकी रुचि के लिए धन्यवाद! आपका सर्वर ReQuest के अधिकृत परीक्षण सर्वरों की सूची में नहीं है।
     कृपया नीचे दिए गए सहायता Discord में शामिल हों, और परीक्षण एक्सेस का अनुरोध करने के लिए विकास दल से संपर्क करें।
 
-    [ReQuest विकास Discord](https://discord.gg/Zq37gj4)
+    {"["}ReQuest विकास Discord](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = निम्नलिखित कमांड { $guildName }, ID { $guildId } से सिंक्रनाइज़ किए गए
 admin-embed-title-sync-global = निम्नलिखित कमांड विश्व स्तर पर सिंक्रनाइज़ किए गए
 admin-error-missing-scope = लक्षित गिल्ड में ReQuest के पास सही स्कोप नहीं है। `applications.commands` अनुमति जोड़ें और पुनः प्रयास करें।

@@ -11,9 +11,13 @@ from ReQuest.utilities.constants import (QuestFields, QuestStatus, ConfigFields,
                                          DiscordLimits)
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
 from ReQuest.utilities.character import update_character_inventory, update_character_experience
-from ReQuest.utilities.currency import find_currency_or_denomination, get_denomination_map
-from ReQuest.utilities.db_cache import update_cached_data, get_cached_data, build_cache_key
-from ReQuest.utilities.discord_utils import setup_view, strip_id, escape_markdown, is_valid_image_url
+from ReQuest.utilities.currency import currency_key, find_currency_or_denomination, get_denomination_map, parse_decimal
+from ReQuest.utilities.db_cache import (
+    update_cached_data, get_cached_data, build_cache_key, invalidate_quest_list_cache
+)
+from ReQuest.utilities.discord_utils import (
+    setup_view, strip_id, escape_markdown, group_lines, is_valid_image_url, merge_pending_quest_edits, truncate_text
+)
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
 
 logger = logging.getLogger(__name__)
@@ -52,6 +56,7 @@ class CreateQuestModal(LocaleModal):
                 QuestFields.GUILD_ID: guild_id,
                 QuestFields.QUEST_ID: quest_id,
                 QuestFields.MESSAGE_ID: 0,
+                QuestFields.CHANNEL_ID: None,
                 QuestFields.TITLE: title,
                 QuestFields.DESCRIPTION: '',
                 QuestFields.MAX_PARTY_SIZE: 1,
@@ -86,13 +91,75 @@ class CreateQuestModal(LocaleModal):
             await log_exception(e, interaction)
 
 
+async def get_live_quest(bot, quest) -> dict:
+    """Loads the current quest record."""
+    guild_id = quest[QuestFields.GUILD_ID]
+    quest_id = quest[QuestFields.QUEST_ID]
+    live_quest = await get_cached_data(
+        bot=bot,
+        mongo_database=bot.gdb,
+        collection_name=DatabaseCollections.QUESTS,
+        query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
+        cache_id=f'{guild_id}:{quest_id}'
+    )
+    if not live_quest:
+        raise UserFeedbackError(message_id='gm-error-quest-not-found')
+    return live_quest
+
+
+async def save_quest_edits(bot, live_quest, edits) -> dict:
+    """
+    Saves edits straight to a draft quest, or holds them as pending edits on a published one until
+    the GM updates the post. Edits that match the published value are not held.
+
+    :param bot: The bot client
+    :param live_quest: The current quest record
+    :param edits: A dict of quest fields and their new values
+
+    :return: The quest record as saved
+    """
+    guild_id = live_quest[QuestFields.GUILD_ID]
+    quest_id = live_quest[QuestFields.QUEST_ID]
+    saved_quest = dict(live_quest)
+
+    if live_quest.get(QuestFields.STATUS, QuestStatus.PUBLISHED) == QuestStatus.DRAFT:
+        update_data = {'$set': edits}
+        saved_quest.update(edits)
+    else:
+        pending_edits = {
+            field: value
+            for field, value in {**(live_quest.get(QuestFields.PENDING_EDITS) or {}), **edits}.items()
+            if (value or None) != (live_quest.get(field) or None)
+        }
+        if pending_edits:
+            update_data = {'$set': {QuestFields.PENDING_EDITS: pending_edits}}
+            saved_quest[QuestFields.PENDING_EDITS] = pending_edits
+        else:
+            update_data = {'$unset': {QuestFields.PENDING_EDITS: ''}}
+            saved_quest.pop(QuestFields.PENDING_EDITS, None)
+
+    result = await update_cached_data(
+        bot=bot,
+        mongo_database=bot.gdb,
+        collection_name=DatabaseCollections.QUESTS,
+        query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
+        update_data=update_data,
+        cache_id=f'{guild_id}:{quest_id}',
+        upsert=False
+    )
+    if result.matched_count == 0:
+        raise UserFeedbackError(message_id='gm-error-quest-not-found')
+    await invalidate_quest_list_cache(bot, saved_quest)
+    return saved_quest
+
+
 class EditQuestDetailsComboModal(LocaleModal):
     """Combined modal for editing title, restrictions, party size, description, and party role."""
 
     def __init__(self, calling_view):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
         self._locale = locale
-        quest = calling_view.quest
+        quest = merge_pending_quest_edits(calling_view.quest)
         quest_role_mode = getattr(calling_view, 'quest_role_mode', 'disabled')
         assigned_roles = getattr(calling_view, 'assigned_roles', [])
         super().__init__(
@@ -193,10 +260,8 @@ class EditQuestDetailsComboModal(LocaleModal):
         try:
             await interaction.response.defer()
             bot = interaction.client
-            quest = self.calling_view.quest
-            guild_id = quest[QuestFields.GUILD_ID]
-            quest_id = quest[QuestFields.QUEST_ID]
             locale = getattr(self.calling_view, 'locale', DEFAULT_LOCALE)
+            live_quest = await get_live_quest(bot, self.calling_view.quest)
 
             party_size_value = self.party_size_input.value.strip()
             if party_size_value:
@@ -212,14 +277,14 @@ class EditQuestDetailsComboModal(LocaleModal):
                         t(locale, 'gm-error-party-size-positive'),
                         message_id='gm-error-party-size-positive'
                     )
-                current_party_size = len(quest.get(QuestFields.PARTY, []))
+                current_party_size = len(live_quest.get(QuestFields.PARTY) or [])
                 if max_party_size < current_party_size:
                     raise UserFeedbackError(
                         message_id='gm-error-party-size-too-small',
                         currentSize=current_party_size
                     )
             else:
-                max_party_size = quest.get(QuestFields.MAX_PARTY_SIZE, 1)
+                max_party_size = merge_pending_quest_edits(live_quest).get(QuestFields.MAX_PARTY_SIZE, 1)
 
             updates = {
                 QuestFields.TITLE: self.title_input.value,
@@ -231,20 +296,11 @@ class EditQuestDetailsComboModal(LocaleModal):
             if self.quest_role_mode == 'temporary' and self.party_role_input:
                 role_name = self.party_role_input.value.strip() if self.party_role_input.value else ''
                 updates[QuestFields.PARTY_ROLE_NAME] = role_name or None
-                updates[QuestFields.PARTY_ROLE_ID] = None
             elif self.quest_role_mode == 'static' and self.role_label:
                 selected_value = self.role_label.component.values[0]
                 updates[QuestFields.PARTY_ROLE_ID] = int(selected_value) if selected_value != 'none' else None
 
-            await update_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.QUESTS,
-                query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
-                update_data={'$set': updates},
-                cache_id=f'{guild_id}:{quest_id}'
-            )
-            quest.update(updates)
+            self.calling_view.quest = await save_quest_edits(bot, live_quest, updates)
 
             await setup_view(self.calling_view, interaction)
             await interaction.edit_original_response(view=self.calling_view)
@@ -258,7 +314,7 @@ class EditQuestImagesComboModal(LocaleModal):
     def __init__(self, calling_view):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
         self._locale = locale
-        quest = calling_view.quest
+        quest = merge_pending_quest_edits(calling_view.quest)
         super().__init__(
             title=t(locale, 'gm-modal-title-edit-images')[:DiscordLimits.MODAL_TITLE],
             timeout=None
@@ -292,9 +348,6 @@ class EditQuestImagesComboModal(LocaleModal):
         try:
             await interaction.response.defer()
             bot = interaction.client
-            quest = self.calling_view.quest
-            guild_id = quest[QuestFields.GUILD_ID]
-            quest_id = quest[QuestFields.QUEST_ID]
 
             thumbnail = self.thumbnail_input.value.strip() or None
             large_image = self.image_input.value.strip() or None
@@ -316,15 +369,8 @@ class EditQuestImagesComboModal(LocaleModal):
                 QuestFields.LARGE_IMAGE_URL: large_image,
             }
 
-            await update_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.QUESTS,
-                query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
-                update_data={'$set': updates},
-                cache_id=f'{guild_id}:{quest_id}'
-            )
-            quest.update(updates)
+            live_quest = await get_live_quest(bot, self.calling_view.quest)
+            self.calling_view.quest = await save_quest_edits(bot, live_quest, updates)
 
             await setup_view(self.calling_view, interaction)
             await interaction.edit_original_response(view=self.calling_view)
@@ -520,12 +566,16 @@ class ModPlayerModal(LocaleModal):
 
             if self.inventory_text_input.value:
                 for item_line in self.inventory_text_input.value.strip().split('\n'):
+                    if not item_line.strip():
+                        continue
                     try:
                         item_name_str, quantity_str = item_line.split(':', 1)
                         item_name = item_name_str.strip()
-                        quantity = float(quantity_str.strip())
+                        if not item_name:
+                            raise ValueError
+                        quantity = parse_decimal(quantity_str)
                     except ValueError:
-                        continue
+                        raise UserFeedbackError(message_id='gm-error-invalid-item-format', item=item_line.strip())
 
                     is_currency, parent_name = None, None
                     if currency_config:
@@ -538,12 +588,14 @@ class ModPlayerModal(LocaleModal):
                                                                int(quantity))
                             continue
 
-                        item_value_in_base = denomination_map[item_name.lower()]
+                        item_value_in_base = denomination_map[currency_key(item_name)]
                         total_value_to_add = quantity * item_value_in_base
 
                         currency_changes[parent_name] = currency_changes.get(parent_name, 0.0) + total_value_to_add
 
                     else:
+                        if not quantity.is_integer():
+                            raise UserFeedbackError(message_id='gm-error-invalid-item-format', item=item_line.strip())
                         item_changes[item_name.lower()] = (item_changes.get(item_name.lower(), 0) +
                                                            int(quantity))
 
@@ -568,44 +620,52 @@ class ModPlayerModal(LocaleModal):
                 f'Recipient: {self.member.mention} as `{self.character_data[CommonFields.NAME]}`'
             )
 
-            def build_mod_embed(loc):
-                embed = discord.Embed(
-                    title=t(loc, 'gm-embed-title-mod-report'),
-                    description=description,
-                    type='rich'
-                )
+            def format_change(name, value):
+                return f'- **{escape_markdown(truncate_text(name, DiscordLimits.EMBED_FIELD_NAME))}**: {value}'
+
+            def build_mod_embeds(loc):
+                lines = []
                 if self.xp_enabled and xp:
-                    embed.add_field(name=t(loc, 'gm-embed-field-experience'), value=xp)
+                    lines.append(format_change(t(loc, 'gm-embed-field-experience'), xp))
                 for cn, tv in currency_changes.items():
                     if tv == 0:
                         continue
                     dv = f"{tv:.2f}" if isinstance(tv, float) and tv % 1 != 0 else str(tv)
-                    embed.add_field(name=escape_markdown(titlecase(cn)), value=dv)
+                    lines.append(format_change(titlecase(cn), dv))
                 for itn, qty in item_changes.items():
                     if qty == 0:
                         continue
-                    embed.add_field(name=escape_markdown(titlecase(itn)), value=int(qty))
-                embed.set_footer(text=t(loc, 'common-embed-footer-transaction-id', transactionId=transaction_id))
-                return embed
+                    lines.append(format_change(titlecase(itn), int(qty)))
+
+                header = f'{description}\n\n'
+                blocks = group_lines(lines, DiscordLimits.EMBED_DESCRIPTION - len(header)) or ['']
+                embeds = []
+                for block in blocks:
+                    embed = discord.Embed(
+                        title=t(loc, 'gm-embed-title-mod-report'),
+                        description=f'{header}{block}'.strip(),
+                        type='rich'
+                    )
+                    embed.set_footer(
+                        text=t(loc, 'common-embed-footer-transaction-id', transactionId=transaction_id)
+                    )
+                    embeds.append(embed)
+                return embeds
 
             caller_locale = await resolve_locale(interaction)
             guild_locale = await resolve_locale(bot=bot, guild_id=guild_id)
 
-            caller_embed = build_mod_embed(caller_locale)
-            await interaction.followup.send(embed=caller_embed, ephemeral=True)
+            for embed in build_mod_embeds(caller_locale):
+                await interaction.followup.send(embed=embed, ephemeral=True)
 
             if log_channel:
-                if guild_locale != caller_locale:
-                    await log_channel.send(embed=build_mod_embed(guild_locale))
-                else:
-                    await log_channel.send(embed=caller_embed)
+                for embed in build_mod_embeds(guild_locale):
+                    await log_channel.send(embed=embed)
 
             try:
                 member_locale = await resolve_locale(bot=bot, user_id=self.member.id, guild_id=guild_id)
-                if member_locale != caller_locale:
-                    await self.member.send(embed=build_mod_embed(member_locale))
-                else:
-                    await self.member.send(embed=caller_embed)
+                for embed in build_mod_embeds(member_locale):
+                    await self.member.send(embed=embed)
             except discord.errors.Forbidden as e:
                 logger.warning(f'Could not send DM to {self.member} regarding GM modification: {e}')
         except Exception as e:

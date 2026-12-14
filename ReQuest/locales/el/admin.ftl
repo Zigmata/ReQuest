@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     Σας ευχαριστούμε για το ενδιαφέρον σας στο ReQuest! Ο διακομιστής σας δεν βρίσκεται στη λίστα εξουσιοδοτημένων διακομιστών δοκιμών του ReQuest.
     Παρακαλούμε εγγραφείτε στο Discord υποστήριξης παρακάτω και επικοινωνήστε με την ομάδα ανάπτυξης για να ζητήσετε πρόσβαση δοκιμής.
 
-    [Discord Ανάπτυξης ReQuest](https://discord.gg/Zq37gj4)
+    {"["}Discord Ανάπτυξης ReQuest](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = Οι παρακάτω εντολές συγχρονίστηκαν στο { $guildName }, ID { $guildId }
 admin-embed-title-sync-global = Οι παρακάτω εντολές συγχρονίστηκαν παγκοσμίως
 admin-error-missing-scope = Το ReQuest δεν έχει το σωστό scope στον διακομιστή-στόχο. Προσθέστε το δικαίωμα `applications.commands` και δοκιμάστε ξανά.

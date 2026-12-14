@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Autor
 player-embed-footer-post-id = ID příspěvku: { $postId }
 player-error-board-channel-not-found = Kanál nástěnky hráčů nebyl nalezen.
+player-error-board-post-not-found = Tento příspěvek na nástěnce hráčů již neexistuje.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Nastavení inventáře pro { $characterName }{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = Předmět
 player-embed-field-quantity = Množství
 player-embed-footer-transaction-id = ID transakce: { $transactionId }
 
+player-rp-reward-title = {"**"}Odměny za roleplay{"**"}
+player-rp-reward-recipient = Postava {"**"}{ $characterName }{"**"} uživatele { $userMention } získala:
+player-rp-reward-experience = {"**"}Zkušenosti:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Předměty{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Měna:{"**"}
+player-rp-reward-next-reset = -# Další odměna dostupná { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Hráč, se kterým se pokoušíte obchodovat, nemá žádné postavy!
 player-error-trade-no-active = Hráč, se kterým se pokoušíte obchodovat, nemá na tomto serveru aktivní postavu!
+player-error-trade-self = Nemůžete obchodovat sami se sebou.
 
 # Spend currency embed
 player-embed-title-spend = Zpráva o transakci hráče
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = Podání inventáře odesláno
 player-embed-desc-submission-sent =
     Vaše podání pro {"**"}{ $characterName }{"**"} bylo odesláno týmu GM ke schválení!
     Budete upozorněni, jakmile bude přezkoumáno.
-    [Zobrazit vlákno podání]({ $threadUrl })
+    {"["}Zobrazit vlákno podání]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Počáteční inventář aplikován

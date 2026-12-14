@@ -48,7 +48,7 @@ config-btn-disabled-no-wealth = Onemogućeno (početno bogatstvo nije konfigurir
 # Static kits
 config-btn-create-new-kit = Stvori novi set
 config-btn-delete-kit = Obriši set
-config-btn-add-currency = Dodaj valutu
+config-btn-edit-kit-currency = Uredi valutu
 
 # Roleplay
 config-btn-toggle-rp-rewards = Uključi/isključi RP nagrade
@@ -75,6 +75,7 @@ config-btn-configure-quests = Konfiguriraj questove
 config-btn-configure-players = Konfiguriraj igrače
 config-btn-configure-currency = Konfiguriraj valutu
 config-btn-configure-rp-rewards = Konfiguriraj RP nagrade
+config-btn-rp-notification-timeout = Istek poruke
 config-btn-configure-shops = Konfiguriraj trgovine
 config-btn-new-char-setup = Postav. novog lika
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = Neispravan format cijene u opciji: "{ $option
 config-error-cost-amount-invalid = Neispravan iznos "{ $amount }" za valutu: "{ $currency }". Iznos mora biti pozitivan broj.
 config-error-unknown-currency = Nepoznata valuta `{ $currency }`. Koristite valjanu valutu konfiguriranu za ovaj poslužitelj.
 config-error-item-already-exists = Predmet s nazivom { $itemName } već postoji u ovoj trgovini.
+config-error-item-not-found-in-stock = Predmet koji se uređuje više nije na zalihi ove trgovine.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Ažuriraj trgovinu putem JSON-a
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = npr. Ratnički početni set
 config-modal-label-description = Opis
 config-modal-placeholder-kit-description = Neobavezni opis ovog seta
 config-error-kit-name-exists = Statički set s nazivom "{ $kitName }" već postoji. Odaberite drugi naziv.
+config-error-kit-not-found = Set koji se uređuje više ne postoji.
+config-error-kit-item-not-found = Predmet koji se uređuje više nije u ovom setu.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Dodaj/Uredi predmet seta
 config-modal-placeholder-kit-item-quantity = Unesite količinu ovog predmeta za uključivanje u set
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Dodaj valutu seta
-config-modal-placeholder-currency-eg = npr. Zlato
-config-modal-placeholder-amount-eg = npr. 100
-config-error-amount-must-be-number = Iznos mora biti broj.
+config-modal-title-kit-currency = Uredi valutu seta
+config-modal-placeholder-currency-eg = npr. Zlato: 100
+config-error-currency-amount-not-payable = Ovaj iznos u valuti { $currencyName } ne može se točno isplatiti. Najmanja jedinica je { $denomination }.
 config-error-amount-exceeds-maximum = Iznos ne može premašiti { $max }.
 config-error-no-currencies-on-server = Nijedna valuta nije konfigurirana na poslužitelju.
 config-error-currency-not-found-short = Valuta "{ $currency }" nije pronađena.
-config-error-denomination-not-found = Apoen "{ $denomination }" nije pronađen u konfiguraciji valute.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Postavke igranja uloga
@@ -270,6 +272,10 @@ config-error-min-length-invalid = Minimalna duljina poruke mora biti nenegativan
 config-error-cooldown-invalid = Hlađenje mora biti nenegativan cijeli broj.
 config-error-threshold-invalid = Prag poruka mora biti pozitivan cijeli broj.
 config-error-frequency-invalid = Učestalost mora biti pozitivan cijeli broj.
+config-modal-title-rp-notification-timeout = Istek poruke u kanalu
+config-modal-label-rp-notification-timeout = Istek u sekundama (0 = nikad ne briši)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Istek poruke mora biti cijeli broj od 0 do 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Konfiguriraj nagrade za igranje uloga
@@ -348,6 +354,16 @@ config-select-option-scheduled = Zakazano
 config-select-desc-scheduled = Nagrade se dodjeljuju jednom unutar određenog perioda resetiranja.
 config-select-option-accrued = Kumulativno
 config-select-desc-accrued = Nagrade se ponavljajuće dodjeljuju na temelju određenih razina aktivnosti.
+config-select-placeholder-rp-notification-mode = Odaberite način obavijesti
+config-select-option-rp-notify-disabled = Onemogućeno
+config-select-desc-rp-notify-disabled = Nagrade se dodjeljuju bez obavijesti.
+config-select-option-rp-notify-channel = U kanalu
+config-select-desc-rp-notify-channel = Odgovor na nagrađenu poruku.
+config-select-option-rp-notify-log = Kanal dnevnika
+config-select-desc-rp-notify-log = Objavi sve obavijesti o nagradama u jedan kanal.
+config-select-option-rp-notify-both = Oboje
+config-select-desc-rp-notify-both = Odgovor u kanalu i objava u kanal dnevnika.
+config-select-placeholder-rp-notification-channel = Odaberite kanal dnevnika obavijesti
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Odaberite period resetiranja
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}Nagrade za igranje uloga{"**"}
 config-wizard-rp-status = - Status: { $status }
 config-wizard-rp-mode = - Način: { $mode }
 config-wizard-rp-channels = - Nadzirani kanali: { $count }
+config-wizard-rp-notifications = - Obavijesti o nagradama: { $mode }
+config-wizard-rp-notify-channel = - Kanal obavijesti: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Igrači ne dobivaju obavijest kada zarade nagrade za igranje uloga.
+config-wizard-rp-notify-no-channel = - ⚠️ Odabran je način kanala dnevnika, ali kanal obavijesti nije konfiguriran.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Kanal obavijesti nije pronađen/obrisan s poslužitelja
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } ne može objavljivati obavijesti u: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Valute nagrada nisu pronađene u postavkama valuta (nagrade neće biti dodijeljene): { $currencies }
 config-wizard-shops = {"**"}Trgovine{"**"}
 config-wizard-shops-count = - Konfigurirane trgovine: { $count }
 config-wizard-shops-more = - ...i još { $count }
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = GM uloge nisu konfigurirane.
 config-title-channels = {"**"}Konfiguracija poslužitelja - Kanali{"**"}
 
 config-label-quest-board = {"**"}Ploča questova:{"**"} { $channel }
-config-desc-quest-board = Kanal u kojem se objavljuju novi/aktivni questovi.
+config-desc-quest-board = Kanali u kojima se objavljuju novi/aktivni questovi. Ako odaberete više kanala, GM-ovi za svaki quest biraju ploču.
 config-label-quest-board-default = {"**"}Ploča questova:{"**"} Nije konfigurirano
 
 config-label-player-board = {"**"}Ploča igrača:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Dodaj/Izmijeni nagrade{"**"}
     Otvara modalni unos za dodavanje, izmjenu ili uklanjanje GM nagrada.
 
-    > Konfigurirane nagrade su po questu. Svaki put kada Voditelj igre dovrši quest,
-    primit će nagrade konfigurirane u nastavku na svog aktivnog lika.
+    > Konfigurirane nagrade su po questu. Svaki put kada Voditelj igre dovrši quest, primit će nagrade konfigurirane u nastavku na svog aktivnog lika.
 config-msg-no-rewards = Nagrade nisu konfigurirane.
 config-label-gm-experience = {"**"}Iskustvo:{"**"} { $xp }
 config-label-gm-items = {"**"}Predmeti:{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - Dodavanje apoena zahtijeva navođenje naziva i vrijednosti u odnosu na osnovnu valutu.
     {"```"}Primjer: Zlato ima dva apoena: srebro (vrijednost 0.1) i bakar (vrijednost 0.01).{"```"}
     - Sve transakcije koje uključuju osnovnu valutu ili njezine apoene automatski će ih pretvoriti.
-    {"```"}Primjer: Igrač ima 10 zlata i troši 3 bakra. Njihov novi saldo će se automatski prikazati
-    kao 9 zlata, 9 srebra i 7 bakra.{"```"}
-    - Valute prikazane kao cijeli broj prikazuju svaki apoen, dok se valute prikazane kao decimalni broj
-    prikazuju samo kao osnovna valuta.
+    {"```"}Primjer: Igrač ima 10 zlata i troši 3 bakra. Njihov novi saldo će se automatski prikazati kao 9 zlata, 9 srebra i 7 bakra.{"```"}
+    - Valute prikazane kao cijeli broj prikazuju svaki apoen, dok se valute prikazane kao decimalni broj prikazuju samo kao osnovna valuta.
     {"```"}Primjer: Gore navedeni igrač s omogućenim decimalnim prikazom prikazat će se kao 9.97 zlata.{"```"}
 config-btn-toggle-display-current = Promijeni prikaz (Trenutno: { $type })
 config-msg-no-denominations = Apoeni nisu konfigurirani.
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}Upravljanje trgovinom: { $shopName }{"**"}
 config-label-shop-type = {"**"}Vrsta:{"**"} { $type }
 config-label-shop-type-text = Tekstualni kanal
 config-label-shop-type-forum-thread = Forum tema
-config-label-shopkeeper = {"**"}Trgovac:{"**"} { $name }
 config-label-shop-description = {"**"}Opis:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanal:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Uredite detalje i predmete trgovine putem čarobnjaka.
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = Nije konfigurirano.
 config-label-rp-experience = {"**"}Iskustvo:{"**"} { $xp }
 config-label-rp-items = {"**"}Predmeti:{"**"}
 config-label-rp-currency = {"**"}Valuta:{"**"}
+
+config-label-rp-notifications = {"**"}Obavijesti o nagradama:{"**"} { $mode }
+config-desc-rp-notifications = Obavijesti igrače kada zarade nagrade za igranje uloga, bilo u kanalu u kojem su ih zaradili ili u namjenskom kanalu dnevnika.
+config-label-rp-notification-channel = {"**"}Kanal obavijesti:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Istek poruke u kanalu:{"**"} { $seconds } sekundi
+config-label-rp-notification-timeout-persist = {"**"}Istek poruke u kanalu:{"**"} Nema (poruke se zadržavaju)
+config-msg-rp-notification-channel-none = ⚠️ Nije konfigurirano. Obavijesti se neće slati dok se ne odabere kanal.
 
 ## Language View
 config-title-language = {"**"}Konfiguracija poslužitelja - Jezik{"**"}

@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     ReQuest에 관심을 가져 주셔서 감사합니다! 이 서버는 ReQuest의 승인된 테스트 서버 목록에 포함되어 있지 않습니다.
     아래 지원 Discord에 참여하시고, 개발팀에 테스트 접근 권한을 요청해 주세요.
 
-    [ReQuest 개발 Discord](https://discord.gg/Zq37gj4)
+    {"["}ReQuest 개발 Discord](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = 다음 명령어가 { $guildName }, ID { $guildId }에 동기화되었습니다
 admin-embed-title-sync-global = 다음 명령어가 전역으로 동기화되었습니다
 admin-error-missing-scope = ReQuest에 대상 길드에서 올바른 범위가 설정되어 있지 않습니다. `applications.commands` 권한을 추가한 후 다시 시도해 주세요.

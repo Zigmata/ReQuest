@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Απενεργοποιημένο (Δεν Έχε�
 # Static kits
 config-btn-create-new-kit = Δημιουργία Νέου Κιτ
 config-btn-delete-kit = Διαγραφή Κιτ
-config-btn-add-currency = Προσθήκη Νομίσματος
+config-btn-edit-kit-currency = Επεξεργασία Νομίσματος
 
 # Roleplay
 config-btn-toggle-rp-rewards = Εναλλαγή Ανταμοιβών RP
@@ -75,6 +75,7 @@ config-btn-configure-quests = Ρύθμιση Quests
 config-btn-configure-players = Ρύθμιση Παικτών
 config-btn-configure-currency = Ρύθμιση Νομισμάτων
 config-btn-configure-rp-rewards = Ρύθμιση Ανταμοιβών RP
+config-btn-rp-notification-timeout = Λήξη Χρόνου Μηνύματος
 config-btn-configure-shops = Ρύθμιση Καταστημάτων
 config-btn-new-char-setup = Εγκατάσταση Νέου Χαρ.
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = Μη έγκυρη μορφή κόστους �
 config-error-cost-amount-invalid = Μη έγκυρο ποσό "{ $amount }" για νόμισμα: "{ $currency }". Το ποσό πρέπει να είναι θετικός αριθμός.
 config-error-unknown-currency = Άγνωστο νόμισμα `{ $currency }`. Χρησιμοποιήστε έγκυρο νόμισμα ρυθμισμένο σε αυτόν τον διακομιστή.
 config-error-item-already-exists = Ένα αντικείμενο με το όνομα { $itemName } υπάρχει ήδη σε αυτό το κατάστημα.
+config-error-item-not-found-in-stock = Το αντικείμενο που επεξεργάζεστε δεν υπάρχει πλέον στο απόθεμα αυτού του καταστήματος.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Ενημέρωση Καταστήματος μέσω JSON
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = π.χ., Αρχικό Κιτ Πολεμιστ
 config-modal-label-description = Περιγραφή
 config-modal-placeholder-kit-description = Προαιρετική περιγραφή για αυτό το κιτ
 config-error-kit-name-exists = Ένα στατικό κιτ με το όνομα "{ $kitName }" υπάρχει ήδη. Επιλέξτε διαφορετικό όνομα.
+config-error-kit-not-found = Το κιτ που επεξεργάζεστε δεν υπάρχει πλέον.
+config-error-kit-item-not-found = Το αντικείμενο που επεξεργάζεστε δεν υπάρχει πλέον σε αυτό το κιτ.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Προσθήκη/Επεξεργασία Αντικειμένου Κιτ
 config-modal-placeholder-kit-item-quantity = Εισάγετε την ποσότητα αυτού του αντικειμένου που θα περιλαμβάνεται στο κιτ
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Προσθήκη Νομίσματος Κιτ
-config-modal-placeholder-currency-eg = π.χ., Χρυσός
-config-modal-placeholder-amount-eg = π.χ., 100
-config-error-amount-must-be-number = Το ποσό πρέπει να είναι αριθμός.
+config-modal-title-kit-currency = Επεξεργασία Νομίσματος Κιτ
+config-modal-placeholder-currency-eg = π.χ., Χρυσός: 100
+config-error-currency-amount-not-payable = Αυτό το ποσό σε { $currencyName } δεν μπορεί να αποδοθεί ακριβώς. Η μικρότερη υποδιαίρεση είναι { $denomination }.
 config-error-amount-exceeds-maximum = Το ποσό δεν μπορεί να υπερβαίνει το { $max }.
 config-error-no-currencies-on-server = Δεν έχουν ρυθμιστεί νομίσματα στον διακομιστή.
 config-error-currency-not-found-short = Το νόμισμα "{ $currency }" δεν βρέθηκε.
-config-error-denomination-not-found = Η ονομαστική αξία "{ $denomination }" δεν βρέθηκε στη ρύθμιση νομισμάτων.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Ρυθμίσεις Roleplay
@@ -270,6 +272,10 @@ config-error-min-length-invalid = Το ελάχιστο μήκος μηνύμα�
 config-error-cooldown-invalid = Η περίοδος αναμονής πρέπει να είναι μη αρνητικός ακέραιος.
 config-error-threshold-invalid = Το κατώφλι μηνυμάτων πρέπει να είναι θετικός ακέραιος.
 config-error-frequency-invalid = Η συχνότητα πρέπει να είναι θετικός ακέραιος.
+config-modal-title-rp-notification-timeout = Λήξη Χρόνου Μηνυμάτων στο Κανάλι
+config-modal-label-rp-notification-timeout = Λήξη σε δευτερόλεπτα (0 = χωρίς διαγραφή)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Η λήξη χρόνου μηνύματος πρέπει να είναι ακέραιος από 0 έως 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Ρύθμιση Ανταμοιβών Roleplay
@@ -348,6 +354,16 @@ config-select-option-scheduled = Προγραμματισμένο
 config-select-desc-scheduled = Οι ανταμοιβές χορηγούνται μία φορά εντός καθορισμένης περιόδου επαναφοράς.
 config-select-option-accrued = Σωρευτικό
 config-select-desc-accrued = Οι ανταμοιβές χορηγούνται επαναλαμβανόμενα βάσει καθορισμένων επιπέδων δραστηριότητας.
+config-select-placeholder-rp-notification-mode = Επιλέξτε Λειτουργία Ειδοποιήσεων
+config-select-option-rp-notify-disabled = Απενεργοποιημένο
+config-select-desc-rp-notify-disabled = Οι ανταμοιβές χορηγούνται αθόρυβα.
+config-select-option-rp-notify-channel = Στο Κανάλι
+config-select-desc-rp-notify-channel = Απάντηση στο μήνυμα που ανταμείφθηκε.
+config-select-option-rp-notify-log = Κανάλι Καταγραφής
+config-select-desc-rp-notify-log = Δημοσίευση όλων των ειδοποιήσεων ανταμοιβών σε ένα κανάλι.
+config-select-option-rp-notify-both = Και τα Δύο
+config-select-desc-rp-notify-both = Απάντηση στο κανάλι και δημοσίευση στο κανάλι καταγραφής.
+config-select-placeholder-rp-notification-channel = Επιλέξτε Κανάλι Καταγραφής Ειδοποιήσεων
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Επιλέξτε Περίοδο Επαναφοράς
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}Ανταμοιβές Roleplay{"**"}
 config-wizard-rp-status = - Κατάσταση: { $status }
 config-wizard-rp-mode = - Λειτουργία: { $mode }
 config-wizard-rp-channels = - Παρακολουθούμενα Κανάλια: { $count }
+config-wizard-rp-notifications = - Ειδοποιήσεις Ανταμοιβών: { $mode }
+config-wizard-rp-notify-channel = - Κανάλι Ειδοποιήσεων: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Οι παίκτες δεν ειδοποιούνται όταν κερδίζουν ανταμοιβές roleplay.
+config-wizard-rp-notify-no-channel = - ⚠️ Έχει επιλεγεί η λειτουργία Καναλιού Καταγραφής, αλλά δεν έχει ρυθμιστεί κανάλι ειδοποιήσεων.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Το Κανάλι Ειδοποιήσεων Δεν Βρέθηκε/Διαγράφηκε από τον Διακομιστή
+config-wizard-rp-notify-blocked-channels = - ⚠️ Ο { $botMention } δεν μπορεί να δημοσιεύσει ειδοποιήσεις σε: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Τα νομίσματα ανταμοιβής δεν βρέθηκαν στη ρύθμιση νομισμάτων (οι ανταμοιβές δεν θα δοθούν): { $currencies }
 config-wizard-shops = {"**"}Καταστήματα{"**"}
 config-wizard-shops-count = - Ρυθμισμένα Καταστήματα: { $count }
 config-wizard-shops-more = - ...και { $count } ακόμη
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = Δεν έχουν ρυθμιστεί ρόλοι GM.
 config-title-channels = {"**"}Ρύθμιση Διακομιστή - Κανάλια{"**"}
 
 config-label-quest-board = {"**"}Πίνακας Quest:{"**"} { $channel }
-config-desc-quest-board = Το κανάλι όπου θα δημοσιεύονται τα νέα/ενεργά quests.
+config-desc-quest-board = Τα κανάλια όπου θα δημοσιεύονται τα νέα/ενεργά quests. Αν επιλέξετε περισσότερα από ένα, οι GM επιλέγουν πίνακα για κάθε quest.
 config-label-quest-board-default = {"**"}Πίνακας Quest:{"**"} Δεν Ρυθμίστηκε
 
 config-label-player-board = {"**"}Πίνακας Παικτών:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Προσθήκη/Τροποποίηση Ανταμοιβών{"**"}
     Ανοίγει ένα παράθυρο εισαγωγής για προσθήκη, τροποποίηση ή αφαίρεση ανταμοιβών GM.
 
-    > Οι ρυθμισμένες ανταμοιβές ισχύουν ανά quest. Κάθε φορά που ένας Game Master ολοκληρώνει ένα quest, θα
-    λαμβάνει τις ρυθμισμένες ανταμοιβές παρακάτω στον ενεργό χαρακτήρα του.
+    > Οι ρυθμισμένες ανταμοιβές ισχύουν ανά quest. Κάθε φορά που ένας Game Master ολοκληρώνει ένα quest, θα λαμβάνει τις ρυθμισμένες ανταμοιβές παρακάτω στον ενεργό χαρακτήρα του.
 config-msg-no-rewards = Δεν έχουν ρυθμιστεί ανταμοιβές.
 config-label-gm-experience = {"**"}Εμπειρία:{"**"} { $xp }
 config-label-gm-items = {"**"}Αντικείμενα:{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - Η προσθήκη ονομαστικής αξίας απαιτεί όνομα και αξία σχετική με το βασικό νόμισμα.
     {"```"}Παράδειγμα: Στο Gold δίνονται δύο ονομαστικές αξίες: silver (αξία 0.1) και copper (αξία 0.01).{"```"}
     - Οποιαδήποτε συναλλαγή που αφορά βασικό νόμισμα ή τις ονομαστικές αξίες του θα μετατρέπεται αυτόματα.
-    {"```"}Παράδειγμα: Ένας παίκτης έχει 10 gold και ξοδεύει 3 copper. Το νέο υπόλοιπό του θα εμφανίζεται αυτόματα ως
-    9 gold, 9 silver και 7 copper.{"```"}
-    - Τα νομίσματα που εμφανίζονται ως ακέραιος θα δείχνουν κάθε ονομαστική αξία, ενώ τα νομίσματα που εμφανίζονται ως δεκαδικός
-    θα δείχνουν μόνο ως βασικό νόμισμα.
+    {"```"}Παράδειγμα: Ένας παίκτης έχει 10 gold και ξοδεύει 3 copper. Το νέο υπόλοιπό του θα εμφανίζεται αυτόματα ως 9 gold, 9 silver και 7 copper.{"```"}
+    - Τα νομίσματα που εμφανίζονται ως ακέραιος θα δείχνουν κάθε ονομαστική αξία, ενώ τα νομίσματα που εμφανίζονται ως δεκαδικός θα δείχνουν μόνο ως βασικό νόμισμα.
     {"```"}Παράδειγμα: Ο παραπάνω παίκτης με ενεργοποιημένη δεκαδική εμφάνιση θα φαίνεται ως 9.97 gold.{"```"}
 config-btn-toggle-display-current = Εναλλαγή Εμφάνισης (Τρέχον: { $type })
 config-msg-no-denominations = Δεν έχουν ρυθμιστεί ονομαστικές αξίες.
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}Διαχείριση Καταστήματος: 
 config-label-shop-type = {"**"}Τύπος:{"**"} { $type }
 config-label-shop-type-text = Κανάλι Κειμένου
 config-label-shop-type-forum-thread = Νήμα Forum
-config-label-shopkeeper = {"**"}Καταστηματάρχης:{"**"} { $name }
 config-label-shop-description = {"**"}Περιγραφή:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Κανάλι:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Επεξεργασία λεπτομερειών και αντικειμένων καταστήματος μέσω Οδηγού.
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = Δεν ρυθμίστηκαν.
 config-label-rp-experience = {"**"}Εμπειρία:{"**"} { $xp }
 config-label-rp-items = {"**"}Αντικείμενα:{"**"}
 config-label-rp-currency = {"**"}Νόμισμα:{"**"}
+
+config-label-rp-notifications = {"**"}Ειδοποιήσεις Ανταμοιβών:{"**"} { $mode }
+config-desc-rp-notifications = Ειδοποιήστε τους παίκτες όταν κερδίζουν ανταμοιβές roleplay, είτε στο κανάλι όπου τις κέρδισαν είτε σε ένα αποκλειστικό κανάλι καταγραφής.
+config-label-rp-notification-channel = {"**"}Κανάλι Ειδοποιήσεων:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Λήξη Χρόνου Μηνυμάτων στο Κανάλι:{"**"} { $seconds } δευτερόλεπτα
+config-label-rp-notification-timeout-persist = {"**"}Λήξη Χρόνου Μηνυμάτων στο Κανάλι:{"**"} Καμία (τα μηνύματα διατηρούνται)
+config-msg-rp-notification-channel-none = ⚠️ Δεν έχει ρυθμιστεί. Οι ειδοποιήσεις δεν θα αποστέλλονται μέχρι να επιλεγεί κανάλι.
 
 ## Language View
 config-title-language = {"**"}Ρύθμιση Διακομιστή - Γλώσσα{"**"}

@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = 已停用（未設定起始財富）
 # Static kits
 config-btn-create-new-kit = 建立新套組
 config-btn-delete-kit = 刪除套組
-config-btn-add-currency = 新增貨幣
+config-btn-edit-kit-currency = 編輯貨幣
 
 # Roleplay
 config-btn-toggle-rp-rewards = 切換角色扮演獎勵
@@ -75,6 +75,7 @@ config-btn-configure-quests = 設定 Quest
 config-btn-configure-players = 設定玩家
 config-btn-configure-currency = 設定貨幣
 config-btn-configure-rp-rewards = 設定角色扮演獎勵
+config-btn-rp-notification-timeout = 訊息逾時
 config-btn-configure-shops = 設定商店
 config-btn-new-char-setup = 新角色設定
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = 選項中的費用格式無效：「{ $option
 config-error-cost-amount-invalid = 貨幣「{ $currency }」的金額「{ $amount }」無效。金額必須為正數。
 config-error-unknown-currency = 未知貨幣 `{ $currency }`。請使用此伺服器上已設定的有效貨幣。
 config-error-item-already-exists = 此商店中已存在名為 { $itemName } 的物品。
+config-error-item-not-found-in-stock = 正在編輯的物品已不在此商店的庫存中。
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = 透過 JSON 更新商店
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = 例如：戰士入門套組
 config-modal-label-description = 描述
 config-modal-placeholder-kit-description = 此套組的選填描述
 config-error-kit-name-exists = 名為「{ $kitName }」的固定套組已存在。請選擇其他名稱。
+config-error-kit-not-found = 正在編輯的套組已不存在。
+config-error-kit-item-not-found = 正在編輯的物品已不在此套組中。
 
 # StaticKitItemModal
 config-modal-title-kit-item = 新增/編輯套組物品
 config-modal-placeholder-kit-item-quantity = 輸入此物品在套組中的數量
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = 新增套組貨幣
-config-modal-placeholder-currency-eg = 例如：Gold
-config-modal-placeholder-amount-eg = 例如：100
-config-error-amount-must-be-number = 金額必須為數字。
+config-modal-title-kit-currency = 編輯套組貨幣
+config-modal-placeholder-currency-eg = 例如：Gold: 100
+config-error-currency-amount-not-payable = 此 { $currencyName } 金額無法精確發放。其最小面額為 { $denomination }。
 config-error-amount-exceeds-maximum = 金額不能超過 { $max }。
 config-error-no-currencies-on-server = 伺服器上未設定任何貨幣。
 config-error-currency-not-found-short = 找不到貨幣「{ $currency }」。
-config-error-denomination-not-found = 在貨幣設定中找不到面額「{ $denomination }」。
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = 角色扮演設定
@@ -270,6 +272,10 @@ config-error-min-length-invalid = 最低訊息長度必須為非負整數。
 config-error-cooldown-invalid = 冷卻時間必須為非負整數。
 config-error-threshold-invalid = 訊息門檻必須為正整數。
 config-error-frequency-invalid = 頻率必須為正整數。
+config-modal-title-rp-notification-timeout = 頻道內訊息逾時
+config-modal-label-rp-notification-timeout = 逾時秒數（0 = 永不刪除）
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = 訊息逾時必須為 0 到 999 之間的整數。
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = 設定角色扮演獎勵
@@ -348,6 +354,16 @@ config-select-option-scheduled = 排程
 config-select-desc-scheduled = 在指定的重設週期內，獎勵僅發放一次。
 config-select-option-accrued = 累計
 config-select-desc-accrued = 獎勵根據指定的活躍程度重複發放。
+config-select-placeholder-rp-notification-mode = 選擇通知模式
+config-select-option-rp-notify-disabled = 已停用
+config-select-desc-rp-notify-disabled = 獎勵將靜默發放。
+config-select-option-rp-notify-channel = 頻道內
+config-select-desc-rp-notify-channel = 回覆獲得獎勵的訊息。
+config-select-option-rp-notify-log = 紀錄頻道
+config-select-desc-rp-notify-log = 將所有獎勵通知發佈至單一頻道。
+config-select-option-rp-notify-both = 兩者
+config-select-desc-rp-notify-both = 在頻道內回覆並發佈至紀錄頻道。
+config-select-placeholder-rp-notification-channel = 選擇通知紀錄頻道
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = 選擇重設週期
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}角色扮演獎勵{"**"}
 config-wizard-rp-status = - 狀態：{ $status }
 config-wizard-rp-mode = - 模式：{ $mode }
 config-wizard-rp-channels = - 監控頻道：{ $count }
+config-wizard-rp-notifications = - 獎勵通知：{ $mode }
+config-wizard-rp-notify-channel = - 通知頻道：{ $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ 玩家獲得角色扮演獎勵時不會收到通知。
+config-wizard-rp-notify-no-channel = - ⚠️ 已選擇紀錄頻道模式，但尚未設定通知頻道。
+config-wizard-rp-notify-channel-not-found = - ⚠️ 通知頻道在伺服器中找不到/已刪除
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } 無法在以下頻道發佈通知：{ $channels }
+config-wizard-rp-invalid-currency = - ⚠️ 貨幣設定中找不到以下獎勵貨幣（獎勵將不會發放）：{ $currencies }
 config-wizard-shops = {"**"}商店{"**"}
 config-wizard-shops-count = - 已設定商店：{ $count }
 config-wizard-shops-more = - ⋯以及其他 { $count } 間
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = 未設定 GM 身分組。
 config-title-channels = {"**"}伺服器設定 - 頻道{"**"}
 
 config-label-quest-board = {"**"}Quest 公告板：{"**"} { $channel }
-config-desc-quest-board = 新的/進行中的 Quest 將發布至此頻道。
+config-desc-quest-board = 新的/進行中的 Quest 將發布至這些頻道。如果選擇多個頻道，GM 會為每個 Quest 選擇公告板。
 config-label-quest-board-default = {"**"}Quest 公告板：{"**"} 未設定
 
 config-label-player-board = {"**"}玩家公告板：{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}新增/修改獎勵{"**"}
     開啟輸入視窗以新增、修改或移除 GM 獎勵。
 
-    > 設定的獎勵是以每次 Quest 為單位。每當 GM 完成一次 Quest，
-    將在其啟用角色上獲得以下設定的獎勵。
+    > 設定的獎勵是以每次 Quest 為單位。每當 GM 完成一次 Quest，將在其啟用角色上獲得以下設定的獎勵。
 config-msg-no-rewards = 未設定獎勵。
 config-label-gm-experience = {"**"}經驗值：{"**"} { $xp }
 config-label-gm-items = {"**"}物品：{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - 新增面額時需要指定名稱及相對於基礎貨幣的數值。
     {"```"}範例：Gold 被賦予兩個面額：silver（數值 0.1）和 copper（數值 0.01）。{"```"}
     - 任何涉及基礎貨幣或其面額的交易將自動進行轉換。
-    {"```"}範例：一位玩家擁有 10 gold 並花費 3 copper。其新餘額將自動顯示為
-    9 gold、9 silver 和 7 copper。{"```"}
-    - 以整數顯示的貨幣會顯示每個面額，而以小數顯示的貨幣
-    僅顯示基礎貨幣。
+    {"```"}範例：一位玩家擁有 10 gold 並花費 3 copper。其新餘額將自動顯示為 9 gold、9 silver 和 7 copper。{"```"}
+    - 以整數顯示的貨幣會顯示每個面額，而以小數顯示的貨幣僅顯示基礎貨幣。
     {"```"}範例：上述玩家啟用小數顯示後，將顯示為 9.97 gold。{"```"}
 config-btn-toggle-display-current = 切換顯示方式（目前：{ $type }）
 config-msg-no-denominations = 未設定面額。
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}管理商店：{ $shopName }{"**"}
 config-label-shop-type = {"**"}類型：{"**"} { $type }
 config-label-shop-type-text = 文字頻道
 config-label-shop-type-forum-thread = Forum 討論串
-config-label-shopkeeper = {"**"}店主：{"**"} { $name }
 config-label-shop-description = {"**"}描述：{"**"} { $description }
 config-label-shop-channel-info = {"**"}頻道：{"**"} <#{ $channelId }>
 config-desc-edit-wizard = 透過精靈編輯商店詳情和物品。
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = 未設定。
 config-label-rp-experience = {"**"}經驗值：{"**"} { $xp }
 config-label-rp-items = {"**"}物品：{"**"}
 config-label-rp-currency = {"**"}貨幣：{"**"}
+
+config-label-rp-notifications = {"**"}獎勵通知：{"**"} { $mode }
+config-desc-rp-notifications = 在玩家獲得角色扮演獎勵時通知他們，可於獲得獎勵的頻道內通知，或發佈至專用紀錄頻道。
+config-label-rp-notification-channel = {"**"}通知頻道：{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}頻道內訊息逾時：{"**"} { $seconds } 秒
+config-label-rp-notification-timeout-persist = {"**"}頻道內訊息逾時：{"**"} 無（保留訊息）
+config-msg-rp-notification-channel-none = ⚠️ 尚未設定。選擇頻道前不會傳送通知。
 
 ## Language View
 config-title-language = {"**"}伺服器設定 - 語言{"**"}

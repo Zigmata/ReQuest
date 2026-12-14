@@ -14,6 +14,7 @@ class QuestFields:
     QUEST_ID = 'questId'
     GUILD_ID = 'guildId'
     MESSAGE_ID = 'messageId'
+    CHANNEL_ID = 'channelId'
     TITLE = 'title'
     DESCRIPTION = 'description'
     MAX_PARTY_SIZE = 'maxPartySize'
@@ -31,6 +32,7 @@ class QuestFields:
     IMAGE_URL = 'imageUrl'
     LARGE_IMAGE_URL = 'largeImageUrl'
     PARTY_ROLE_NAME = 'partyRoleName'
+    PENDING_EDITS = 'pendingEdits'
 
 
 class QuestStatus:
@@ -68,6 +70,7 @@ class CurrencyFields:
 
 class ConfigFields:
     QUEST_CHANNEL = 'questChannel'
+    QUEST_CHANNELS = 'questChannels'
     PLAYER_BOARD_CHANNEL = 'playerBoardChannel'
     PLAYER_TRANSACTION_LOG_CHANNEL = 'playerTransactionLogChannel'
     GM_TRANSACTION_LOG_CHANNEL = 'gmTransactionLogChannel'
@@ -83,6 +86,7 @@ class ConfigFields:
     QUEST_WAIT_LIST = 'questWaitList'
     QUEST_ROLE_MODE = 'questRoleMode'
     QUEST_ROLE_ASSIGNMENTS = 'questRoleAssignments'
+    KITS = 'kits'
 
 
 MAX_QUEST_ROLES_PER_GM = 20
@@ -108,6 +112,12 @@ class RoleplayFields:
     ITEMS = 'items'
     CURRENCY = 'currency'
     XP = 'xp'
+    NOTIFICATION_MODE = 'notificationMode'
+    NOTIFICATION_CHANNEL = 'notificationChannel'
+    NOTIFICATION_TIMEOUT = 'notificationTimeout'
+
+
+RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS = 60
 
 
 class RestockFields:

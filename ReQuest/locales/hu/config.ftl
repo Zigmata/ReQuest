@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Letiltva (Nincs kezdő vagyon konfigurálva)
 # Static kits
 config-btn-create-new-kit = Új készlet létrehozása
 config-btn-delete-kit = Készlet törlése
-config-btn-add-currency = Valuta hozzáadása
+config-btn-edit-kit-currency = Valuta szerkesztése
 
 # Roleplay
 config-btn-toggle-rp-rewards = RP jutalmak váltása
@@ -75,6 +75,7 @@ config-btn-configure-quests = Questek beállítása
 config-btn-configure-players = Játékosok beállítása
 config-btn-configure-currency = Valuta beállítása
 config-btn-configure-rp-rewards = RP jutalmak beállítása
+config-btn-rp-notification-timeout = Üzenet időkorlátja
 config-btn-configure-shops = Boltok beállítása
 config-btn-new-char-setup = Új karakter beáll.
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = Érvénytelen árformátum: „{ $option }". 
 config-error-cost-amount-invalid = Érvénytelen összeg „{ $amount }" a(z) „{ $currency }" valutához. Az összegnek pozitív számnak kell lennie.
 config-error-unknown-currency = Ismeretlen valuta `{ $currency }`. Kérjük, használj egy, a szerveren konfigurált érvényes valutát.
 config-error-item-already-exists = Már létezik egy { $itemName } nevű tárgy ebben a boltban.
+config-error-item-not-found-in-stock = A szerkesztett tárgy már nincs ennek a boltnak a készletében.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Bolt frissítése JSON-nal
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = pl. Harcos kezdőcsomag
 config-modal-label-description = Leírás
 config-modal-placeholder-kit-description = Opcionális leírás ehhez a készlethez
 config-error-kit-name-exists = Már létezik egy „{ $kitName }" nevű statikus készlet. Kérjük, válassz másik nevet.
+config-error-kit-not-found = A szerkesztett készlet már nem létezik.
+config-error-kit-item-not-found = A szerkesztett tárgy már nincs ebben a készletben.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Készlet tárgy hozzáadása/szerkesztése
 config-modal-placeholder-kit-item-quantity = Add meg a készletbe kerülő mennyiséget
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Készlet valuta hozzáadása
-config-modal-placeholder-currency-eg = pl. Arany
-config-modal-placeholder-amount-eg = pl. 100
-config-error-amount-must-be-number = Az összegnek számnak kell lennie.
+config-modal-title-kit-currency = Készlet valuta szerkesztése
+config-modal-placeholder-currency-eg = pl. Arany: 100
+config-error-currency-amount-not-payable = Ez az összeg ({ $currencyName }) nem fizethető ki pontosan. A legkisebb címlet: { $denomination }.
 config-error-amount-exceeds-maximum = Az összeg nem haladhatja meg a { $max } értéket.
 config-error-no-currencies-on-server = Nincsenek valuták konfigurálva a szerveren.
 config-error-currency-not-found-short = A(z) „{ $currency }" valuta nem található.
-config-error-denomination-not-found = A(z) „{ $denomination }" címlet nem található a valutakonfigurációban.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Szerepjáték beállítások
@@ -270,6 +272,10 @@ config-error-min-length-invalid = A minimális üzenethossznak nemnegatív egés
 config-error-cooldown-invalid = A lehűlési időnek nemnegatív egész számnak kell lennie.
 config-error-threshold-invalid = Az üzenetküszöbnek pozitív egész számnak kell lennie.
 config-error-frequency-invalid = A gyakoriságnak pozitív egész számnak kell lennie.
+config-modal-title-rp-notification-timeout = Csatornán belüli üzenetek időkorlátja
+config-modal-label-rp-notification-timeout = Időkorlát másodpercben (0 = soha ne törölje)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Az üzenet időkorlátjának 0 és 999 közötti egész számnak kell lennie.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Szerepjáték jutalmak beállítása
@@ -348,6 +354,16 @@ config-select-option-scheduled = Ütemezett
 config-select-desc-scheduled = A jutalmak a megadott visszaállítási időszakon belül egyszer kerülnek kiosztásra.
 config-select-option-accrued = Gyűjtött
 config-select-desc-accrued = A jutalmak ismételten kiosztásra kerülnek a megadott aktivitási szintek alapján.
+config-select-placeholder-rp-notification-mode = Válassz értesítési módot
+config-select-option-rp-notify-disabled = Letiltva
+config-select-desc-rp-notify-disabled = A jutalmak értesítés nélkül kerülnek kiosztásra.
+config-select-option-rp-notify-channel = Csatornán belül
+config-select-desc-rp-notify-channel = Válasz a jutalmazott üzenetre.
+config-select-option-rp-notify-log = Naplócsatorna
+config-select-desc-rp-notify-log = Minden jutalomértesítés közzététele egyetlen csatornában.
+config-select-option-rp-notify-both = Mindkettő
+config-select-desc-rp-notify-both = Válasz a csatornán belül és közzététel a naplócsatornában.
+config-select-placeholder-rp-notification-channel = Válassz értesítési naplócsatornát
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Válaszd ki a visszaállítási időszakot
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}Szerepjáték jutalmak{"**"}
 config-wizard-rp-status = - Állapot: { $status }
 config-wizard-rp-mode = - Mód: { $mode }
 config-wizard-rp-channels = - Figyelt csatornák: { $count }
+config-wizard-rp-notifications = - Jutalomértesítések: { $mode }
+config-wizard-rp-notify-channel = - Értesítési csatorna: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ A játékosok nem kapnak értesítést, amikor szerepjáték jutalmat szereznek.
+config-wizard-rp-notify-no-channel = - ⚠️ Naplócsatorna mód van kiválasztva, de nincs értesítési csatorna konfigurálva.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Az értesítési csatorna nem található/törölve lett a szerverről
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } nem tud értesítéseket közzétenni itt: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ A jutalompénznemek nem találhatók a pénznembeállításokban (a jutalmak nem lesznek kiosztva): { $currencies }
 config-wizard-shops = {"**"}Boltok{"**"}
 config-wizard-shops-count = - Konfigurált boltok: { $count }
 config-wizard-shops-more = - ...és még { $count } további
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = Nincsenek GM szerepek konfigurálva.
 config-title-channels = {"**"}Szerver konfiguráció - Csatornák{"**"}
 
 config-label-quest-board = {"**"}Quest hirdetőtábla:{"**"} { $channel }
-config-desc-quest-board = A csatorna, ahol az új/aktív questek kerülnek közzétételre.
+config-desc-quest-board = A csatornák, ahol az új/aktív questek közzétételre kerülnek. Ha többet választasz, a GM-ek minden questhez kiválasztanak egy hirdetőtáblát.
 config-label-quest-board-default = {"**"}Quest hirdetőtábla:{"**"} Nincs konfigurálva
 
 config-label-player-board = {"**"}Játékos hirdetőtábla:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Jutalmak hozzáadása/módosítása{"**"}
     Megnyit egy beviteli ablakot a GM jutalmak hozzáadásához, módosításához vagy eltávolításához.
 
-    > A konfigurált jutalmak questenként értendők. Minden alkalommal, amikor egy GM befejez egy questet, az aktív
-    karaktere megkapja az alább beállított jutalmakat.
+    > A konfigurált jutalmak questenként értendők. Minden alkalommal, amikor egy GM befejez egy questet, az aktív karaktere megkapja az alább beállított jutalmakat.
 config-msg-no-rewards = Nincsenek jutalmak konfigurálva.
 config-label-gm-experience = {"**"}Tapasztalat:{"**"} { $xp }
 config-label-gm-items = {"**"}Tárgyak:{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - Címlet hozzáadásához meg kell adni egy nevet és egy értéket az alapvalutához viszonyítva.
     {"```"}Példa: Az arany két címletet kap: ezüst (értéke 0,1) és réz (értéke 0,01).{"```"}
     - Az alapvalutát vagy annak címleteit érintő tranzakciók automatikusan átváltásra kerülnek.
-    {"```"}Példa: Egy játékosnak van 10 aranya, és elkölt 3 rezet. Az új egyenlege automatikusan
-    9 arany, 9 ezüst és 7 rézként jelenik meg.{"```"}
-    - Az egész számként megjelenített valuták minden címletet megmutatnak, míg a tizedesként megjelenítettek
-    csak az alapvalutát mutatják.
+    {"```"}Példa: Egy játékosnak van 10 aranya, és elkölt 3 rezet. Az új egyenlege automatikusan 9 arany, 9 ezüst és 7 rézként jelenik meg.{"```"}
+    - Az egész számként megjelenített valuták minden címletet megmutatnak, míg a tizedesként megjelenítettek csak az alapvalutát mutatják.
     {"```"}Példa: A fenti játékos tizedes megjelenítéssel 9,97 aranyként jelenik meg.{"```"}
 config-btn-toggle-display-current = Megjelenítés váltása (Jelenlegi: { $type })
 config-msg-no-denominations = Nincsenek címletek konfigurálva.
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}Bolt kezelése: { $shopName }{"**"}
 config-label-shop-type = {"**"}Típus:{"**"} { $type }
 config-label-shop-type-text = Szöveges csatorna
 config-label-shop-type-forum-thread = Forum téma
-config-label-shopkeeper = {"**"}Boltos:{"**"} { $name }
 config-label-shop-description = {"**"}Leírás:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Csatorna:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Bolt részleteinek és tárgyainak szerkesztése varázslóval.
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = Nincs konfigurálva.
 config-label-rp-experience = {"**"}Tapasztalat:{"**"} { $xp }
 config-label-rp-items = {"**"}Tárgyak:{"**"}
 config-label-rp-currency = {"**"}Valuta:{"**"}
+
+config-label-rp-notifications = {"**"}Jutalomértesítések:{"**"} { $mode }
+config-desc-rp-notifications = Értesítsd a játékosokat, amikor szerepjáték jutalmat szereznek, akár abban a csatornában, ahol szerezték, akár egy dedikált naplócsatornában.
+config-label-rp-notification-channel = {"**"}Értesítési csatorna:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Csatornán belüli üzenetek időkorlátja:{"**"} { $seconds } másodperc
+config-label-rp-notification-timeout-persist = {"**"}Csatornán belüli üzenetek időkorlátja:{"**"} Nincs (az üzenetek megmaradnak)
+config-msg-rp-notification-channel-none = ⚠️ Nincs konfigurálva. Amíg nincs kiválasztva csatorna, nem kerülnek kiküldésre értesítések.
 
 ## Language View
 config-title-language = {"**"}Szerver konfiguráció - Nyelv{"**"}

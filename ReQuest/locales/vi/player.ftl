@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Tác giả
 player-embed-footer-post-id = ID Bài viết: { $postId }
 player-error-board-channel-not-found = Không tìm thấy kênh Bảng Người chơi.
+player-error-board-post-not-found = Bài đăng trên Bảng người chơi này không còn tồn tại.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Thiết lập Kho đồ cho { $characterName }{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = Vật phẩm
 player-embed-field-quantity = Số lượng
 player-embed-footer-transaction-id = ID Giao dịch: { $transactionId }
 
+player-rp-reward-title = {"**"}Phần thưởng nhập vai{"**"}
+player-rp-reward-recipient = Nhân vật {"**"}{ $characterName }{"**"} của { $userMention } đã nhận được:
+player-rp-reward-experience = {"**"}Kinh nghiệm:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Vật phẩm{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Tiền tệ:{"**"}
+player-rp-reward-next-reset = -# Phần thưởng tiếp theo khả dụng vào { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Người chơi bạn muốn giao dịch không có nhân vật nào!
 player-error-trade-no-active = Người chơi bạn muốn giao dịch không có nhân vật đang hoạt động trên máy chủ này!
+player-error-trade-self = Bạn không thể giao dịch với chính mình.
 
 # Spend currency embed
 player-embed-title-spend = Báo cáo Giao dịch Người chơi
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = Đã Gửi Đệ trình Kho đồ
 player-embed-desc-submission-sent =
     Đệ trình của bạn cho {"**"}{ $characterName }{"**"} đã được gửi đến đội GM để phê duyệt!
     Bạn sẽ được thông báo khi đã được xem xét.
-    [Xem Luồng Đệ trình]({ $threadUrl })
+    {"["}Xem Luồng Đệ trình]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Đã Áp dụng Kho đồ Khởi đầu

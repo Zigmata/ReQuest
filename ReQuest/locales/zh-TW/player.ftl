@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"}（ID：`{ $postId }`）
 player-embed-field-author = 作者
 player-embed-footer-post-id = 發文 ID：{ $postId }
 player-error-board-channel-not-found = 找不到玩家公告板頻道。
+player-error-board-post-not-found = 此玩家公告板貼文已不存在。
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}為 { $characterName } 設定背包{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = 物品
 player-embed-field-quantity = 數量
 player-embed-footer-transaction-id = 交易 ID：{ $transactionId }
 
+player-rp-reward-title = {"**"}角色扮演獎勵{"**"}
+player-rp-reward-recipient = { $userMention } 的角色 {"**"}{ $characterName }{"**"} 獲得了：
+player-rp-reward-experience = {"**"}經驗值：{"**"} +{ $xp }
+player-rp-reward-items = {"**"}物品{"**"}（{ $location }）：
+player-rp-reward-currency = {"**"}貨幣：{"**"}
+player-rp-reward-next-reset = -# 下次獎勵可領取時間：{ $time }（{ $relative }）
+
 # Trade errors
 player-error-trade-no-characters = 您嘗試交易的對象沒有任何角色！
 player-error-trade-no-active = 您嘗試交易的對象在此伺服器上沒有啟用的角色！
+player-error-trade-self = 您無法與自己交易。
 
 # Spend currency embed
 player-embed-title-spend = 玩家交易報告
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = 背包提交已發送
 player-embed-desc-submission-sent =
     您為 {"**"}{ $characterName }{"**"} 的提交已發送至 GM 團隊進行審核！
     審查完成後您將會收到通知。
-    [檢視提交討論串]({ $threadUrl })
+    {"["}檢視提交討論串]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = 已套用起始背包

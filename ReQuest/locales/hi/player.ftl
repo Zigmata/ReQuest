@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (आईडी: `{ $postId }`)
 player-embed-field-author = लेखक
 player-embed-footer-post-id = पोस्ट ID: { $postId }
 player-error-board-channel-not-found = खिलाड़ी बोर्ड चैनल नहीं मिला।
+player-error-board-post-not-found = यह खिलाड़ी बोर्ड पोस्ट अब मौजूद नहीं है।
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}{ $characterName } के लिए सामान सेटअप{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = वस्तु
 player-embed-field-quantity = मात्रा
 player-embed-footer-transaction-id = लेन-देन ID: { $transactionId }
 
+player-rp-reward-title = {"**"}रोलप्ले पुरस्कार{"**"}
+player-rp-reward-recipient = { $userMention } के चरित्र {"**"}{ $characterName }{"**"} को प्राप्त हुआ:
+player-rp-reward-experience = {"**"}अनुभव:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}वस्तुएँ{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}मुद्रा:{"**"}
+player-rp-reward-next-reset = -# अगला पुरस्कार { $time } ({ $relative }) उपलब्ध होगा
+
 # Trade errors
 player-error-trade-no-characters = जिस खिलाड़ी के साथ आप व्यापार करने का प्रयास कर रहे हैं उसका कोई चरित्र नहीं है!
 player-error-trade-no-active = जिस खिलाड़ी के साथ आप व्यापार करने का प्रयास कर रहे हैं उसका इस सर्वर पर कोई सक्रिय चरित्र नहीं है!
+player-error-trade-self = आप स्वयं के साथ व्यापार नहीं कर सकते।
 
 # Spend currency embed
 player-embed-title-spend = खिलाड़ी लेन-देन रिपोर्ट
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = सामान सबमिशन भे�
 player-embed-desc-submission-sent =
     {"**"}{ $characterName }{"**"} के लिए आपकी सबमिशन GM टीम को स्वीकृति के लिए भेज दी गई है!
     समीक्षा होने पर आपको सूचित किया जाएगा।
-    [सबमिशन Thread देखें]({ $threadUrl })
+    {"["}सबमिशन Thread देखें]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = शुरुआती सामान लागू

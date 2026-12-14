@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     ReQuest'e gösterdiğiniz ilgi için teşekkür ederiz! Sunucunuz, ReQuest'in yetkili test sunucuları listesinde bulunmuyor.
     Lütfen aşağıdaki destek Discord'una katılın ve test erişimi istemek için geliştirme ekibiyle iletişime geçin.
 
-    [ReQuest Geliştirme Discord'u](https://discord.gg/Zq37gj4)
+    {"["}ReQuest Geliştirme Discord'u](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = Aşağıdaki komutlar { $guildName } sunucusuna, ID { $guildId } ile eşitlendi
 admin-embed-title-sync-global = Aşağıdaki komutlar global olarak eşitlendi
 admin-error-missing-scope = ReQuest hedef sunucuda doğru kapsama sahip değil. `applications.commands` iznini ekleyip tekrar deneyin.

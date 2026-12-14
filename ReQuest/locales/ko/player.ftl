@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = 작성자
 player-embed-footer-post-id = 게시물 ID: { $postId }
 player-error-board-channel-not-found = 플레이어 게시판 채널을 찾을 수 없습니다.
+player-error-board-post-not-found = 이 플레이어 게시판 게시물은 더 이상 존재하지 않습니다.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}{ $characterName }의 인벤토리 설정{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = 아이템
 player-embed-field-quantity = 수량
 player-embed-footer-transaction-id = 거래 ID: { $transactionId }
 
+player-rp-reward-title = {"**"}롤플레이 보상{"**"}
+player-rp-reward-recipient = { $userMention }님의 캐릭터 {"**"}{ $characterName }{"**"}이(가) 받은 보상:
+player-rp-reward-experience = {"**"}경험치:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}아이템{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}화폐:{"**"}
+player-rp-reward-next-reset = -# 다음 보상 획득 가능 시간: { $time } ({ $relative })
+
 # 교환 오류
 player-error-trade-no-characters = 교환 대상 플레이어에게 캐릭터가 없습니다!
 player-error-trade-no-active = 교환 대상 플레이어가 이 서버에서 활성화된 캐릭터가 없습니다!
+player-error-trade-self = 자기 자신과는 교환할 수 없습니다.
 
 # 화폐 사용 임베드
 player-embed-title-spend = 플레이어 거래 보고서
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = 인벤토리 제출 완료
 player-embed-desc-submission-sent =
     {"**"}{ $characterName }{"**"}에 대한 제출이 GM 팀에 승인 검토를 위해 전송되었습니다!
     검토가 완료되면 알림을 받게 됩니다.
-    [제출 스레드 보기]({ $threadUrl })
+    {"["}제출 스레드 보기]({ $threadUrl })
 
 # 직접 적용 임베드 (승인 대기열 없음)
 player-embed-title-starting-inventory = 시작 인벤토리 적용됨

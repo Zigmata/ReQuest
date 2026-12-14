@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"}（ID: `{ $postId }`）
 player-embed-field-author = 作者
 player-embed-footer-post-id = 帖子 ID: { $postId }
 player-error-board-channel-not-found = 未找到玩家公告板频道。
+player-error-board-post-not-found = 此玩家公告板帖子已不存在。
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}为 { $characterName } 设置物品栏{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = 物品
 player-embed-field-quantity = 数量
 player-embed-footer-transaction-id = 交易 ID: { $transactionId }
 
+player-rp-reward-title = {"**"}角色扮演奖励{"**"}
+player-rp-reward-recipient = { $userMention } 的角色 {"**"}{ $characterName }{"**"} 获得了：
+player-rp-reward-experience = {"**"}经验值：{"**"} +{ $xp }
+player-rp-reward-items = {"**"}物品{"**"}（{ $location }）：
+player-rp-reward-currency = {"**"}货币：{"**"}
+player-rp-reward-next-reset = -# 下次奖励可用时间：{ $time }（{ $relative }）
+
 # Trade errors
 player-error-trade-no-characters = 您尝试交易的玩家没有角色！
 player-error-trade-no-active = 您尝试交易的玩家在此服务器上没有活跃角色！
+player-error-trade-self = 您不能与自己交易。
 
 # Spend currency embed
 player-embed-title-spend = 玩家交易报告
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = 物品栏提交已发送
 player-embed-desc-submission-sent =
     您为 {"**"}{ $characterName }{"**"} 的提交已发送至 GM 团队审批！
     审核完成后将通知您。
-    [查看提交 Thread]({ $threadUrl })
+    {"["}查看提交 Thread]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = 已应用初始物品栏

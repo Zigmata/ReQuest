@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = ปิดใช้งาน (ไม่มีท�
 # Static kits
 config-btn-create-new-kit = สร้างชุดใหม่
 config-btn-delete-kit = ลบชุด
-config-btn-add-currency = เพิ่มสกุลเงิน
+config-btn-edit-kit-currency = แก้ไขสกุลเงิน
 
 # Roleplay
 config-btn-toggle-rp-rewards = สลับรางวัล RP
@@ -75,6 +75,7 @@ config-btn-configure-quests = ตั้งค่า Quest
 config-btn-configure-players = ตั้งค่าผู้เล่น
 config-btn-configure-currency = ตั้งค่าสกุลเงิน
 config-btn-configure-rp-rewards = ตั้งค่ารางวัล RP
+config-btn-rp-notification-timeout = ระยะหมดเวลาข้อความ
 config-btn-configure-shops = ตั้งค่าร้านค้า
 config-btn-new-char-setup = ตั้งค่าตัวละครใหม่
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = รูปแบบราคาไม่ถู
 config-error-cost-amount-invalid = จำนวน "{ $amount }" ไม่ถูกต้องสำหรับสกุลเงิน: "{ $currency }" จำนวนต้องเป็นตัวเลขบวก
 config-error-unknown-currency = ไม่รู้จักสกุลเงิน `{ $currency }` กรุณาใช้สกุลเงินที่ตั้งค่าไว้สำหรับเซิร์ฟเวอร์นี้
 config-error-item-already-exists = ไอเทมชื่อ { $itemName } มีอยู่ในร้านค้านี้แล้ว
+config-error-item-not-found-in-stock = ไอเทมที่กำลังแก้ไขไม่มีอยู่ในสต็อกของร้านค้านี้แล้ว
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = อัปเดตร้านค้าผ่าน JSON
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = เช่น ชุดเริ่มต้�
 config-modal-label-description = คำอธิบาย
 config-modal-placeholder-kit-description = คำอธิบายเพิ่มเติมสำหรับชุดนี้
 config-error-kit-name-exists = ชุดสำเร็จรูปชื่อ "{ $kitName }" มีอยู่แล้ว กรุณาเลือกชื่ออื่น
+config-error-kit-not-found = ชุดสำเร็จรูปที่กำลังแก้ไขไม่มีอยู่แล้ว
+config-error-kit-item-not-found = ไอเทมที่กำลังแก้ไขไม่มีอยู่ในชุดสำเร็จรูปนี้แล้ว
 
 # StaticKitItemModal
 config-modal-title-kit-item = เพิ่ม/แก้ไขไอเทมในชุด
 config-modal-placeholder-kit-item-quantity = ป้อนจำนวนไอเทมที่จะรวมในชุด
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = เพิ่มสกุลเงินในชุด
-config-modal-placeholder-currency-eg = เช่น Gold
-config-modal-placeholder-amount-eg = เช่น 100
-config-error-amount-must-be-number = จำนวนต้องเป็นตัวเลข
+config-modal-title-kit-currency = แก้ไขสกุลเงินในชุด
+config-modal-placeholder-currency-eg = เช่น Gold: 100
+config-error-currency-amount-not-payable = ไม่สามารถจ่าย { $currencyName } จำนวนนี้ได้อย่างพอดี หน่วยย่อยที่เล็กที่สุดคือ { $denomination }
 config-error-amount-exceeds-maximum = จำนวนต้องไม่เกิน { $max }
 config-error-no-currencies-on-server = ไม่มีสกุลเงินที่ตั้งค่าบนเซิร์ฟเวอร์
 config-error-currency-not-found-short = ไม่พบสกุลเงิน "{ $currency }"
-config-error-denomination-not-found = ไม่พบหน่วยย่อย "{ $denomination }" ในการตั้งค่าสกุลเงิน
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = การตั้งค่าการเล่นสวมบทบาท
@@ -270,6 +272,10 @@ config-error-min-length-invalid = ความยาวข้อความข�
 config-error-cooldown-invalid = คูลดาวน์ต้องเป็นจำนวนเต็มไม่ติดลบ
 config-error-threshold-invalid = เกณฑ์ข้อความต้องเป็นจำนวนเต็มบวก
 config-error-frequency-invalid = ความถี่ต้องเป็นจำนวนเต็มบวก
+config-modal-title-rp-notification-timeout = ระยะหมดเวลาข้อความในช่อง
+config-modal-label-rp-notification-timeout = หมดเวลาเป็นวินาที (0 = ไม่ลบเลย)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = ระยะหมดเวลาข้อความต้องเป็นจำนวนเต็มตั้งแต่ 0 ถึง 999
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = ตั้งค่ารางวัลการเล่นสวมบทบาท
@@ -348,6 +354,16 @@ config-select-option-scheduled = ตามกำหนด
 config-select-desc-scheduled = รางวัลจะมอบให้ครั้งเดียวภายในช่วงเวลารีเซ็ตที่กำหนด
 config-select-option-accrued = สะสม
 config-select-desc-accrued = รางวัลจะมอบให้ซ้ำตามระดับกิจกรรมที่กำหนด
+config-select-placeholder-rp-notification-mode = เลือกโหมดการแจ้งเตือน
+config-select-option-rp-notify-disabled = ปิดใช้งาน
+config-select-desc-rp-notify-disabled = มอบรางวัลโดยไม่มีการแจ้งเตือน
+config-select-option-rp-notify-channel = ในช่อง
+config-select-desc-rp-notify-channel = ตอบกลับข้อความที่ได้รับรางวัล
+config-select-option-rp-notify-log = ช่องบันทึก
+config-select-desc-rp-notify-log = โพสต์การแจ้งเตือนรางวัลทั้งหมดในช่องเดียว
+config-select-option-rp-notify-both = ทั้งสองแบบ
+config-select-desc-rp-notify-both = ตอบกลับในช่องและโพสต์ในช่องบันทึก
+config-select-placeholder-rp-notification-channel = เลือกช่องบันทึกการแจ้งเตือน
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = เลือกช่วงเวลารีเซ็ต
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}รางวัลการเล่นสว�
 config-wizard-rp-status = - สถานะ: { $status }
 config-wizard-rp-mode = - โหมด: { $mode }
 config-wizard-rp-channels = - ช่องที่ติดตาม: { $count }
+config-wizard-rp-notifications = - การแจ้งเตือนรางวัล: { $mode }
+config-wizard-rp-notify-channel = - ช่องการแจ้งเตือน: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ ผู้เล่นจะไม่ได้รับการแจ้งเตือนเมื่อได้รับรางวัลการเล่นสวมบทบาท
+config-wizard-rp-notify-no-channel = - ⚠️ เลือกโหมดช่องบันทึกแล้ว แต่ยังไม่ได้ตั้งค่าช่องการแจ้งเตือน
+config-wizard-rp-notify-channel-not-found = - ⚠️ ช่องการแจ้งเตือนไม่พบ/ถูกลบจากเซิร์ฟเวอร์
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } ไม่สามารถโพสต์การแจ้งเตือนใน: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ ไม่พบสกุลเงินรางวัลในการตั้งค่าสกุลเงิน (จะไม่มีการมอบรางวัล): { $currencies }
 config-wizard-shops = {"**"}ร้านค้า{"**"}
 config-wizard-shops-count = - ร้านค้าที่ตั้งค่า: { $count }
 config-wizard-shops-more = - ...และอีก { $count } ร้าน
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = ไม่มีบทบาท GM ที่ตั้ง
 config-title-channels = {"**"}การตั้งค่าเซิร์ฟเวอร์ - ช่อง{"**"}
 
 config-label-quest-board = {"**"}กระดาน Quest:{"**"} { $channel }
-config-desc-quest-board = ช่องที่จะโพสต์ Quest ใหม่/ที่ใช้งานอยู่
+config-desc-quest-board = ช่องที่จะโพสต์ Quest ใหม่/ที่ใช้งานอยู่ หากเลือกมากกว่าหนึ่งช่อง GM จะเลือกกระดานสำหรับแต่ละ Quest
 config-label-quest-board-default = {"**"}กระดาน Quest:{"**"} ไม่ได้ตั้งค่า
 
 config-label-player-board = {"**"}กระดานผู้เล่น:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}เพิ่ม/แก้ไขรางวัล{"**"}
     เปิดหน้าต่างป้อนข้อมูลเพื่อเพิ่ม แก้ไข หรือลบรางวัล GM
 
-    > รางวัลที่ตั้งค่าเป็นแบบต่อ Quest ทุกครั้งที่ GM ทำ Quest เสร็จ จะได้รับ
-    รางวัลที่ตั้งค่าด้านล่างบนตัวละครที่ใช้งานอยู่
+    > รางวัลที่ตั้งค่าเป็นแบบต่อ Quest ทุกครั้งที่ GM ทำ Quest เสร็จ จะได้รับรางวัลที่ตั้งค่าด้านล่างบนตัวละครที่ใช้งานอยู่
 config-msg-no-rewards = ไม่มีรางวัลที่ตั้งค่า
 config-label-gm-experience = {"**"}ประสบการณ์:{"**"} { $xp }
 config-label-gm-items = {"**"}ไอเทม:{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - การเพิ่มหน่วยย่อยต้องระบุชื่อและมูลค่าเทียบกับสกุลเงินหลัก
     {"```"}ตัวอย่าง: Gold ได้รับสองหน่วยย่อย: silver (มูลค่า 0.1) และ copper (มูลค่า 0.01){"```"}
     - ธุรกรรมใดๆ ที่เกี่ยวข้องกับสกุลเงินหลักหรือหน่วยย่อยจะถูกแปลงโดยอัตโนมัติ
-    {"```"}ตัวอย่าง: ผู้เล่นมี 10 gold และใช้ 3 copper ยอดคงเหลือใหม่จะแสดงเป็น
-    9 gold, 9 silver และ 7 copper โดยอัตโนมัติ{"```"}
-    - สกุลเงินที่แสดงเป็นจำนวนเต็มจะแสดงแต่ละหน่วยย่อย ในขณะที่สกุลเงินที่แสดงเป็นทศนิยม
-    จะแสดงเฉพาะสกุลเงินหลัก
+    {"```"}ตัวอย่าง: ผู้เล่นมี 10 gold และใช้ 3 copper ยอดคงเหลือใหม่จะแสดงเป็น 9 gold, 9 silver และ 7 copper โดยอัตโนมัติ{"```"}
+    - สกุลเงินที่แสดงเป็นจำนวนเต็มจะแสดงแต่ละหน่วยย่อย ในขณะที่สกุลเงินที่แสดงเป็นทศนิยมจะแสดงเฉพาะสกุลเงินหลัก
     {"```"}ตัวอย่าง: ผู้เล่นข้างต้นที่เปิดการแสดงผลทศนิยมจะแสดงเป็น 9.97 gold{"```"}
 config-btn-toggle-display-current = สลับการแสดงผล (ปัจจุบัน: { $type })
 config-msg-no-denominations = ไม่มีหน่วยย่อยที่ตั้งค่า
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}จัดการร้านค้า: { $sho
 config-label-shop-type = {"**"}ประเภท:{"**"} { $type }
 config-label-shop-type-text = ช่องข้อความ
 config-label-shop-type-forum-thread = กระทู้ Forum
-config-label-shopkeeper = {"**"}เจ้าของร้าน:{"**"} { $name }
 config-label-shop-description = {"**"}คำอธิบาย:{"**"} { $description }
 config-label-shop-channel-info = {"**"}ช่อง:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = แก้ไขรายละเอียดร้านค้าและไอเทมผ่านวิซาร์ด
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = ไม่ได้ตั้งค่า
 config-label-rp-experience = {"**"}ประสบการณ์:{"**"} { $xp }
 config-label-rp-items = {"**"}ไอเทม:{"**"}
 config-label-rp-currency = {"**"}สกุลเงิน:{"**"}
+
+config-label-rp-notifications = {"**"}การแจ้งเตือนรางวัล:{"**"} { $mode }
+config-desc-rp-notifications = แจ้งเตือนผู้เล่นเมื่อได้รับรางวัลการเล่นสวมบทบาท ทั้งในช่องที่ได้รับรางวัลหรือในช่องบันทึกเฉพาะ
+config-label-rp-notification-channel = {"**"}ช่องการแจ้งเตือน:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}ระยะหมดเวลาข้อความในช่อง:{"**"} { $seconds } วินาที
+config-label-rp-notification-timeout-persist = {"**"}ระยะหมดเวลาข้อความในช่อง:{"**"} ไม่มี (เก็บข้อความไว้)
+config-msg-rp-notification-channel-none = ⚠️ ยังไม่ได้ตั้งค่า จะไม่มีการส่งการแจ้งเตือนจนกว่าจะเลือกช่อง
 
 ## Language View
 config-title-language = {"**"}การตั้งค่าเซิร์ฟเวอร์ - ภาษา{"**"}

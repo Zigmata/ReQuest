@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Autor
 player-embed-footer-post-id = ID de Publicación: { $postId }
 player-error-board-channel-not-found = Canal del Tablero de Jugadores no encontrado.
+player-error-board-post-not-found = Esta publicación del Tablero de Jugadores ya no existe.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Configurar Inventario para { $characterName }{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = Objeto
 player-embed-field-quantity = Cantidad
 player-embed-footer-transaction-id = ID de Transacción: { $transactionId }
 
+player-rp-reward-title = {"**"}Recompensas de Roleplay{"**"}
+player-rp-reward-recipient = El personaje {"**"}{ $characterName }{"**"} de { $userMention } recibió:
+player-rp-reward-experience = {"**"}Experiencia:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Objetos{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Moneda:{"**"}
+player-rp-reward-next-reset = -# Próxima recompensa disponible el { $time } ({ $relative })
+
 # Errores de intercambio
 player-error-trade-no-characters = ¡El jugador con el que intentas intercambiar no tiene personajes!
 player-error-trade-no-active = ¡El jugador con el que intentas intercambiar no tiene un personaje activo en este servidor!
+player-error-trade-self = No puedes intercambiar contigo mismo.
 
 # Embed de gastar moneda
 player-embed-title-spend = Informe de Transacción de Jugador
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = Solicitud de Inventario Enviada
 player-embed-desc-submission-sent =
     ¡Tu solicitud para {"**"}{ $characterName }{"**"} ha sido enviada al equipo de GMs para su aprobación!
     Se te notificará una vez que haya sido revisada.
-    [Ver Hilo de Solicitud]({ $threadUrl })
+    {"["}Ver Hilo de Solicitud]({ $threadUrl })
 
 # Embeds de aplicación directa (sin cola de aprobación)
 player-embed-title-starting-inventory = Inventario Inicial Aplicado

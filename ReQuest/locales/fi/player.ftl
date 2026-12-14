@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (Tunnus: `{ $postId }`)
 player-embed-field-author = Tekijä
 player-embed-footer-post-id = Julkaisun ID: { $postId }
 player-error-board-channel-not-found = Pelaajataulun kanavaa ei löytynyt.
+player-error-board-post-not-found = Tätä pelaajataulun julkaisua ei enää ole olemassa.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Inventaarion asetukset: { $characterName }{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = Esine
 player-embed-field-quantity = Määrä
 player-embed-footer-transaction-id = Tapahtumatunnus: { $transactionId }
 
+player-rp-reward-title = {"**"}Roolipelipalkinnot{"**"}
+player-rp-reward-recipient = Käyttäjän { $userMention } hahmo {"**"}{ $characterName }{"**"} sai:
+player-rp-reward-experience = {"**"}Kokemus:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Esineet{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Valuutta:{"**"}
+player-rp-reward-next-reset = -# Seuraava palkinto saatavilla { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Pelaajalla, jonka kanssa yrität vaihtaa, ei ole hahmoja!
 player-error-trade-no-active = Pelaajalla, jonka kanssa yrität vaihtaa, ei ole aktiivista hahmoa tällä palvelimella!
+player-error-trade-self = Et voi käydä vaihtokauppaa itsesi kanssa.
 
 # Spend currency embed
 player-embed-title-spend = Pelaajan tapahtumaraportti
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = Inventaariohakemus lähetetty
 player-embed-desc-submission-sent =
     Hakemuksesi hahmolle {"**"}{ $characterName }{"**"} on lähetetty GM-tiimille hyväksyttäväksi!
     Saat ilmoituksen, kun se on tarkistettu.
-    [Näytä hakemusketju]({ $threadUrl })
+    {"["}Näytä hakemusketju]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Aloitusinventaario sovellettu

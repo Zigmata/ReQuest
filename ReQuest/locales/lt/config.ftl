@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Išjungta (pradinis turtas nesukonfigūruotas)
 # Static kits
 config-btn-create-new-kit = Sukurti naują rinkinį
 config-btn-delete-kit = Ištrinti rinkinį
-config-btn-add-currency = Pridėti valiutą
+config-btn-edit-kit-currency = Redaguoti valiutą
 
 # Roleplay
 config-btn-toggle-rp-rewards = Perjungti RP atlygius
@@ -75,6 +75,7 @@ config-btn-configure-quests = Konfigūruoti quest'us
 config-btn-configure-players = Konfigūruoti žaidėjus
 config-btn-configure-currency = Konfigūruoti valiutą
 config-btn-configure-rp-rewards = Konfigūruoti RP atlygius
+config-btn-rp-notification-timeout = Žinučių laiko limitas
 config-btn-configure-shops = Konfigūruoti parduotuves
 config-btn-new-char-setup = Naujo pers. sąranka
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = Neteisingas kainos formatas variante: „{ $o
 config-error-cost-amount-invalid = Neteisinga suma „{ $amount }" valiutai: „{ $currency }". Suma turi būti teigiamas skaičius.
 config-error-unknown-currency = Nežinoma valiuta `{ $currency }`. Naudokite galiojančią šiam serveriui sukonfigūruotą valiutą.
 config-error-item-already-exists = Daiktas pavadinimu { $itemName } jau egzistuoja šioje parduotuvėje.
+config-error-item-not-found-in-stock = Redaguojamas daiktas nebėra šios parduotuvės atsargose.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Atnaujinti parduotuvę per JSON
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = pvz., Kario pradinis rinkinys
 config-modal-label-description = Aprašymas
 config-modal-placeholder-kit-description = Neprivalomas šio rinkinio aprašymas
 config-error-kit-name-exists = Statinis rinkinys pavadinimu „{ $kitName }" jau egzistuoja. Pasirinkite kitą pavadinimą.
+config-error-kit-not-found = Redaguojamas rinkinys nebeegzistuoja.
+config-error-kit-item-not-found = Redaguojamo daikto nebėra šiame rinkinyje.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Pridėti/Redaguoti rinkinio daiktą
 config-modal-placeholder-kit-item-quantity = Įveskite šio daikto kiekį, įtraukiamą į rinkinį
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Pridėti rinkinio valiutą
-config-modal-placeholder-currency-eg = pvz., Auksas
-config-modal-placeholder-amount-eg = pvz., 100
-config-error-amount-must-be-number = Suma turi būti skaičius.
+config-modal-title-kit-currency = Redaguoti rinkinio valiutą
+config-modal-placeholder-currency-eg = pvz., Auksas: 100
+config-error-currency-amount-not-payable = Šios sumos ({ $currencyName }) negalima tiksliai išmokėti. Mažiausias vienetas yra { $denomination }.
 config-error-amount-exceeds-maximum = Suma negali viršyti { $max }.
 config-error-no-currencies-on-server = Serveryje nėra sukonfigūruotų valiutų.
 config-error-currency-not-found-short = Valiuta „{ $currency }" nerasta.
-config-error-denomination-not-found = Nominalas „{ $denomination }" nerastas valiutos konfigūracijoje.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Vaidmenų žaidimo nustatymai
@@ -270,6 +272,10 @@ config-error-min-length-invalid = Minimalus žinutės ilgis turi būti neneigiam
 config-error-cooldown-invalid = Atvėsimo laikas turi būti neneigiamas sveikasis skaičius.
 config-error-threshold-invalid = Žinučių slenkstis turi būti teigiamas sveikasis skaičius.
 config-error-frequency-invalid = Dažnis turi būti teigiamas sveikasis skaičius.
+config-modal-title-rp-notification-timeout = Žinučių kanale laiko limitas
+config-modal-label-rp-notification-timeout = Limitas sekundėmis (0 = niekada nešalinti)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Žinučių laiko limitas turi būti sveikasis skaičius nuo 0 iki 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Konfigūruoti vaidmenų žaidimo atlygius
@@ -348,6 +354,16 @@ config-select-option-scheduled = Suplanuotas
 config-select-desc-scheduled = Atlygiai skiriami vieną kartą per nurodytą atstatymo laikotarpį.
 config-select-option-accrued = Kaupiamas
 config-select-desc-accrued = Atlygiai skiriami pakartotinai pagal nurodytus aktyvumo lygius.
+config-select-placeholder-rp-notification-mode = Pasirinkite pranešimų režimą
+config-select-option-rp-notify-disabled = Išjungta
+config-select-desc-rp-notify-disabled = Atlygiai skiriami be pranešimų.
+config-select-option-rp-notify-channel = Kanale
+config-select-desc-rp-notify-channel = Atsakyti į apdovanotą žinutę.
+config-select-option-rp-notify-log = Žurnalo kanalas
+config-select-desc-rp-notify-log = Skelbti visus pranešimus apie atlygius viename kanale.
+config-select-option-rp-notify-both = Abu
+config-select-desc-rp-notify-both = Atsakyti kanale ir skelbti žurnalo kanale.
+config-select-placeholder-rp-notification-channel = Pasirinkite pranešimų žurnalo kanalą
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Pasirinkite atstatymo laikotarpį
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}Vaidmenų žaidimo atlygiai{"**"}
 config-wizard-rp-status = - Būsena: { $status }
 config-wizard-rp-mode = - Režimas: { $mode }
 config-wizard-rp-channels = - Stebimi kanalai: { $count }
+config-wizard-rp-notifications = - Pranešimai apie atlygius: { $mode }
+config-wizard-rp-notify-channel = - Pranešimų kanalas: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Žaidėjams nepranešama, kai jie gauna vaidmenų žaidimo atlygius.
+config-wizard-rp-notify-no-channel = - ⚠️ Pasirinktas žurnalo kanalo režimas, bet pranešimų kanalas nesukonfigūruotas.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Pranešimų kanalas nerastas / ištrintas iš serverio
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } negali skelbti pranešimų šiuose kanaluose: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Atlygio valiutos nerastos valiutų nustatymuose (atlygis nebus suteiktas): { $currencies }
 config-wizard-shops = {"**"}Parduotuvės{"**"}
 config-wizard-shops-count = - Sukonfigūruotos parduotuvės: { $count }
 config-wizard-shops-more = - ...ir dar { $count }
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = GM rolės nesukonfigūruotos.
 config-title-channels = {"**"}Serverio konfigūracija - Kanalai{"**"}
 
 config-label-quest-board = {"**"}Quest lenta:{"**"} { $channel }
-config-desc-quest-board = Kanalas, kuriame bus skelbiami nauji/aktyvūs quest'ai.
+config-desc-quest-board = Kanalai, kuriuose bus skelbiami nauji/aktyvūs quest'ai. Jei pasirinksite kelis, GM kiekvienam quest'ui parinks lentą.
 config-label-quest-board-default = {"**"}Quest lenta:{"**"} Nesukonfigūruota
 
 config-label-player-board = {"**"}Žaidėjų lenta:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Pridėti/Keisti atlygius{"**"}
     Atidaro įvesties langą, kad galėtumėte pridėti, keisti arba pašalinti GM atlygius.
 
-    > Sukonfigūruoti atlygiai yra kiekvienam quest'ui. Kiekvieną kartą, kai GM užbaigia quest'ą,
-    jis gaus žemiau sukonfigūruotus atlygius savo aktyviam personažui.
+    > Sukonfigūruoti atlygiai yra kiekvienam quest'ui. Kiekvieną kartą, kai GM užbaigia quest'ą, jis gaus žemiau sukonfigūruotus atlygius savo aktyviam personažui.
 config-msg-no-rewards = Atlygiai nesukonfigūruoti.
 config-label-gm-experience = {"**"}Patirtis:{"**"} { $xp }
 config-label-gm-items = {"**"}Daiktai:{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - Pridedant nominalą reikia nurodyti pavadinimą ir reikšmę, palyginti su bazine valiuta.
     {"```"}Pavyzdys: Auksui pridedami du nominalai: sidabras (reikšmė 0,1) ir varis (reikšmė 0,01).{"```"}
     - Visi sandoriai, susiję su bazine valiuta ar jos nominalais, bus automatiškai konvertuojami.
-    {"```"}Pavyzdys: Žaidėjas turi 10 aukso ir išleidžia 3 vario. Jo naujas balansas automatiškai rodys
-    9 aukso, 9 sidabro ir 7 vario.{"```"}
-    - Valiutos, rodomos kaip sveikasis skaičius, rodys kiekvieną nominalą, o valiutos, rodomos kaip slankusis skaičius,
-    rodys tik bazinę valiutą.
+    {"```"}Pavyzdys: Žaidėjas turi 10 aukso ir išleidžia 3 vario. Jo naujas balansas automatiškai rodys 9 aukso, 9 sidabro ir 7 vario.{"```"}
+    - Valiutos, rodomos kaip sveikasis skaičius, rodys kiekvieną nominalą, o valiutos, rodomos kaip slankusis skaičius, rodys tik bazinę valiutą.
     {"```"}Pavyzdys: Aukščiau minėtas žaidėjas su slankiojo rodymu bus rodomas kaip 9,97 aukso.{"```"}
 config-btn-toggle-display-current = Perjungti rodymą (Dabartinis: { $type })
 config-msg-no-denominations = Nominalai nesukonfigūruoti.
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}Valdyti parduotuvę: { $shopName }{"**"}
 config-label-shop-type = {"**"}Tipas:{"**"} { $type }
 config-label-shop-type-text = Teksto kanalas
 config-label-shop-type-forum-thread = Forum gija
-config-label-shopkeeper = {"**"}Pardavėjas:{"**"} { $name }
 config-label-shop-description = {"**"}Aprašymas:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanalas:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Redaguoti parduotuvės informaciją ir daiktus per vedlį.
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = Nesukonfigūruota.
 config-label-rp-experience = {"**"}Patirtis:{"**"} { $xp }
 config-label-rp-items = {"**"}Daiktai:{"**"}
 config-label-rp-currency = {"**"}Valiuta:{"**"}
+
+config-label-rp-notifications = {"**"}Pranešimai apie atlygius:{"**"} { $mode }
+config-desc-rp-notifications = Pranešti žaidėjams, kai jie gauna vaidmenų žaidimo atlygius, kanale, kuriame jie buvo gauti, arba atskirame žurnalo kanale.
+config-label-rp-notification-channel = {"**"}Pranešimų kanalas:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Žinučių kanale laiko limitas:{"**"} { $seconds } sek.
+config-label-rp-notification-timeout-persist = {"**"}Žinučių kanale laiko limitas:{"**"} Nėra (žinutės išsaugomos)
+config-msg-rp-notification-channel-none = ⚠️ Nesukonfigūruota. Pranešimai nebus siunčiami, kol nebus pasirinktas kanalas.
 
 ## Language View
 config-title-language = {"**"}Serverio konfigūracija - Kalba{"**"}

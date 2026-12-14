@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     Tack för ditt intresse för ReQuest! Din server finns inte i ReQuests lista över godkända testservrar.
     Gå med i support-Discord nedan och kontakta utvecklingsteamet för att begära teståtkomst.
 
-    [ReQuest Development Discord](https://discord.gg/Zq37gj4)
+    {"["}ReQuest Development Discord](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = Följande kommandon synkroniserades till { $guildName }, ID { $guildId }
 admin-embed-title-sync-global = Följande kommandon synkroniserades globalt
 admin-error-missing-scope = ReQuest har inte rätt behörigheter i målservern. Lägg till behörigheten `applications.commands` och försök igen.

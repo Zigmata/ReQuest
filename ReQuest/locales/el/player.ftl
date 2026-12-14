@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (Ταυτ: `{ $postId }`)
 player-embed-field-author = Συγγραφέας
 player-embed-footer-post-id = ID Δημοσίευσης: { $postId }
 player-error-board-channel-not-found = Το κανάλι Πίνακα Παικτών δεν βρέθηκε.
+player-error-board-post-not-found = Αυτή η ανάρτηση στον πίνακα παικτών δεν υπάρχει πλέον.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Ρύθμιση Εξοπλισμού για { $characterName }{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = Αντικείμενο
 player-embed-field-quantity = Ποσότητα
 player-embed-footer-transaction-id = ID Συναλλαγής: { $transactionId }
 
+player-rp-reward-title = {"**"}Ανταμοιβές Roleplay{"**"}
+player-rp-reward-recipient = Ο χαρακτήρας {"**"}{ $characterName }{"**"} του { $userMention } έλαβε:
+player-rp-reward-experience = {"**"}Εμπειρία:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Αντικείμενα{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Νόμισμα:{"**"}
+player-rp-reward-next-reset = -# Επόμενη ανταμοιβή διαθέσιμη { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = Ο παίκτης με τον οποίο προσπαθείτε να ανταλλάξετε δεν έχει χαρακτήρες!
 player-error-trade-no-active = Ο παίκτης με τον οποίο προσπαθείτε να ανταλλάξετε δεν έχει ενεργό χαρακτήρα σε αυτόν τον διακομιστή!
+player-error-trade-self = Δεν μπορείτε να κάνετε ανταλλαγή με τον εαυτό σας.
 
 # Spend currency embed
 player-embed-title-spend = Αναφορά Συναλλαγής Παίκτη
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = Υποβολή Εξοπλισμού Εστ�
 player-embed-desc-submission-sent =
     Η υποβολή σας για τον {"**"}{ $characterName }{"**"} εστάλη στην ομάδα GM για έγκριση!
     Θα ειδοποιηθείτε μόλις εξεταστεί.
-    [Προβολή Νήματος Υποβολής]({ $threadUrl })
+    {"["}Προβολή Νήματος Υποβολής]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Αρχικός Εξοπλισμός Εφαρμόστηκε

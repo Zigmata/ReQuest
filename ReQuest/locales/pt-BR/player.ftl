@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = Autor
 player-embed-footer-post-id = ID da Publicação: { $postId }
 player-error-board-channel-not-found = Canal do Quadro de Jogadores não encontrado.
+player-error-board-post-not-found = Esta publicação do Quadro de Jogadores não existe mais.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Configurar inventário de { $characterName }{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = Item
 player-embed-field-quantity = Quantidade
 player-embed-footer-transaction-id = ID da Transação: { $transactionId }
 
+player-rp-reward-title = {"**"}Recompensas de Roleplay{"**"}
+player-rp-reward-recipient = O personagem {"**"}{ $characterName }{"**"} de { $userMention } recebeu:
+player-rp-reward-experience = {"**"}Experiência:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Itens{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Moeda:{"**"}
+player-rp-reward-next-reset = -# Próxima recompensa disponível em { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = O jogador com quem você está tentando trocar não possui personagens!
 player-error-trade-no-active = O jogador com quem você está tentando trocar não possui um personagem ativo neste servidor!
+player-error-trade-self = Você não pode trocar com você mesmo.
 
 # Spend currency embed
 player-embed-title-spend = Relatório de Transação do Jogador
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = Envio de Inventário Realizado
 player-embed-desc-submission-sent =
     Seu envio para {"**"}{ $characterName }{"**"} foi enviado para o Mestre da equipe para aprovação!
     Você será notificado quando for revisado.
-    [Ver Discussão do Envio]({ $threadUrl })
+    {"["}Ver Discussão do Envio]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Inventário Inicial Aplicado

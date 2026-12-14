@@ -16,7 +16,9 @@ from ReQuest.utilities.constants import (
     ApprovalFields, QuestFields, QuestStatus, ConfigFields, CommonFields, DatabaseCollections,
     PENDING_CHARACTER_TTL_DAYS
 )
-from ReQuest.utilities.db_cache import get_cached_data, build_cache_key
+from ReQuest.utilities.db_cache import (
+    get_cached_data, update_cached_data, build_cache_key, invalidate_quest_list_cache
+)
 from ReQuest.utilities.discord_utils import attempt_delete, strip_id
 from ReQuest.utilities.exceptions import log_exception
 
@@ -127,6 +129,7 @@ class ReQuest(commands.Bot):
             await self.load_allow_list()
 
         await self._ensure_indexes()
+        await self._migrate_quest_channels()
         await self._migrate_legacy_quests()
         await self._load_quest_views()
         await self._load_approval_views()
@@ -143,6 +146,54 @@ class ReQuest(commands.Bot):
             )
         except Exception as e:
             logger.error('[Indexes] Failed to ensure pendingCharacters TTL index', exc_info=True)
+
+    async def _migrate_quest_channels(self):
+        """
+        Convert single quest channel settings to lists, and record that channel on the quests already posted in it.
+        """
+        quest_collection = self.gdb[DatabaseCollections.QUESTS]
+        config_collection = self.gdb[DatabaseCollections.QUEST_CHANNEL]
+        async for config in config_collection.find({ConfigFields.QUEST_CHANNEL: {'$exists': True}}):
+            guild_id = config[CommonFields.ID]
+            try:
+                channel_id = strip_id(config[ConfigFields.QUEST_CHANNEL])
+                posted_quests = await quest_collection.find({
+                    QuestFields.GUILD_ID: guild_id,
+                    QuestFields.CHANNEL_ID: None,
+                    QuestFields.MESSAGE_ID: {'$nin': [None, 0]}
+                }).to_list(length=None)
+                for quest in posted_quests:
+                    quest_id = quest[QuestFields.QUEST_ID]
+                    await update_cached_data(
+                        bot=self,
+                        mongo_database=self.gdb,
+                        collection_name=DatabaseCollections.QUESTS,
+                        query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest_id},
+                        update_data={'$set': {QuestFields.CHANNEL_ID: channel_id}},
+                        cache_id=f'{guild_id}:{quest_id}',
+                        upsert=False
+                    )
+                    await invalidate_quest_list_cache(self, quest)
+
+                await update_cached_data(
+                    bot=self,
+                    mongo_database=self.gdb,
+                    collection_name=DatabaseCollections.QUEST_CHANNEL,
+                    query={CommonFields.ID: guild_id},
+                    update_data={
+                        '$set': {
+                            ConfigFields.QUEST_CHANNELS: config.get(ConfigFields.QUEST_CHANNELS) or [channel_id]
+                        },
+                        '$unset': {ConfigFields.QUEST_CHANNEL: ''}
+                    },
+                    upsert=False
+                )
+                logger.info(
+                    f'[Migration] Guild {guild_id}: quest channel converted, '
+                    f'{len(posted_quests)} posted quest(s) updated'
+                )
+            except Exception as e:
+                logger.error(f'[Migration] Failed to convert quest channel for guild {guild_id}: {e}')
 
     async def _migrate_legacy_quests(self):
         """Convert old embed-based quests to V2 components."""
@@ -187,27 +238,22 @@ class ReQuest(commands.Bot):
                     collection_name=DatabaseCollections.QUEST_CHANNEL,
                     query={CommonFields.ID: guild_id}
                 )
-                if not channel_query:
+                board_ids = (channel_query or {}).get(ConfigFields.QUEST_CHANNELS) or []
+                channel_id = quest.get(QuestFields.CHANNEL_ID) or next(iter(board_ids), None)
+                if not channel_id:
                     logger.info(
                         f'[Migration] Quest {quest_id}: no quest channel configured for guild {guild_id}, '
                         f'skipping (will retry next startup)'
                     )
                     continue
 
-                channel_id_str = channel_query.get(ConfigFields.QUEST_CHANNEL)
-                if not channel_id_str:
-                    logger.info(
-                        f'[Migration] Quest {quest_id}: quest channel config is empty for guild {guild_id}, '
-                        f'skipping (will retry next startup)'
-                    )
-                    continue
-                logger.info(f'[Migration] Quest {quest_id}: quest channel config = {channel_id_str}')
-                channel = self.get_channel(strip_id(channel_id_str))
+                logger.info(f'[Migration] Quest {quest_id}: quest channel = {channel_id}')
+                channel = self.get_channel(channel_id)
                 if not channel:
                     logger.info(f'[Migration] Quest {quest_id}: channel not found in cache, '
-                                f'trying fetch for {channel_id_str}')
+                                f'trying fetch for {channel_id}')
                     try:
-                        channel = await self.fetch_channel(strip_id(channel_id_str))
+                        channel = await self.fetch_channel(channel_id)
                     except Exception as e:
                         logger.error(f'[Migration] Quest {quest_id}: failed to fetch channel: {e}, '
                                      f'skipping (will retry next startup)')
@@ -226,6 +272,7 @@ class ReQuest(commands.Bot):
                     {QuestFields.QUEST_ID: quest_id, QuestFields.GUILD_ID: guild_id},
                     {'$set': {
                         QuestFields.STATUS: QuestStatus.PUBLISHED,
+                        QuestFields.CHANNEL_ID: channel.id,
                         QuestFields.MESSAGE_ID: new_msg.id
                     }}
                 )

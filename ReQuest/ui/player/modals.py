@@ -1,5 +1,4 @@
 import logging
-import math
 from datetime import datetime, timezone
 from titlecase import titlecase
 
@@ -20,7 +19,7 @@ from ReQuest.utilities.containers import (
     move_item_between_containers
 )
 from ReQuest.utilities.currency import (
-    find_currency_or_denomination, check_sufficient_funds, format_currency_display, format_price_string
+    find_currency_or_denomination, check_sufficient_funds, format_currency_display, format_price_string, parse_decimal
 )
 from ReQuest.utilities.db_cache import get_cached_data, update_cached_data
 from ReQuest.utilities.discord_utils import setup_view, strip_id, escape_markdown
@@ -67,7 +66,15 @@ class TradeModal(LocaleModal):
             member_id = interaction.user.id
             target_id = self.target.id
             guild_id = interaction.guild_id
-            quantity = float(self.item_quantity_text_input.value)
+            try:
+                quantity = parse_decimal(self.item_quantity_text_input.value)
+                if quantity <= 0:
+                    raise ValueError
+            except ValueError:
+                raise UserFeedbackError(
+                    t(locale, 'player-error-enter-valid-number'),
+                    message_id='player-error-enter-valid-number'
+                )
             item_name = self.item_name_text_input.value
 
             member_query = await get_cached_data(
@@ -163,6 +170,11 @@ class TradeModal(LocaleModal):
                     inline=False
                 )
             else:
+                if not quantity.is_integer():
+                    raise UserFeedbackError(
+                        t(locale, 'player-error-qty-positive-integer'),
+                        message_id='player-error-qty-positive-integer'
+                    )
                 quantity = int(quantity)
                 await run_in_transaction(
                     bot, lambda s: trade_item(bot, item_name, quantity, member_id, target_id, guild_id, session=s)
@@ -411,6 +423,20 @@ class CharacterRegisterModal(LocaleModal):
             await log_exception(e, interaction)
 
 
+def _format_existing_items(items) -> str | None:
+    """
+    Formats {name: quantity} as "<name>: <quantity>", to repopulate modals for edits.
+
+    :return: String representation of dict items, or None if empty or above the modal TextInput limit
+    """
+    if not items:
+        return None
+    text = '\n'.join(f'{name}: {quantity}' for name, quantity in items.items())
+    if len(text) > DiscordLimits.TEXT_INPUT_VALUE:
+        return None
+    return text
+
+
 class OpenInventoryInputModal(LocaleModal):
     def __init__(self, calling_view):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
@@ -424,7 +450,8 @@ class OpenInventoryInputModal(LocaleModal):
             placeholder=t(locale, 'player-modal-placeholder-inventory-input')[
                 :DiscordLimits.TEXT_INPUT_PLACEHOLDER],
             style=discord.TextStyle.paragraph,
-            required=False
+            required=False,
+            default=_format_existing_items(getattr(calling_view, 'existing_items', None))
         )
         self.items_label = discord.ui.Label(
             text=t(locale, 'player-modal-label-inventory')[:DiscordLimits.LABEL_LABEL],
@@ -543,9 +570,7 @@ class SpendCurrencyModal(LocaleModal):
             locale = getattr(self.calling_view, 'locale', DEFAULT_LOCALE)
             currency_name = self.currency_name_text_input.value.strip()
             try:
-                amount = float(self.currency_amount_text_input.value.strip())
-                if not math.isfinite(amount):
-                    raise ValueError
+                amount = parse_decimal(self.currency_amount_text_input.value)
             except ValueError:
                 raise UserFeedbackError(
                     t(locale, 'player-error-amount-not-number'),

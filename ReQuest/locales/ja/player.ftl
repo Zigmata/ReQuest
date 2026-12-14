@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (ID: `{ $postId }`)
 player-embed-field-author = 作成者
 player-embed-footer-post-id = 投稿 ID: { $postId }
 player-error-board-channel-not-found = プレイヤーボードチャンネルが見つかりません。
+player-error-board-post-not-found = このプレイヤーボードの投稿は存在しません。
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}{ $characterName } のインベントリ設定{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = アイテム
 player-embed-field-quantity = 数量
 player-embed-footer-transaction-id = 取引 ID: { $transactionId }
 
+player-rp-reward-title = {"**"}ロールプレイ報酬{"**"}
+player-rp-reward-recipient = { $userMention } のキャラクター {"**"}{ $characterName }{"**"} が受け取りました:
+player-rp-reward-experience = {"**"}経験値:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}アイテム{"**"}（{ $location }）:
+player-rp-reward-currency = {"**"}通貨:{"**"}
+player-rp-reward-next-reset = -# 次の報酬は { $time } に獲得可能 ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = トレード相手にはキャラクターがいません！
 player-error-trade-no-active = トレード相手にはこのサーバーで有効なキャラクターがいません！
+player-error-trade-self = 自分自身とトレードすることはできません。
 
 # Spend currency embed
 player-embed-title-spend = プレイヤー取引レポート
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = インベントリ申請送信済み
 player-embed-desc-submission-sent =
     {"**"}{ $characterName }{"**"} の申請が GM チームに送信されました！
     確認が完了次第、通知されます。
-    [申請スレッドを表示]({ $threadUrl })
+    {"["}申請スレッドを表示]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = 初期インベントリ適用済み

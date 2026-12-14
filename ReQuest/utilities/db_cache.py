@@ -2,7 +2,7 @@ import json
 import logging
 from contextvars import ContextVar
 
-from ReQuest.utilities.constants import CommonFields, ConfigFields, DatabaseCollections
+from ReQuest.utilities.constants import CommonFields, ConfigFields, DatabaseCollections, QuestFields
 from ReQuest.utilities.exceptions import log_exception
 
 logger = logging.getLogger(__name__)
@@ -12,6 +12,7 @@ _pending_cache_invalidations: ContextVar[set[str] | None] = ContextVar('_pending
 __all__ = [
     'build_cache_key', 'get_cached_data', 'update_cached_data', 'replace_cached_data', 'delete_cached_data',
     'encode_mongo_key', 'decode_mongo_key', 'get_xp_config', 'run_in_transaction', 'invalidate_cache_key',
+    'invalidate_quest_list_cache',
 ]
 
 
@@ -116,7 +117,7 @@ async def get_cached_data(bot, mongo_database, collection_name, query, is_single
 
 
 async def update_cached_data(bot, mongo_database, collection_name, query, update_data,
-                             is_single: bool = True, cache_id=None, session=None):
+                             is_single: bool = True, cache_id=None, session=None, upsert: bool = True):
     """
     Updates mongodb and deletes the corresponding key from redis.
 
@@ -128,6 +129,9 @@ async def update_cached_data(bot, mongo_database, collection_name, query, update
     :param is_single: whether to update a single document or multiple
     :param cache_id: identifier for redis; if not provided, uses the '_id' from the query
     :param session: optional MongoDB client session for transaction support
+    :param upsert: whether to insert a new document when the query matches nothing
+
+    :return: the pymongo UpdateResult; check matched_count when upsert is False
     """
     if cache_id is None:
         if CommonFields.ID in query:
@@ -140,27 +144,28 @@ async def update_cached_data(bot, mongo_database, collection_name, query, update
     try:
         mongo_collection = mongo_database[collection_name]
         if is_single:
-            await mongo_collection.update_one(
+            result = await mongo_collection.update_one(
                 query,
                 update_data,
-                upsert=True,
+                upsert=upsert,
                 session=session
             )
         else:
-            await mongo_collection.update_many(
+            result = await mongo_collection.update_many(
                 query,
                 update_data,
-                upsert=True,
+                upsert=upsert,
                 session=session
             )
     except Exception as e:
         raise Exception(f'Error updating {collection_name} in database: {e}') from e
 
     await invalidate_cache_key(bot, cache_key, session)
+    return result
 
 
 async def replace_cached_data(bot, mongo_database, collection_name, query, new_data, cache_id=None,
-                              session=None):
+                              session=None, upsert: bool = True):
     """
     Replaces a document in mongodb and deletes the corresponding key from redis.
 
@@ -171,6 +176,9 @@ async def replace_cached_data(bot, mongo_database, collection_name, query, new_d
     :param new_data: the new document data to replace with
     :param cache_id: identifier for redis; if not provided, uses the '_id' from the query
     :param session: optional MongoDB client session for transaction support
+    :param upsert: whether to insert a new document when the query matches nothing
+
+    :return: the pymongo UpdateResult; check matched_count when upsert is False
     """
     if cache_id is None:
         if CommonFields.ID in query:
@@ -183,16 +191,17 @@ async def replace_cached_data(bot, mongo_database, collection_name, query, new_d
     try:
         mongo_collection = mongo_database[collection_name]
         replacement = {k: v for k, v in new_data.items() if k != '_id'}
-        await mongo_collection.replace_one(
+        result = await mongo_collection.replace_one(
             query,
             replacement,
-            upsert=True,
+            upsert=upsert,
             session=session
         )
     except Exception as e:
         raise Exception(f'Error replacing {collection_name} in database: {e}') from e
 
     await invalidate_cache_key(bot, cache_key, session)
+    return result
 
 
 async def delete_cached_data(bot, mongo_database, collection_name, search_filter,
@@ -253,6 +262,20 @@ async def invalidate_cache_key(bot, cache_key, session):
         await bot.rdb.delete(cache_key)
     except Exception as e:
         logger.error(f"Redis delete failed: {e}")
+
+
+async def invalidate_quest_list_cache(bot, quest: dict):
+    """
+    Invalidates the cached quest lists that include this quest: the guild-wide list shown to
+    admins, and the list belonging to the quest's GM.
+
+    :param bot: the discord bot instance
+    :param quest: the quest whose lists should be refreshed
+    """
+    guild_id = quest[QuestFields.GUILD_ID]
+    for identifier in (f'guild_quests:{guild_id}', f'gm_quests:{guild_id}:{quest.get(QuestFields.GM)}'):
+        cache_key = build_cache_key(bot.gdb.name, identifier, DatabaseCollections.QUESTS)
+        await invalidate_cache_key(bot, cache_key, session=None)
 
 
 async def run_in_transaction(bot, callback, *args, **kwargs):

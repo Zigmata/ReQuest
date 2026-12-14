@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Отключено (Начальное бога�
 # Стартовые наборы
 config-btn-create-new-kit = Создать новый набор
 config-btn-delete-kit = Удалить набор
-config-btn-add-currency = Добавить валюту
+config-btn-edit-kit-currency = Изменить валюту
 
 # Ролевая игра
 config-btn-toggle-rp-rewards = Переключить награды за RP
@@ -75,6 +75,7 @@ config-btn-configure-quests = Настроить квесты
 config-btn-configure-players = Настроить игроков
 config-btn-configure-currency = Настроить валюту
 config-btn-configure-rp-rewards = Настроить награды за RP
+config-btn-rp-notification-timeout = Тайм-аут сообщений
 config-btn-configure-shops = Настроить магазины
 config-btn-new-char-setup = Настройка нового персонажа
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = Неверный формат стоимос�
 config-error-cost-amount-invalid = Неверная сумма "{ $amount }" для валюты: "{ $currency }". Сумма должна быть положительным числом.
 config-error-unknown-currency = Неизвестная валюта `{ $currency }`. Используйте валюту, настроенную для этого сервера.
 config-error-item-already-exists = Предмет с именем { $itemName } уже существует в этом магазине.
+config-error-item-not-found-in-stock = Редактируемый предмет больше не доступен в этом магазине.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Обновить магазин через JSON
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = Напр.: Стартовый набор в�
 config-modal-label-description = Описание
 config-modal-placeholder-kit-description = Необязательное описание набора
 config-error-kit-name-exists = Стартовый набор с именем "{ $kitName }" уже существует. Выберите другое название.
+config-error-kit-not-found = Редактируемый набор больше не существует.
+config-error-kit-item-not-found = Редактируемого предмета больше нет в этом наборе.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Добавить/Редактировать предмет набора
 config-modal-placeholder-kit-item-quantity = Введите количество этого предмета в наборе
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Добавить валюту в набор
-config-modal-placeholder-currency-eg = Напр.: Золото
-config-modal-placeholder-amount-eg = Напр.: 100
-config-error-amount-must-be-number = Сумма должна быть числом.
+config-modal-title-kit-currency = Изменить валюту набора
+config-modal-placeholder-currency-eg = Напр.: Золото: 100
+config-error-currency-amount-not-payable = Эту сумму в валюте { $currencyName } нельзя выдать точно. Наименьший номинал: { $denomination }.
 config-error-amount-exceeds-maximum = Сумма не может превышать { $max }.
 config-error-no-currencies-on-server = На сервере не настроены валюты.
 config-error-currency-not-found-short = Валюта "{ $currency }" не найдена.
-config-error-denomination-not-found = Номинал "{ $denomination }" не найден в конфигурации валюты.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Настройки ролевой игры
@@ -270,6 +272,10 @@ config-error-min-length-invalid = Минимальная длина сообще
 config-error-cooldown-invalid = Перезарядка должна быть неотрицательным целым числом.
 config-error-threshold-invalid = Порог сообщений должен быть положительным целым числом.
 config-error-frequency-invalid = Частота должна быть положительным целым числом.
+config-modal-title-rp-notification-timeout = Тайм-аут сообщений в канале
+config-modal-label-rp-notification-timeout = Тайм-аут в секундах (0 = не удалять)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Тайм-аут сообщений должен быть целым числом от 0 до 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Настройка наград за ролевую игру
@@ -348,6 +354,16 @@ config-select-option-scheduled = По расписанию
 config-select-desc-scheduled = Награды выдаются один раз в указанный период сброса.
 config-select-option-accrued = Накопительный
 config-select-desc-accrued = Награды выдаются многократно на основе уровня активности.
+config-select-placeholder-rp-notification-mode = Выберите режим уведомлений
+config-select-option-rp-notify-disabled = Отключено
+config-select-desc-rp-notify-disabled = Награды выдаются без уведомлений.
+config-select-option-rp-notify-channel = В канале
+config-select-desc-rp-notify-channel = Ответ на сообщение, принёсшее награду.
+config-select-option-rp-notify-log = Канал журнала
+config-select-desc-rp-notify-log = Отправлять все уведомления о наградах в один канал.
+config-select-option-rp-notify-both = Оба
+config-select-desc-rp-notify-both = Ответ в канале и отправка в канал журнала.
+config-select-placeholder-rp-notification-channel = Выберите канал журнала уведомлений
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Выберите период сброса
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}Награды за ролевую игру{"**
 config-wizard-rp-status = - Статус: { $status }
 config-wizard-rp-mode = - Режим: { $mode }
 config-wizard-rp-channels = - Отслеживаемые каналы: { $count }
+config-wizard-rp-notifications = - Уведомления о наградах: { $mode }
+config-wizard-rp-notify-channel = - Канал уведомлений: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Игроки не получают уведомлений, когда зарабатывают награды за ролевую игру.
+config-wizard-rp-notify-no-channel = - ⚠️ Выбран режим «Канал журнала», но канал уведомлений не настроен.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Канал уведомлений не найден/удалён с сервера
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } не может отправлять уведомления в: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Валюты наград не найдены в настройках валют (награды не будут выданы): { $currencies }
 config-wizard-shops = {"**"}Магазины{"**"}
 config-wizard-shops-count = - Настроенные магазины: { $count }
 config-wizard-shops-more = - ...и ещё { $count }
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = Роли GM не настроены.
 config-title-channels = {"**"}Настройка сервера - Каналы{"**"}
 
 config-label-quest-board = {"**"}Доска квестов:{"**"} { $channel }
-config-desc-quest-board = Канал, в котором будут публиковаться новые/активные квесты.
+config-desc-quest-board = Каналы, в которых будут публиковаться новые/активные квесты. Если выбрать несколько, GM будут выбирать доску для каждого квеста.
 config-label-quest-board-default = {"**"}Доска квестов:{"**"} Не настроена
 
 config-label-player-board = {"**"}Доска игроков:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Добавить/Изменить награды{"**"}
     Открывает модальное окно ввода для добавления, изменения или удаления наград GM.
 
-    > Награды настраиваются на уровне квеста. Каждый раз, когда Мастер Игры завершает квест, он
-    получает настроенные ниже награды на своего активного персонажа.
+    > Награды настраиваются на уровне квеста. Каждый раз, когда Мастер Игры завершает квест, он получает настроенные ниже награды на своего активного персонажа.
 config-msg-no-rewards = Награды не настроены.
 config-label-gm-experience = {"**"}Опыт:{"**"} { $xp }
 config-label-gm-items = {"**"}Предметы:{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - Добавление номинала требует указания названия и значения относительно базовой валюты.
     {"```"}Пример: Золоту добавлены два номинала: серебро (значение 0.1) и медь (значение 0.01).{"```"}
     - Любые транзакции с базовой валютой или её номиналами будут автоматически конвертироваться.
-    {"```"}Пример: У игрока 10 золота, и он тратит 3 меди. Его новый баланс автоматически отобразится
-    как 9 золота, 9 серебра и 7 меди.{"```"}
-    - Валюты с целым отображением показывают каждый номинал, а валюты с дробным отображением
-    показываются только как базовая валюта.
+    {"```"}Пример: У игрока 10 золота, и он тратит 3 меди. Его новый баланс автоматически отобразится как 9 золота, 9 серебра и 7 меди.{"```"}
+    - Валюты с целым отображением показывают каждый номинал, а валюты с дробным отображением показываются только как базовая валюта.
     {"```"}Пример: Игрок выше с дробным отображением будет показан как 9.97 золота.{"```"}
 config-btn-toggle-display-current = Переключить отображение (Текущее: { $type })
 config-msg-no-denominations = Номиналы не настроены.
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}Управление магазином: { $sho
 config-label-shop-type = {"**"}Тип:{"**"} { $type }
 config-label-shop-type-text = Текстовый канал
 config-label-shop-type-forum-thread = Тема форума
-config-label-shopkeeper = {"**"}Торговец:{"**"} { $name }
 config-label-shop-description = {"**"}Описание:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Канал:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Редактировать данные и товары магазина через Мастер.
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = Не настроены.
 config-label-rp-experience = {"**"}Опыт:{"**"} { $xp }
 config-label-rp-items = {"**"}Предметы:{"**"}
 config-label-rp-currency = {"**"}Валюта:{"**"}
+
+config-label-rp-notifications = {"**"}Уведомления о наградах:{"**"} { $mode }
+config-desc-rp-notifications = Уведомлять игроков, когда они зарабатывают награды за ролевую игру, — в канале, где они были получены, или в отдельном канале журнала.
+config-label-rp-notification-channel = {"**"}Канал уведомлений:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Тайм-аут сообщений в канале:{"**"} { $seconds } с
+config-label-rp-notification-timeout-persist = {"**"}Тайм-аут сообщений в канале:{"**"} Нет (сообщения сохраняются)
+config-msg-rp-notification-channel-none = ⚠️ Не настроен. Уведомления не будут отправляться, пока не выбран канал.
 
 ## Представление языка
 config-title-language = {"**"}Настройка сервера - Язык{"**"}

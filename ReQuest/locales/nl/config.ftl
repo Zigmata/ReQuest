@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Uitgeschakeld (geen startkapitaal geconfigureerd
 # Static kits
 config-btn-create-new-kit = Nieuwe kit aanmaken
 config-btn-delete-kit = Kit verwijderen
-config-btn-add-currency = Valuta toevoegen
+config-btn-edit-kit-currency = Valuta bewerken
 
 # Roleplay
 config-btn-toggle-rp-rewards = RP-beloningen wisselen
@@ -75,6 +75,7 @@ config-btn-configure-quests = Quests configureren
 config-btn-configure-players = Spelers configureren
 config-btn-configure-currency = Valuta configureren
 config-btn-configure-rp-rewards = RP-beloningen configureren
+config-btn-rp-notification-timeout = Berichttime-out
 config-btn-configure-shops = Winkels configureren
 config-btn-new-char-setup = Nieuw pers. instellen
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = Ongeldig kostenformaat in optie: "{ $option }
 config-error-cost-amount-invalid = Ongeldig bedrag "{ $amount }" voor valuta: "{ $currency }". Bedrag moet een positief getal zijn.
 config-error-unknown-currency = Onbekende valuta `{ $currency }`. Gebruik een geldige valuta die voor deze server is geconfigureerd.
 config-error-item-already-exists = Een voorwerp met de naam { $itemName } bestaat al in deze winkel.
+config-error-item-not-found-in-stock = Het voorwerp dat wordt bewerkt is niet meer in de voorraad van deze winkel.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Winkel bijwerken via JSON
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = bijv. Krijger-starterkit
 config-modal-label-description = Beschrijving
 config-modal-placeholder-kit-description = Optionele beschrijving voor deze kit
 config-error-kit-name-exists = Een statische kit met de naam "{ $kitName }" bestaat al. Kies een andere naam.
+config-error-kit-not-found = De kit die wordt bewerkt bestaat niet meer.
+config-error-kit-item-not-found = Het voorwerp dat wordt bewerkt zit niet meer in deze kit.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Kitvoorwerp toevoegen/bewerken
 config-modal-placeholder-kit-item-quantity = Voer de hoeveelheid van dit voorwerp in die in de kit opgenomen wordt
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Kitvaluta toevoegen
-config-modal-placeholder-currency-eg = bijv. Goud
-config-modal-placeholder-amount-eg = bijv. 100
-config-error-amount-must-be-number = Bedrag moet een getal zijn.
+config-modal-title-kit-currency = Kitvaluta bewerken
+config-modal-placeholder-currency-eg = bijv. Goud: 100
+config-error-currency-amount-not-payable = Dit bedrag in { $currencyName } kan niet exact worden uitbetaald. De kleinste eenheid is { $denomination }.
 config-error-amount-exceeds-maximum = Het bedrag mag niet hoger zijn dan { $max }.
 config-error-no-currencies-on-server = Geen valuta's geconfigureerd op de server.
 config-error-currency-not-found-short = Valuta "{ $currency }" niet gevonden.
-config-error-denomination-not-found = Denominatie "{ $denomination }" niet gevonden in de valutaconfiguratie.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Roleplay-instellingen
@@ -270,6 +272,10 @@ config-error-min-length-invalid = Minimale berichtlengte moet een niet-negatief 
 config-error-cooldown-invalid = Afkoeltijd moet een niet-negatief geheel getal zijn.
 config-error-threshold-invalid = Berichtdrempel moet een positief geheel getal zijn.
 config-error-frequency-invalid = Frequentie moet een positief geheel getal zijn.
+config-modal-title-rp-notification-timeout = Time-out voor berichten in kanaal
+config-modal-label-rp-notification-timeout = Time-out in seconden (0 = nooit verwijderen)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Berichttime-out moet een geheel getal van 0 tot en met 999 zijn.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Roleplay-beloningen configureren
@@ -348,6 +354,16 @@ config-select-option-scheduled = Gepland
 config-select-desc-scheduled = Beloningen worden eenmaal uitgereikt binnen een gespecificeerde resetperiode.
 config-select-option-accrued = Opgebouwd
 config-select-desc-accrued = Beloningen worden herhaaldelijk uitgereikt op basis van gespecificeerde activiteitsniveaus.
+config-select-placeholder-rp-notification-mode = Selecteer meldingsmodus
+config-select-option-rp-notify-disabled = Uitgeschakeld
+config-select-desc-rp-notify-disabled = Beloningen worden zonder melding uitgereikt.
+config-select-option-rp-notify-channel = In kanaal
+config-select-desc-rp-notify-channel = Beantwoord het beloonde bericht.
+config-select-option-rp-notify-log = Logkanaal
+config-select-desc-rp-notify-log = Plaats alle beloningsmeldingen in één kanaal.
+config-select-option-rp-notify-both = Beide
+config-select-desc-rp-notify-both = Beantwoord in het kanaal en plaats in het logkanaal.
+config-select-placeholder-rp-notification-channel = Selecteer logkanaal voor meldingen
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Selecteer resetperiode
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}Roleplay-beloningen{"**"}
 config-wizard-rp-status = - Status: { $status }
 config-wizard-rp-mode = - Modus: { $mode }
 config-wizard-rp-channels = - Gemonitorde kanalen: { $count }
+config-wizard-rp-notifications = - Beloningsmeldingen: { $mode }
+config-wizard-rp-notify-channel = - Meldingskanaal: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Spelers krijgen geen melding wanneer ze roleplay-beloningen verdienen.
+config-wizard-rp-notify-no-channel = - ⚠️ Logkanaalmodus is geselecteerd, maar er is geen meldingskanaal geconfigureerd.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Meldingskanaal niet gevonden/verwijderd van de server
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } kan geen meldingen plaatsen in: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Beloningsvaluta niet gevonden in de valutaconfiguratie (beloningen worden niet toegekend): { $currencies }
 config-wizard-shops = {"**"}Winkels{"**"}
 config-wizard-shops-count = - Geconfigureerde winkels: { $count }
 config-wizard-shops-more = - ...en { $count } meer
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = Geen GM-rollen geconfigureerd.
 config-title-channels = {"**"}Serverconfiguratie - Kanalen{"**"}
 
 config-label-quest-board = {"**"}Quest-bord:{"**"} { $channel }
-config-desc-quest-board = Het kanaal waar nieuwe/actieve quests worden geplaatst.
+config-desc-quest-board = De kanalen waar nieuwe/actieve quests worden geplaatst. Als je er meer dan één kiest, selecteren GM's per quest een quest-bord.
 config-label-quest-board-default = {"**"}Quest-bord:{"**"} Niet geconfigureerd
 
 config-label-player-board = {"**"}Spelerbord:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Beloningen toevoegen/aanpassen{"**"}
     Opent een invoervenster om GM-beloningen toe te voegen, aan te passen of te verwijderen.
 
-    > Geconfigureerde beloningen gelden per quest. Elke keer dat een Game Master een quest voltooit, ontvangt
-    deze de hieronder geconfigureerde beloningen op het actieve personage.
+    > Geconfigureerde beloningen gelden per quest. Elke keer dat een Game Master een quest voltooit, ontvangt deze de hieronder geconfigureerde beloningen op het actieve personage.
 config-msg-no-rewards = Geen beloningen geconfigureerd.
 config-label-gm-experience = {"**"}Ervaring:{"**"} { $xp }
 config-label-gm-items = {"**"}Voorwerpen:{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - Het toevoegen van een denominatie vereist het opgeven van een naam en een waarde ten opzichte van de basisvaluta.
     {"```"}Voorbeeld: Goud krijgt twee denominaties: zilver (waarde 0.1) en koper (waarde 0.01).{"```"}
     - Alle transacties met een basisvaluta of de denominaties ervan worden automatisch omgerekend.
-    {"```"}Voorbeeld: Een speler heeft 10 goud en geeft 3 koper uit. Het nieuwe saldo wordt automatisch weergegeven als
-    9 goud, 9 zilver en 7 koper.{"```"}
-    - Valuta's die als geheel getal worden weergegeven tonen elke denominatie, terwijl valuta's die als decimaal
-    worden weergegeven alleen als basisvaluta worden getoond.
+    {"```"}Voorbeeld: Een speler heeft 10 goud en geeft 3 koper uit. Het nieuwe saldo wordt automatisch weergegeven als 9 goud, 9 zilver en 7 koper.{"```"}
+    - Valuta's die als geheel getal worden weergegeven tonen elke denominatie, terwijl valuta's die als decimaal worden weergegeven alleen als basisvaluta worden getoond.
     {"```"}Voorbeeld: De speler hierboven met decimale weergave toont 9.97 goud.{"```"}
 config-btn-toggle-display-current = Weergave wisselen (Huidig: { $type })
 config-msg-no-denominations = Geen denominaties geconfigureerd.
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}Winkel beheren: { $shopName }{"**"}
 config-label-shop-type = {"**"}Type:{"**"} { $type }
 config-label-shop-type-text = Tekstkanaal
 config-label-shop-type-forum-thread = Forum-topic
-config-label-shopkeeper = {"**"}Winkelier:{"**"} { $name }
 config-label-shop-description = {"**"}Beschrijving:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kanaal:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Bewerk winkelgegevens en voorwerpen via Wizard.
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = Geen geconfigureerd.
 config-label-rp-experience = {"**"}Ervaring:{"**"} { $xp }
 config-label-rp-items = {"**"}Voorwerpen:{"**"}
 config-label-rp-currency = {"**"}Valuta:{"**"}
+
+config-label-rp-notifications = {"**"}Beloningsmeldingen:{"**"} { $mode }
+config-desc-rp-notifications = Meld spelers wanneer ze roleplay-beloningen verdienen, in het kanaal waar ze zijn verdiend of in een speciaal logkanaal.
+config-label-rp-notification-channel = {"**"}Meldingskanaal:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Time-out voor berichten in kanaal:{"**"} { $seconds } seconden
+config-label-rp-notification-timeout-persist = {"**"}Time-out voor berichten in kanaal:{"**"} Geen (berichten blijven behouden)
+config-msg-rp-notification-channel-none = ⚠️ Niet geconfigureerd. Er worden geen meldingen verstuurd totdat een kanaal is geselecteerd.
 
 ## Language View
 config-title-language = {"**"}Serverconfiguratie - Taal{"**"}

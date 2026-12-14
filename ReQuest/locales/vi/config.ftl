@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = Đã tắt (Chưa cấu hình tài sản ban đ�
 # Static kits
 config-btn-create-new-kit = Tạo bộ trang bị mới
 config-btn-delete-kit = Xóa bộ trang bị
-config-btn-add-currency = Thêm tiền tệ
+config-btn-edit-kit-currency = Sửa tiền tệ
 
 # Roleplay
 config-btn-toggle-rp-rewards = Bật/Tắt phần thưởng RP
@@ -75,6 +75,7 @@ config-btn-configure-quests = Cấu hình Quest
 config-btn-configure-players = Cấu hình người chơi
 config-btn-configure-currency = Cấu hình tiền tệ
 config-btn-configure-rp-rewards = Cấu hình phần thưởng RP
+config-btn-rp-notification-timeout = Thời gian tự xóa tin nhắn
 config-btn-configure-shops = Cấu hình cửa hàng
 config-btn-new-char-setup = Thiết lập nhân vật mới
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = Định dạng chi phí không hợp lệ tro
 config-error-cost-amount-invalid = Số lượng không hợp lệ "{ $amount }" cho tiền tệ: "{ $currency }". Số lượng phải là số dương.
 config-error-unknown-currency = Tiền tệ không xác định `{ $currency }`. Vui lòng sử dụng tiền tệ hợp lệ đã cấu hình cho máy chủ này.
 config-error-item-already-exists = Vật phẩm có tên { $itemName } đã tồn tại trong cửa hàng này.
+config-error-item-not-found-in-stock = Vật phẩm đang được chỉnh sửa không còn trong kho của cửa hàng này nữa.
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = Cập nhật cửa hàng qua JSON
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = Ví dụ: Bộ trang bị chiến binh
 config-modal-label-description = Mô tả
 config-modal-placeholder-kit-description = Mô tả tùy chọn cho bộ trang bị này
 config-error-kit-name-exists = Bộ trang bị cố định có tên "{ $kitName }" đã tồn tại. Vui lòng chọn tên khác.
+config-error-kit-not-found = Bộ trang bị đang được chỉnh sửa không còn tồn tại nữa.
+config-error-kit-item-not-found = Vật phẩm đang được chỉnh sửa không còn trong bộ trang bị này nữa.
 
 # StaticKitItemModal
 config-modal-title-kit-item = Thêm/Sửa vật phẩm bộ trang bị
 config-modal-placeholder-kit-item-quantity = Nhập số lượng vật phẩm này trong bộ trang bị
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = Thêm tiền tệ bộ trang bị
-config-modal-placeholder-currency-eg = Ví dụ: Vàng
-config-modal-placeholder-amount-eg = Ví dụ: 100
-config-error-amount-must-be-number = Số lượng phải là một số.
+config-modal-title-kit-currency = Sửa tiền tệ bộ trang bị
+config-modal-placeholder-currency-eg = Ví dụ: Vàng: 100
+config-error-currency-amount-not-payable = Không thể trả chính xác số lượng { $currencyName } này. Mệnh giá nhỏ nhất là { $denomination }.
 config-error-amount-exceeds-maximum = Số tiền không được vượt quá { $max }.
 config-error-no-currencies-on-server = Chưa cấu hình tiền tệ trên máy chủ.
 config-error-currency-not-found-short = Không tìm thấy tiền tệ "{ $currency }".
-config-error-denomination-not-found = Không tìm thấy mệnh giá "{ $denomination }" trong cấu hình tiền tệ.
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = Cài đặt nhập vai
@@ -270,6 +272,10 @@ config-error-min-length-invalid = Độ dài tin nhắn tối thiểu phải là
 config-error-cooldown-invalid = Thời gian chờ phải là số nguyên không âm.
 config-error-threshold-invalid = Ngưỡng tin nhắn phải là số nguyên dương.
 config-error-frequency-invalid = Tần suất phải là số nguyên dương.
+config-modal-title-rp-notification-timeout = Thời gian tự xóa tin nhắn trong kênh
+config-modal-label-rp-notification-timeout = Số giây trước khi xóa (0 = không bao giờ xóa)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = Thời gian tự xóa tin nhắn phải là số nguyên từ 0 đến 999.
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = Cấu hình phần thưởng nhập vai
@@ -348,6 +354,16 @@ config-select-option-scheduled = Theo lịch
 config-select-desc-scheduled = Phần thưởng được cấp một lần trong khoảng thời gian đặt lại nhất định.
 config-select-option-accrued = Tích lũy
 config-select-desc-accrued = Phần thưởng được cấp lặp lại dựa trên mức hoạt động nhất định.
+config-select-placeholder-rp-notification-mode = Chọn chế độ thông báo
+config-select-option-rp-notify-disabled = Đã tắt
+config-select-desc-rp-notify-disabled = Phần thưởng được cấp mà không thông báo.
+config-select-option-rp-notify-channel = Trong kênh
+config-select-desc-rp-notify-channel = Trả lời tin nhắn được thưởng.
+config-select-option-rp-notify-log = Kênh nhật ký
+config-select-desc-rp-notify-log = Đăng tất cả thông báo phần thưởng vào một kênh duy nhất.
+config-select-option-rp-notify-both = Cả hai
+config-select-desc-rp-notify-both = Trả lời trong kênh và đăng vào kênh nhật ký.
+config-select-placeholder-rp-notification-channel = Chọn kênh nhật ký thông báo
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = Chọn chu kỳ đặt lại
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}Phần thưởng nhập vai{"**"}
 config-wizard-rp-status = - Trạng thái: { $status }
 config-wizard-rp-mode = - Chế độ: { $mode }
 config-wizard-rp-channels = - Kênh được giám sát: { $count }
+config-wizard-rp-notifications = - Thông báo phần thưởng: { $mode }
+config-wizard-rp-notify-channel = - Kênh thông báo: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ Người chơi không được thông báo khi nhận phần thưởng nhập vai.
+config-wizard-rp-notify-no-channel = - ⚠️ Đã chọn chế độ Kênh nhật ký nhưng chưa cấu hình kênh thông báo.
+config-wizard-rp-notify-channel-not-found = - ⚠️ Kênh thông báo không tìm thấy/Đã bị xóa khỏi máy chủ
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } không thể đăng thông báo trong: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ Không tìm thấy loại tiền thưởng trong cấu hình tiền tệ (phần thưởng sẽ không được trao): { $currencies }
 config-wizard-shops = {"**"}Cửa hàng{"**"}
 config-wizard-shops-count = - Cửa hàng đã cấu hình: { $count }
 config-wizard-shops-more = - ...và { $count } nữa
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = Chưa cấu hình vai trò GM.
 config-title-channels = {"**"}Cấu hình máy chủ - Kênh{"**"}
 
 config-label-quest-board = {"**"}Bảng Quest:{"**"} { $channel }
-config-desc-quest-board = Kênh nơi các quest mới/đang hoạt động sẽ được đăng.
+config-desc-quest-board = Các kênh nơi quest mới/đang hoạt động sẽ được đăng. Nếu bạn chọn nhiều kênh, GM sẽ chọn bảng cho từng quest.
 config-label-quest-board-default = {"**"}Bảng Quest:{"**"} Chưa cấu hình
 
 config-label-player-board = {"**"}Bảng người chơi:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}Thêm/Sửa phần thưởng{"**"}
     Mở biểu mẫu nhập liệu để thêm, sửa hoặc xóa phần thưởng GM.
 
-    > Phần thưởng cấu hình ở đây tính theo mỗi quest. Mỗi khi GM hoàn thành quest, họ sẽ
-    nhận phần thưởng đã cấu hình bên dưới cho nhân vật đang hoạt động.
+    > Phần thưởng cấu hình ở đây tính theo mỗi quest. Mỗi khi GM hoàn thành quest, họ sẽ nhận phần thưởng đã cấu hình bên dưới cho nhân vật đang hoạt động.
 config-msg-no-rewards = Chưa cấu hình phần thưởng.
 config-label-gm-experience = {"**"}Kinh nghiệm:{"**"} { $xp }
 config-label-gm-items = {"**"}Vật phẩm:{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - Thêm mệnh giá yêu cầu chỉ định tên và giá trị tương đối so với tiền tệ cơ sở.
     {"```"}Ví dụ: Vàng được thêm hai mệnh giá: bạc (giá trị 0.1), và đồng (giá trị 0.01).{"```"}
     - Mọi giao dịch liên quan đến tiền tệ cơ sở hoặc mệnh giá sẽ tự động chuyển đổi.
-    {"```"}Ví dụ: Người chơi có 10 vàng và chi 3 đồng. Số dư mới sẽ tự động hiển thị
-    9 vàng, 9 bạc, và 7 đồng.{"```"}
-    - Tiền tệ hiển thị dạng số nguyên sẽ hiện mỗi mệnh giá, trong khi dạng số thực
-    chỉ hiển thị tiền tệ cơ sở.
+    {"```"}Ví dụ: Người chơi có 10 vàng và chi 3 đồng. Số dư mới sẽ tự động hiển thị 9 vàng, 9 bạc, và 7 đồng.{"```"}
+    - Tiền tệ hiển thị dạng số nguyên sẽ hiện mỗi mệnh giá, trong khi dạng số thực chỉ hiển thị tiền tệ cơ sở.
     {"```"}Ví dụ: Người chơi trên với hiển thị dạng số thực sẽ hiện là 9.97 vàng.{"```"}
 config-btn-toggle-display-current = Bật/Tắt hiển thị (Hiện tại: { $type })
 config-msg-no-denominations = Chưa cấu hình mệnh giá.
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}Quản lý cửa hàng: { $shopName }{"**"}
 config-label-shop-type = {"**"}Loại:{"**"} { $type }
 config-label-shop-type-text = Kênh văn bản
 config-label-shop-type-forum-thread = Thread Forum
-config-label-shopkeeper = {"**"}Chủ cửa hàng:{"**"} { $name }
 config-label-shop-description = {"**"}Mô tả:{"**"} { $description }
 config-label-shop-channel-info = {"**"}Kênh:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = Sửa chi tiết và vật phẩm cửa hàng qua Hướng dẫn.
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = Chưa cấu hình.
 config-label-rp-experience = {"**"}Kinh nghiệm:{"**"} { $xp }
 config-label-rp-items = {"**"}Vật phẩm:{"**"}
 config-label-rp-currency = {"**"}Tiền tệ:{"**"}
+
+config-label-rp-notifications = {"**"}Thông báo phần thưởng:{"**"} { $mode }
+config-desc-rp-notifications = Thông báo cho người chơi khi họ nhận phần thưởng nhập vai, ngay trong kênh nơi họ nhận được hoặc trong một kênh nhật ký riêng.
+config-label-rp-notification-channel = {"**"}Kênh thông báo:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}Thời gian tự xóa tin nhắn trong kênh:{"**"} { $seconds } giây
+config-label-rp-notification-timeout-persist = {"**"}Thời gian tự xóa tin nhắn trong kênh:{"**"} Không có (tin nhắn được giữ lại)
+config-msg-rp-notification-channel-none = ⚠️ Chưa cấu hình. Thông báo sẽ không được gửi cho đến khi chọn một kênh.
 
 ## Language View
 config-title-language = {"**"}Cấu hình máy chủ - Ngôn ngữ{"**"}

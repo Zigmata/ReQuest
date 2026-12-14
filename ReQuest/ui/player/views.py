@@ -20,22 +20,26 @@ from ReQuest.ui.common.buttons import MenuViewButton, MenuDoneButton, BackButton
 from ReQuest.ui.common.enums import InventoryType
 from ReQuest.ui.player import buttons, selects
 from ReQuest.utilities.constants import (
-    ApprovalFields, CharacterFields, ConfigFields, CommonFields, ShopFields, DatabaseCollections,
+    ApprovalFields, CartFields, CharacterFields, ConfigFields, CommonFields, ShopFields, DatabaseCollections,
     DiscordLimits, DisplayLimits
 )
 from ReQuest.utilities.checks import is_gm_or_mod
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
-from ReQuest.utilities.character import update_character_inventory
-from ReQuest.utilities.containers import get_containers_sorted, get_container_name, get_container_items
+from ReQuest.utilities.character import build_starting_currency, update_character_inventory
+from ReQuest.utilities.containers import (
+    get_containers_sorted, get_container_name, get_container_items, merge_item_names
+)
 from ReQuest.utilities.currency import (
     find_currency_or_denomination, format_currency_display, format_price_string, consolidate_currency_totals,
-    check_sufficient_funds, get_denomination_map, format_consolidated_totals, format_complex_cost
+    check_sufficient_funds, currency_key, get_denomination_map, format_consolidated_totals, format_complex_cost
 )
 from ReQuest.utilities.db_cache import (
     get_cached_data, update_cached_data, build_cache_key, delete_cached_data, decode_mongo_key, get_xp_config,
     run_in_transaction
 )
-from ReQuest.utilities.discord_utils import setup_view, strip_id, escape_markdown, truncate_text
+from ReQuest.utilities.discord_utils import (
+    add_list_fields, setup_view, strip_id, edit_or_resend, escape_markdown, truncate_text, attempt_delete
+)
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
 
 logger = logging.getLogger(__name__)
@@ -1182,39 +1186,49 @@ class PlayerBoardView(LocaleLayoutView):
         try:
             bot = interaction.client
             guild_locale = await resolve_locale(bot=bot, guild_id=interaction.guild_id)
-            await update_cached_data(
+            result = await update_cached_data(
                 bot=bot,
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.PLAYER_BOARD,
                 query={'guildId': interaction.guild_id, 'postId': post['postId']},
                 update_data={'$set': {'title': new_title, 'content': new_content}},
-                cache_id=f'{interaction.guild_id}:{post["postId"]}'
+                cache_id=f'{interaction.guild_id}:{post["postId"]}',
+                upsert=False
             )
+            if result.matched_count == 0:
+                raise UserFeedbackError(message_id='player-error-board-post-not-found')
 
             channel_id = self.player_board_channel_id
             message_id = post['messageId']
             if channel_id:
                 channel = interaction.client.get_channel(channel_id)
                 if channel:
-                    try:
-                        message = channel.get_partial_message(message_id)
+                    embed = discord.Embed(
+                        title=new_title,
+                        description=new_content,
+                        type='rich'
+                    )
+                    embed.add_field(
+                        name=t(guild_locale, 'player-embed-field-author'),
+                        value=interaction.user.mention
+                    )
+                    embed.set_footer(text=t(guild_locale, 'player-embed-footer-post-id', postId=post['postId']))
 
-                        embed = discord.Embed(
-                            title=new_title,
-                            description=new_content,
-                            type='rich'
+                    new_message_id, was_resent = await edit_or_resend(channel, message_id, embed=embed)
+                    if was_resent:
+                        result = await update_cached_data(
+                            bot=bot,
+                            mongo_database=bot.gdb,
+                            collection_name=DatabaseCollections.PLAYER_BOARD,
+                            query={'guildId': interaction.guild_id, 'postId': post['postId']},
+                            update_data={'$set': {'messageId': new_message_id}},
+                            cache_id=f'{interaction.guild_id}:{post["postId"]}',
+                            upsert=False
                         )
-                        embed.add_field(
-                            name=t(guild_locale, 'player-embed-field-author'),
-                            value=interaction.user.mention
-                        )
-                        embed.set_footer(text=t(guild_locale, 'player-embed-footer-post-id', postId=post['postId']))
-
-                        await message.edit(embed=embed)
-                    except discord.NotFound:
-                        logger.error("Player Board message not found for editing.")
-                    except Exception as e:
-                        logger.error(f"Failed to edit Player Board message: {e}")
+                        if result.matched_count == 0:
+                            await attempt_delete(channel.get_partial_message(new_message_id))
+                            raise UserFeedbackError(message_id='player-error-board-post-not-found')
+                        post['messageId'] = new_message_id
 
             cache_id = f'{interaction.guild_id}:{interaction.user.id}'
             redis_key = build_cache_key(interaction.client.gdb.name, cache_id, DatabaseCollections.PLAYER_BOARD)
@@ -1315,12 +1329,13 @@ class ValidationErrorView(LocaleLayoutView):
 
 
 class NewCharacterWizardView(LocaleLayoutView):
-    def __init__(self, pending_character, inventory_type, locale=None):
+    def __init__(self, pending_character, inventory_type, locale=None, existing_items=None):
         super().__init__(timeout=None)
         self.pending_character = pending_character
         self.character_id = pending_character['character_id']
         self.character_name = pending_character['name']
         self.inventory_type = inventory_type
+        self.existing_items = existing_items or {}
         if locale:
             self.locale = locale
 
@@ -1379,7 +1394,7 @@ class StaticKitSelectView(LocaleLayoutView):
             collection_name=DatabaseCollections.STATIC_KITS,
             query={CommonFields.ID: interaction.guild_id}
         )
-        self.kits = query.get('kits', {}) if query else {}
+        self.kits = query.get(ConfigFields.KITS, {}) if query else {}
 
         self.sorted_kits = sorted(self.kits.items(), key=lambda x: x[1].get(CommonFields.NAME, '').lower())
         self.total_pages = math.ceil(len(self.sorted_kits) / self.items_per_page)
@@ -1620,10 +1635,10 @@ class StaticKitConfirmView(LocaleLayoutView):
             await log_exception(e, interaction)
 
     async def submit(self, interaction):
-        items = {
-            item[CommonFields.NAME]: item[CommonFields.QUANTITY]
-            for item in self.kit_data.get(CommonFields.ITEMS, [])
-        }
+        items = {}
+        for item in self.kit_data.get(CommonFields.ITEMS, []):
+            name = item[CommonFields.NAME]
+            items[name] = items.get(name, 0) + int(item[CommonFields.QUANTITY])
         currency = {decode_mongo_key(k): v for k, v in self.kit_data.get(CharacterFields.CURRENCY, {}).items()}
         await _handle_submission(interaction, self.pending_character, items, currency)
 
@@ -1809,7 +1824,7 @@ class NewCharacterShopView(LocaleLayoutView):
         if key in self.cart:
             self.cart[key]['quantity'] += 1
         else:
-            self.cart[key] = {'item': item, 'quantity': 1, 'option_index': option_index}
+            self.cart[key] = {'item': item, 'quantity': 1, CartFields.OPTION_INDEX: option_index}
         self.build_view()
         await interaction.response.edit_message(view=self)
 
@@ -1852,7 +1867,7 @@ class NewCharacterCartView(LocaleLayoutView):
         for key, data in self.shop_view.cart.items():
             item = data['item']
             quantity = data['quantity']
-            option_index = data.get('optionIndex', 0)
+            option_index = data.get(CartFields.OPTION_INDEX, 0)
             quantity_per_purchase = item.get(CommonFields.QUANTITY, 1)
             total_quantity = quantity * quantity_per_purchase
 
@@ -1879,6 +1894,12 @@ class NewCharacterCartView(LocaleLayoutView):
                 wallet[starting_wealth.get(CharacterFields.CURRENCY)] = starting_wealth.get(CommonFields.AMOUNT, 0)
 
             for base_currency, amount in consolidated_costs.items():
+                if not find_currency_or_denomination(self.shop_view.currency_config, base_currency)[0]:
+                    self.can_afford = False
+                    warnings.append(
+                        t(locale, 'error-currency-not-configured', currencyName=titlecase(base_currency))
+                    )
+                    continue
                 is_ok, _ = check_sufficient_funds(
                     wallet, self.shop_view.currency_config, base_currency, amount, locale=locale
                 )
@@ -1895,9 +1916,9 @@ class NewCharacterCartView(LocaleLayoutView):
                 starting_amount = starting_wealth.get(CommonFields.AMOUNT, 0)
 
                 denomination_map, base = get_denomination_map(self.shop_view.currency_config, starting_currency)
-                value_in_base = starting_amount * denomination_map.get(starting_currency.lower(), 1)
+                value_in_base = starting_amount * denomination_map.get(currency_key(starting_currency), 1)
 
-                total_cost_in_base = consolidated_costs.get(base.lower(), 0)
+                total_cost_in_base = consolidated_costs.get(currency_key(base), 0)
 
                 remaining_in_base = value_in_base - total_cost_in_base
 
@@ -1922,7 +1943,7 @@ class NewCharacterCartView(LocaleLayoutView):
                 item = data['item']
                 name = item.get(CommonFields.NAME)
                 quantity = data['quantity']
-                option_index = data.get('optionIndex', 0)
+                option_index = data.get(CartFields.OPTION_INDEX, 0)
                 quantity_per_purchase = item.get(CommonFields.QUANTITY, 1)
                 total_quantity = quantity * quantity_per_purchase
 
@@ -2241,8 +2262,16 @@ class ApprovalPostView(LocaleLayoutView):
                     CommonFields.NAME, claimed.get(ApprovalFields.CHARACTER_NAME)
                 )
 
-                inventory = {titlecase(k): int(v) for k, v in claimed.get(ApprovalFields.ITEMS, {}).items()}
-                currency = {titlecase(k): int(v) for k, v in claimed.get(ApprovalFields.CURRENCY, {}).items()}
+                claimed_items = merge_item_names(claimed.get(ApprovalFields.ITEMS, {}))
+                inventory = {titlecase(k): v for k, v in claimed_items.items()}
+                currency_config = await get_cached_data(
+                    bot=bot,
+                    mongo_database=bot.gdb,
+                    collection_name=DatabaseCollections.CURRENCY,
+                    query={CommonFields.ID: claimed[ApprovalFields.GUILD_ID]},
+                    session=session
+                )
+                currency = build_starting_currency(claimed.get(ApprovalFields.CURRENCY, {}), currency_config)
 
                 await update_cached_data(
                     bot=bot,
@@ -2460,7 +2489,10 @@ class ApprovalPostView(LocaleLayoutView):
             pending_character['submission_id'] = self.submission_id
 
             caller_locale = await resolve_locale(interaction)
-            view = NewCharacterWizardView(pending_character, inventory_type, locale=caller_locale)
+            view = NewCharacterWizardView(
+                pending_character, inventory_type, locale=caller_locale,
+                existing_items=self.submission_data.get(ApprovalFields.ITEMS, {})
+            )
             await interaction.response.send_message(view=view, ephemeral=True)
         except Exception as e:
             await log_exception(e, interaction)
@@ -2534,11 +2566,17 @@ async def _handle_submission(interaction, pending_character, items, currency):
                     thread_id = approval_doc.get(ApprovalFields.THREAD_ID)
                     thread = bot.get_channel(thread_id)
                     if thread:
-                        message = thread.get_partial_message(approval_doc[ApprovalFields.MESSAGE_ID])
                         approval_view = ApprovalPostView(submission_id)
                         approval_view.locale = guild_locale
                         await approval_view.setup(bot)
-                        await message.edit(view=approval_view)
+                        new_message_id, was_resent = await edit_or_resend(
+                            thread, approval_doc[ApprovalFields.MESSAGE_ID], view=approval_view
+                        )
+                        if was_resent:
+                            await bot.gdb[DatabaseCollections.APPROVALS].update_one(
+                                {ApprovalFields.SUBMISSION_ID: submission_id},
+                                {'$set': {ApprovalFields.MESSAGE_ID: new_message_id}}
+                            )
             else:
                 await interaction.response.defer()
 
@@ -2625,8 +2663,8 @@ async def _handle_submission(interaction, pending_character, items, currency):
         else:
             await interaction.response.defer()
 
-            starting_inventory = {titlecase(k): int(v) for k, v in items.items()}
-            starting_currency = {titlecase(k): int(v) for k, v in currency.items()}
+            starting_inventory = {titlecase(k): v for k, v in merge_item_names(items).items()}
+            starting_currency = build_starting_currency(currency, currency_config)
 
             await update_cached_data(
                 bot=bot,
@@ -2673,15 +2711,15 @@ async def _handle_submission(interaction, pending_character, items, currency):
                 quantity_label = f'{quantity}x ' if quantity > 1 else ''
                 added_items_summary.append(f'{quantity_label}{escape_markdown(titlecase(name))}')
 
-            report_embed.add_field(
-                name=t(locale, 'player-embed-field-items-received'),
-                value='\n'.join(added_items_summary) or t(locale, 'common-label-none'), inline=False
+            add_list_fields(
+                report_embed, t(locale, 'player-embed-field-items-received'), added_items_summary,
+                empty_text=t(locale, 'common-label-none')
             )
 
             currency_labels = format_consolidated_totals(currency, currency_config)
-            report_embed.add_field(
-                name=t(locale, 'player-embed-field-currency-received-label'),
-                value='\n'.join(currency_labels) or t(locale, 'common-label-none'), inline=False
+            add_list_fields(
+                report_embed, t(locale, 'player-embed-field-currency-received-label'), currency_labels,
+                empty_text=t(locale, 'common-label-none'), max_fields=1
             )
 
             report_embed.set_footer(text=t(

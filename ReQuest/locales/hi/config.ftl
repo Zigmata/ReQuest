@@ -47,7 +47,7 @@ config-btn-disabled-no-wealth = अक्षम (कोई प्रारंभ
 # Static kits
 config-btn-create-new-kit = नई किट बनाएँ
 config-btn-delete-kit = किट मिटाएँ
-config-btn-add-currency = मुद्रा जोड़ें
+config-btn-edit-kit-currency = मुद्रा संपादित करें
 
 # Roleplay
 config-btn-toggle-rp-rewards = RP पुरस्कार टॉगल करें
@@ -75,6 +75,7 @@ config-btn-configure-quests = Quest कॉन्फ़िगर करें
 config-btn-configure-players = खिलाड़ी कॉन्फ़िगर करें
 config-btn-configure-currency = मुद्रा कॉन्फ़िगर करें
 config-btn-configure-rp-rewards = RP पुरस्कार कॉन्फ़िगर करें
+config-btn-rp-notification-timeout = संदेश टाइमआउट
 config-btn-configure-shops = दुकानें कॉन्फ़िगर करें
 config-btn-new-char-setup = नया चरित्र सेटअप
 
@@ -206,6 +207,7 @@ config-error-cost-format-invalid = विकल्प में अमान्�
 config-error-cost-amount-invalid = मुद्रा "{ $currency }" के लिए अमान्य राशि "{ $amount }"। राशि एक धनात्मक संख्या होनी चाहिए।
 config-error-unknown-currency = अज्ञात मुद्रा `{ $currency }`। कृपया इस सर्वर के लिए कॉन्फ़िगर की गई वैध मुद्रा का उपयोग करें।
 config-error-item-already-exists = इस दुकान में { $itemName } नाम की वस्तु पहले से मौजूद है।
+config-error-item-not-found-in-stock = जिस वस्तु को संपादित किया जा रहा है वह अब इस दुकान के स्टॉक में नहीं है।
 
 # ConfigUpdateShopJSONModal
 config-modal-title-update-shop-json = JSON द्वारा दुकान अपडेट करें
@@ -241,20 +243,20 @@ config-modal-placeholder-kit-name = उदा., योद्धा स्टा�
 config-modal-label-description = विवरण
 config-modal-placeholder-kit-description = इस किट के लिए वैकल्पिक विवरण
 config-error-kit-name-exists = "{ $kitName }" नाम की स्थिर किट पहले से मौजूद है। कृपया कोई अलग नाम चुनें।
+config-error-kit-not-found = जिस किट को संपादित किया जा रहा है वह अब मौजूद नहीं है।
+config-error-kit-item-not-found = जिस वस्तु को संपादित किया जा रहा है वह अब इस किट में नहीं है।
 
 # StaticKitItemModal
 config-modal-title-kit-item = किट वस्तु जोड़ें/संपादित करें
 config-modal-placeholder-kit-item-quantity = किट में शामिल करने के लिए इस वस्तु की मात्रा दर्ज करें
 
 # StaticKitCurrencyModal
-config-modal-title-kit-currency = किट मुद्रा जोड़ें
-config-modal-placeholder-currency-eg = उदा., Gold
-config-modal-placeholder-amount-eg = उदा., 100
-config-error-amount-must-be-number = राशि एक संख्या होनी चाहिए।
+config-modal-title-kit-currency = किट मुद्रा संपादित करें
+config-modal-placeholder-currency-eg = उदा., Gold: 100
+config-error-currency-amount-not-payable = { $currencyName } की यह राशि ठीक-ठीक नहीं दी जा सकती। इसका सबसे छोटा मूल्यवर्ग { $denomination } है।
 config-error-amount-exceeds-maximum = राशि { $max } से अधिक नहीं हो सकती।
 config-error-no-currencies-on-server = सर्वर पर कोई मुद्रा कॉन्फ़िगर नहीं है।
 config-error-currency-not-found-short = मुद्रा "{ $currency }" नहीं मिली।
-config-error-denomination-not-found = मूल्यवर्ग "{ $denomination }" मुद्रा कॉन्फ़िगरेशन में नहीं मिला।
 
 # RoleplaySettingsModal
 config-modal-title-rp-settings = रोलप्ले सेटिंग
@@ -270,6 +272,10 @@ config-error-min-length-invalid = न्यूनतम संदेश लं�
 config-error-cooldown-invalid = कूलडाउन एक गैर-ऋणात्मक पूर्णांक होना चाहिए।
 config-error-threshold-invalid = संदेश सीमा एक धनात्मक पूर्णांक होनी चाहिए।
 config-error-frequency-invalid = आवृत्ति एक धनात्मक पूर्णांक होनी चाहिए।
+config-modal-title-rp-notification-timeout = चैनल में संदेश टाइमआउट
+config-modal-label-rp-notification-timeout = टाइमआउट सेकंड में (0 = कभी न हटाएँ)
+config-modal-placeholder-rp-notification-timeout = 0-999
+config-error-rp-notification-timeout-invalid = संदेश टाइमआउट 0 से 999 तक की पूर्ण संख्या होनी चाहिए।
 
 # RoleplayRewardsModal
 config-modal-title-rp-rewards = रोलप्ले पुरस्कार कॉन्फ़िगर करें
@@ -348,6 +354,16 @@ config-select-option-scheduled = अनुसूचित
 config-select-desc-scheduled = निर्दिष्ट रीसेट अवधि के भीतर एक बार पुरस्कार दिए जाते हैं।
 config-select-option-accrued = संचित
 config-select-desc-accrued = निर्दिष्ट गतिविधि स्तर के आधार पर बार-बार पुरस्कार दिए जाते हैं।
+config-select-placeholder-rp-notification-mode = सूचना मोड चुनें
+config-select-option-rp-notify-disabled = अक्षम
+config-select-desc-rp-notify-disabled = पुरस्कार बिना सूचना के दिए जाते हैं।
+config-select-option-rp-notify-channel = चैनल में
+config-select-desc-rp-notify-channel = पुरस्कृत संदेश का उत्तर दें।
+config-select-option-rp-notify-log = लॉग चैनल
+config-select-desc-rp-notify-log = सभी पुरस्कार सूचनाएँ एक ही चैनल में पोस्ट करें।
+config-select-option-rp-notify-both = दोनों
+config-select-desc-rp-notify-both = चैनल में उत्तर दें और लॉग चैनल में पोस्ट करें।
+config-select-placeholder-rp-notification-channel = सूचना लॉग चैनल चुनें
 
 # RoleplayResetSelect
 config-select-placeholder-reset-period = रीसेट अवधि चुनें
@@ -518,6 +534,13 @@ config-wizard-rp-rewards = {"**"}रोलप्ले पुरस्कार{
 config-wizard-rp-status = - स्थिति: { $status }
 config-wizard-rp-mode = - मोड: { $mode }
 config-wizard-rp-channels = - निगरानी किए गए चैनल: { $count }
+config-wizard-rp-notifications = - पुरस्कार सूचनाएँ: { $mode }
+config-wizard-rp-notify-channel = - सूचना चैनल: { $channelMention }
+config-wizard-rp-notify-disabled-hint = - ℹ️ रोलप्ले पुरस्कार अर्जित करने पर खिलाड़ियों को सूचित नहीं किया जाता।
+config-wizard-rp-notify-no-channel = - ⚠️ लॉग चैनल मोड चुना गया है, लेकिन कोई सूचना चैनल कॉन्फ़िगर नहीं है।
+config-wizard-rp-notify-channel-not-found = - ⚠️ सूचना चैनल सर्वर से नहीं मिला/हटा दिया गया
+config-wizard-rp-notify-blocked-channels = - ⚠️ { $botMention } इन चैनलों में सूचनाएँ पोस्ट नहीं कर सकता: { $channels }
+config-wizard-rp-invalid-currency = - ⚠️ इनाम मुद्राएँ मुद्रा कॉन्फ़िगरेशन में नहीं मिलीं (इनाम नहीं दिए जाएँगे): { $currencies }
 config-wizard-shops = {"**"}दुकानें{"**"}
 config-wizard-shops-count = - कॉन्फ़िगर की गई दुकानें: { $count }
 config-wizard-shops-more = - ...और { $count } अन्य
@@ -578,7 +601,7 @@ config-msg-no-gm-roles = कोई GM भूमिका कॉन्फ़ि�
 config-title-channels = {"**"}सर्वर कॉन्फ़िगरेशन - चैनल{"**"}
 
 config-label-quest-board = {"**"}Quest बोर्ड:{"**"} { $channel }
-config-desc-quest-board = वह चैनल जहाँ नए/सक्रिय quest पोस्ट किए जाएँगे।
+config-desc-quest-board = वे चैनल जहाँ नए/सक्रिय quest पोस्ट किए जाएँगे। यदि आप एक से अधिक चुनते हैं, तो GM हर quest के लिए एक बोर्ड चुनते हैं।
 config-label-quest-board-default = {"**"}Quest बोर्ड:{"**"} कॉन्फ़िगर नहीं
 
 config-label-player-board = {"**"}खिलाड़ी बोर्ड:{"**"} { $channel }
@@ -621,8 +644,7 @@ config-desc-gm-rewards-detail =
     {"**"}पुरस्कार जोड़ें/संशोधित करें{"**"}
     GM पुरस्कार जोड़ने, संशोधित करने या हटाने के लिए एक इनपुट मॉडल खोलता है।
 
-    > कॉन्फ़िगर किए गए पुरस्कार प्रति-quest आधार पर हैं। हर बार जब कोई GM एक quest पूरा करता है, तो उन्हें
-    अपने सक्रिय चरित्र पर नीचे कॉन्फ़िगर किए गए पुरस्कार प्राप्त होंगे।
+    > कॉन्फ़िगर किए गए पुरस्कार प्रति-quest आधार पर हैं। हर बार जब कोई GM एक quest पूरा करता है, तो उन्हें अपने सक्रिय चरित्र पर नीचे कॉन्फ़िगर किए गए पुरस्कार प्राप्त होंगे।
 config-msg-no-rewards = कोई पुरस्कार कॉन्फ़िगर नहीं।
 config-label-gm-experience = {"**"}अनुभव:{"**"} { $xp }
 config-label-gm-items = {"**"}वस्तुएँ:{"**"}
@@ -703,10 +725,8 @@ config-desc-currency-info =
     - मूल्यवर्ग जोड़ने के लिए आधार मुद्रा के सापेक्ष नाम और मान निर्दिष्ट करना आवश्यक है।
     {"```"}उदाहरण: Gold को दो मूल्यवर्ग दिए गए: silver (मान 0.1), और copper (मान 0.01)।{"```"}
     - आधार मुद्रा या उसके मूल्यवर्गों से जुड़े किसी भी लेन-देन को स्वचालित रूप से रूपांतरित किया जाएगा।
-    {"```"}उदाहरण: एक खिलाड़ी के पास 10 gold है और 3 copper खर्च करता है। उसका नया शेष स्वचालित रूप से
-    9 gold, 9 silver, और 7 copper दिखाएगा।{"```"}
-    - पूर्णांक के रूप में प्रदर्शित मुद्राएँ प्रत्येक मूल्यवर्ग दिखाएँगी, जबकि दशमलव के रूप में प्रदर्शित मुद्राएँ
-    केवल आधार मुद्रा के रूप में दिखाई देंगी।
+    {"```"}उदाहरण: एक खिलाड़ी के पास 10 gold है और 3 copper खर्च करता है। उसका नया शेष स्वचालित रूप से 9 gold, 9 silver, और 7 copper दिखाएगा।{"```"}
+    - पूर्णांक के रूप में प्रदर्शित मुद्राएँ प्रत्येक मूल्यवर्ग दिखाएँगी, जबकि दशमलव के रूप में प्रदर्शित मुद्राएँ केवल आधार मुद्रा के रूप में दिखाई देंगी।
     {"```"}उदाहरण: दशमलव प्रदर्शन सक्षम होने पर ऊपर का खिलाड़ी 9.97 gold के रूप में दिखाई देगा।{"```"}
 config-btn-toggle-display-current = प्रदर्शन टॉगल करें (वर्तमान: { $type })
 config-msg-no-denominations = कोई मूल्यवर्ग कॉन्फ़िगर नहीं।
@@ -751,7 +771,6 @@ config-title-manage-shop = {"**"}दुकान प्रबंधित कर
 config-label-shop-type = {"**"}प्रकार:{"**"} { $type }
 config-label-shop-type-text = टेक्स्ट चैनल
 config-label-shop-type-forum-thread = फ़ोरम थ्रेड
-config-label-shopkeeper = {"**"}दुकानदार:{"**"} { $name }
 config-label-shop-description = {"**"}विवरण:{"**"} { $description }
 config-label-shop-channel-info = {"**"}चैनल:{"**"} <#{ $channelId }>
 config-desc-edit-wizard = विज़ार्ड के माध्यम से दुकान विवरण और वस्तुएँ संपादित करें।
@@ -810,6 +829,13 @@ config-msg-rp-no-rewards = कोई कॉन्फ़िगर नहीं।
 config-label-rp-experience = {"**"}अनुभव:{"**"} { $xp }
 config-label-rp-items = {"**"}वस्तुएँ:{"**"}
 config-label-rp-currency = {"**"}मुद्रा:{"**"}
+
+config-label-rp-notifications = {"**"}पुरस्कार सूचनाएँ:{"**"} { $mode }
+config-desc-rp-notifications = खिलाड़ियों को रोलप्ले पुरस्कार अर्जित करने पर सूचित करें, या तो उसी चैनल में जहाँ पुरस्कार अर्जित किए गए या किसी समर्पित लॉग चैनल में।
+config-label-rp-notification-channel = {"**"}सूचना चैनल:{"**"} { $channel }
+config-label-rp-notification-timeout = {"**"}चैनल में संदेश टाइमआउट:{"**"} { $seconds } सेकंड
+config-label-rp-notification-timeout-persist = {"**"}चैनल में संदेश टाइमआउट:{"**"} कोई नहीं (संदेश रखे जाते हैं)
+config-msg-rp-notification-channel-none = ⚠️ कॉन्फ़िगर नहीं है। चैनल चुने जाने तक सूचनाएँ नहीं भेजी जाएँगी।
 
 ## Language View
 config-title-language = {"**"}सर्वर कॉन्फ़िगरेशन - भाषा{"**"}

@@ -30,6 +30,13 @@ class RoleplayMode(Enum):
     ACCRUED = 'accrued'
 
 
+class RoleplayNotificationMode(Enum):
+    DISABLED = 'disabled'
+    CHANNEL = 'channel'
+    LOG = 'log'
+    BOTH = 'both'
+
+
 class DayOfWeek(Enum):
     MONDAY = 'monday'
     TUESDAY = 'tuesday'

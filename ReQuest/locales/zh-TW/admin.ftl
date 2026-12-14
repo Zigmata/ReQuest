@@ -6,7 +6,7 @@ admin-embed-desc-unauthorized =
     感謝您對 ReQuest 的關注！您的伺服器不在 ReQuest 的授權測試伺服器列表中。
     請加入下方的支援 Discord，並聯繫開發團隊申請測試存取權限。
 
-    [ReQuest 開發 Discord](https://discord.gg/Zq37gj4)
+    {"["}ReQuest 開發 Discord](https://discord.gg/Zq37gj4)
 admin-embed-title-sync-guild = 以下指令已同步至 { $guildName }，ID { $guildId }
 admin-embed-title-sync-global = 以下指令已全域同步
 admin-error-missing-scope = ReQuest 在目標伺服器中沒有正確的權限範圍。請新增 `applications.commands` 權限後重試。

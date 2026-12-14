@@ -25,10 +25,11 @@ from ReQuest.utilities.constants import (
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
 from ReQuest.utilities.character import apply_currency_change_local, apply_item_change_local
 from ReQuest.utilities.currency import (
-    check_sufficient_funds, format_consolidated_totals, consolidate_currency_totals, format_complex_cost
+    check_sufficient_funds, find_currency_or_denomination, format_consolidated_totals, consolidate_currency_totals,
+    format_complex_cost
 )
 from ReQuest.utilities.db_cache import get_cached_data, update_cached_data, encode_mongo_key, run_in_transaction
-from ReQuest.utilities.discord_utils import strip_id, escape_markdown, truncate_text
+from ReQuest.utilities.discord_utils import add_list_fields, strip_id, escape_markdown, truncate_text
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
 from ReQuest.utilities.shop import (
     get_shop_stock, get_cart, add_item_to_cart, clear_cart_and_release_stock, finalize_cart_purchase
@@ -332,6 +333,13 @@ class ShopCartView(LocaleLayoutView):
                 else:
                     player_wallet = self.character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.CURRENCY, {})
                     for base_currency, amount in self.base_totals.items():
+                        if not find_currency_or_denomination(self.currency_config, base_currency)[0]:
+                            can_afford_all = False
+                            warnings.append(t(
+                                locale, 'error-currency-not-configured',
+                                currencyName=titlecase(base_currency)
+                            ))
+                            continue
                         is_ok, _ = check_sufficient_funds(
                             player_wallet, self.currency_config, base_currency, amount, locale=locale
                         )
@@ -519,6 +527,11 @@ class ShopCartView(LocaleLayoutView):
                 base_totals = consolidate_currency_totals(raw_totals, tx_currency_config)
 
                 for base_currency, amount in base_totals.items():
+                    if not find_currency_or_denomination(tx_currency_config, base_currency)[0]:
+                        raise UserFeedbackError(
+                            message_id='error-currency-not-configured',
+                            currencyName=titlecase(base_currency)
+                        )
                     wallet = character_data[CharacterFields.ATTRIBUTES].get(
                         CharacterFields.CURRENCY, {}
                     )
@@ -577,75 +590,42 @@ class ShopCartView(LocaleLayoutView):
                 log_channel_id = strip_id(log_channel_query[ConfigFields.SHOP_LOG_CHANNEL])
                 log_channel = interaction.guild.get_channel(log_channel_id)
 
-            receipt_embed = discord.Embed(title=t(locale, 'shop-embed-title-report'), color=discord.Color.gold())
-            receipt_embed.description = (
-                f'Player: {interaction.user.mention} as `{character_name}`\n'
-                f'Shop: {self.prev_view.shop_data.get(ShopFields.SHOP_NAME, t(locale, "common-label-unknown"))}'
-            )
-
-            if added_items_summary:
-                stringified_items_summary = '\n'.join(added_items_summary)
-            else:
-                stringified_items_summary = t(locale, 'shop-label-no-items')
-
-            receipt_embed.add_field(
-                name=t(locale, 'shop-embed-field-purchased')[:DiscordLimits.EMBED_FIELD_NAME],
-                value=stringified_items_summary[:DiscordLimits.EMBED_FIELD_VALUE],
-                inline=False
-            )
-
             total_strs = format_consolidated_totals(committed_totals, committed_currency_config)
-            receipt_embed.add_field(
-                name=t(locale, 'shop-embed-field-total-paid')[:DiscordLimits.EMBED_FIELD_NAME],
-                value='\n'.join(total_strs)[:DiscordLimits.EMBED_FIELD_VALUE] or '0',
-                inline=False
-            )
-
             shop_transaction_id = shortuuid.uuid()[:12]
-            receipt_embed.set_footer(text=t(
-                locale, 'common-embed-footer-transaction-id',
-                transactionId=shop_transaction_id
-            ))
+
+            def build_receipt_embed(loc):
+                shop_name = self.prev_view.shop_data.get(ShopFields.SHOP_NAME, t(loc, 'common-label-unknown'))
+                embed = discord.Embed(
+                    title=t(loc, 'shop-embed-title-report'),
+                    description=(
+                        f'Player: {interaction.user.mention} as `{character_name}`\n'
+                        f'Shop: {shop_name}'
+                    ),
+                    color=discord.Color.gold()
+                )
+                add_list_fields(
+                    embed, t(loc, 'shop-embed-field-purchased'), added_items_summary,
+                    empty_text=t(loc, 'shop-label-no-items')
+                )
+                add_list_fields(
+                    embed, t(loc, 'shop-embed-field-total-paid'), total_strs, empty_text='0', max_fields=1
+                )
+                embed.set_footer(text=t(
+                    loc, 'common-embed-footer-transaction-id',
+                    transactionId=shop_transaction_id
+                ))
+                return embed
 
             if log_channel:
                 guild_locale = await resolve_locale(bot=bot, guild_id=guild_id)
-                if guild_locale != locale:
-                    log_embed = discord.Embed(
-                        title=t(guild_locale, 'shop-embed-title-report'),
-                        color=discord.Color.gold()
-                    )
-                    log_embed.description = (
-                        f'Player: {interaction.user.mention} '
-                        f'as `{character_name}`\n'
-                        f'Shop: {self.prev_view.shop_data.get(
-                            ShopFields.SHOP_NAME,
-                            t(guild_locale, "common-label-unknown")
-                        )}'
-                    )
-                    log_embed.add_field(
-                        name=t(guild_locale, 'shop-embed-field-purchased'),
-                        value="\n".join(added_items_summary) or t(guild_locale, 'shop-label-no-items'),
-                        inline=False
-                    )
-                    log_embed.add_field(
-                        name=t(guild_locale, 'shop-embed-field-total-paid'),
-                        value="\n".join(total_strs) or '0',
-                        inline=False
-                    )
-                    log_embed.set_footer(text=t(
-                        guild_locale, 'common-embed-footer-transaction-id',
-                        transactionId=shop_transaction_id
-                    ))
-                    await log_channel.send(embed=log_embed)
-                else:
-                    await log_channel.send(embed=receipt_embed)
+                await log_channel.send(embed=build_receipt_embed(guild_locale))
 
             self.prev_view.cart.clear()
             self.prev_view.stock_info = await get_shop_stock(bot, guild_id, channel_id)
             self.prev_view.build_view()
 
             await interaction.edit_original_response(view=self.prev_view)
-            await interaction.followup.send(embed=receipt_embed, ephemeral=True)
+            await interaction.followup.send(embed=build_receipt_embed(locale), ephemeral=True)
         except Exception as e:
             await log_exception(e, interaction)
 

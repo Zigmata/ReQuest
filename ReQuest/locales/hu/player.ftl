@@ -207,6 +207,7 @@ player-label-post-info = {"**"}{ $title }{"**"} (Azon: `{ $postId }`)
 player-embed-field-author = Szerző
 player-embed-footer-post-id = Bejegyzés ID: { $postId }
 player-error-board-channel-not-found = A Játékos hirdetőtábla csatorna nem található.
+player-error-board-post-not-found = Ez a játékostábla-bejegyzés már nem létezik.
 
 # NewCharacterWizardView
 player-title-setup-inventory = {"**"}Leltár beállítása: { $characterName }{"**"}
@@ -255,9 +256,17 @@ player-embed-field-item = Tárgy
 player-embed-field-quantity = Mennyiség
 player-embed-footer-transaction-id = Tranzakció ID: { $transactionId }
 
+player-rp-reward-title = {"**"}Szerepjáték jutalmak{"**"}
+player-rp-reward-recipient = { $userMention } karaktere, {"**"}{ $characterName }{"**"}, a következőket kapta:
+player-rp-reward-experience = {"**"}Tapasztalat:{"**"} +{ $xp }
+player-rp-reward-items = {"**"}Tárgyak{"**"} ({ $location }):
+player-rp-reward-currency = {"**"}Valuta:{"**"}
+player-rp-reward-next-reset = -# Következő jutalom elérhető: { $time } ({ $relative })
+
 # Trade errors
 player-error-trade-no-characters = A játékosnak, akivel kereskedni próbálsz, nincsenek karakterei!
 player-error-trade-no-active = A játékosnak, akivel kereskedni próbálsz, nincs aktív karaktere ezen a szerveren!
+player-error-trade-self = Nem kereskedhetsz saját magaddal.
 
 # Spend currency embed
 player-embed-title-spend = Játékos tranzakciós jelentés
@@ -303,7 +312,7 @@ player-embed-title-submission-sent = Leltár beküldés elküldve
 player-embed-desc-submission-sent =
     A(z) {"**"}{ $characterName }{"**"} beküldésed elküldve a GM csapatnak jóváhagyásra!
     Értesítést kapsz, amint felülvizsgálták.
-    [Beküldés témájának megtekintése]({ $threadUrl })
+    {"["}Beküldés témájának megtekintése]({ $threadUrl })
 
 # Direct apply embeds (no approval queue)
 player-embed-title-starting-inventory = Kezdő leltár alkalmazva
