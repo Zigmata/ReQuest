@@ -21,11 +21,34 @@ jobs:
     if: >-
       github.event_name != 'pull_request' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      IS_MAIN: ${{ github.ref == 'refs/heads/main' }}
+      IS_DEV: ${{ github.ref == 'refs/heads/dev' || github.event.pull_request.base.ref == 'dev' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error file=VERSION::VERSION must be #.#.# (got '$VERSION')"
+            exit 1
+          fi
+          if [[ "$IS_MAIN" == "true" ]]; then
+            APP_VERSION="$VERSION"
+          else
+            APP_VERSION="$VERSION-dev"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "short_sha=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Docker Hub Login
         uses: docker/login-action@v4
@@ -37,14 +60,28 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
+      - name: Refuse to overwrite a released version
+        if: env.IS_MAIN == 'true'
+        run: |
+          if docker buildx imagetools inspect "$IMAGE_NAME:${{ steps.version.outputs.version }}" > /dev/null 2>&1; then
+            echo "::error file=VERSION::$IMAGE_NAME:${{ steps.version.outputs.version }} already exists on Docker Hub. Bump VERSION."
+            exit 1
+          fi
+
       - name: Extract metadata
         id: meta
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.IMAGE_NAME }}
           tags: |
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
-            type=raw,value=dev,enable=${{ github.ref == 'refs/heads/dev' || github.event.pull_request.base.ref == 'dev' }}
+            type=raw,value=latest,enable=${{ env.IS_MAIN }}
+            type=raw,value=${{ steps.version.outputs.version }},enable=${{ env.IS_MAIN }}
+            type=raw,value=dev,enable=${{ env.IS_DEV }}
+            type=raw,value=${{ steps.version.outputs.version }}-dev,enable=${{ env.IS_DEV }}
+            type=raw,value=sha-${{ steps.version.outputs.short_sha }},enable=${{ env.IS_DEV }}
+          labels: |
+            org.opencontainers.image.version=${{ steps.version.outputs.app_version }}
+            org.opencontainers.image.revision=${{ steps.version.outputs.sha }}
 
       - name: Build and push image
         uses: docker/build-push-action@v7
@@ -54,5 +91,23 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VERSION=${{ steps.version.outputs.app_version }}
           provenance: mode=max
           sbom: true
+
+      - name: Create draft release
+        if: env.IS_MAIN == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          if gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -Fxq "$TAG"; then
+            echo "Release $TAG already exists; leaving it alone."
+            exit 0
+          fi
+          gh release create "$TAG" \
+            --draft \
+            --target "${{ steps.version.outputs.sha }}" \
+            --title "$TAG" \
+            --notes ""
