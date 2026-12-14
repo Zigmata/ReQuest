@@ -26,6 +26,9 @@ WORKDIR /app
 COPY --from=builder /usr/lib/python3.15/site-packages /usr/lib/python3.15/site-packages
 COPY --chown=65532:65532 ReQuest /app/ReQuest
 
+ARG VERSION=unknown
+ENV VERSION=${VERSION}
+
 USER 65532
 
 CMD ["python", "-m", "ReQuest.bot"]
