@@ -378,8 +378,6 @@ class CharacterRegisterModal(LocaleModal):
                             'note': character_note,
                             'registeredDate': date,
                             CharacterFields.ATTRIBUTES: {
-                                'level': None,
-                                CharacterFields.EXPERIENCE: None,
                                 CharacterFields.INVENTORY: {},
                                 CharacterFields.CURRENCY: {}
                             }

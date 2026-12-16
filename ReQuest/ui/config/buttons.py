@@ -17,7 +17,7 @@ from ReQuest.utilities.constants import (
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
 from ReQuest.utilities.currency import format_currency_amount
 from ReQuest.utilities.db_cache import (
-    get_cached_data, delete_cached_data, update_cached_data, encode_mongo_key, get_xp_config
+    get_cached_data, delete_cached_data, update_cached_data, encode_mongo_key
 )
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
 from ReQuest.utilities.discord_utils import setup_view
@@ -154,51 +154,6 @@ class QuestSummaryToggleButton(Button):
                         query={'_id': guild_id},
                         update_data={'$set': {'questSummary': True}}
                     )
-
-            await setup_view(self.calling_view, interaction)
-            await interaction.edit_original_response(view=self.calling_view)
-        except Exception as e:
-            await log_exception(e, interaction)
-
-
-class PlayerExperienceToggleButton(Button):
-    def __init__(self, calling_view):
-        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
-        super().__init__(
-            label=t(locale, 'config-btn-toggle-player-experience')[:DiscordLimits.BUTTON_LABEL],
-            style=ButtonStyle.primary,
-            custom_id='config_player_experience_toggle_button'
-        )
-        self.calling_view = calling_view
-
-    async def callback(self, interaction: discord.Interaction):
-        try:
-            await interaction.response.defer()
-            bot = interaction.client
-            guild_id = interaction.guild_id
-            query = await get_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.PLAYER_EXPERIENCE,
-                query={'_id': guild_id}
-            )
-            xp_state = query.get(ConfigFields.PLAYER_EXPERIENCE, True) if query else True
-            if xp_state:
-                await update_cached_data(
-                    bot=bot,
-                    mongo_database=bot.gdb,
-                    collection_name=DatabaseCollections.PLAYER_EXPERIENCE,
-                    query={'_id': guild_id},
-                    update_data={'$set': {ConfigFields.PLAYER_EXPERIENCE: False}}
-                )
-            else:
-                await update_cached_data(
-                    bot=bot,
-                    mongo_database=bot.gdb,
-                    collection_name=DatabaseCollections.PLAYER_EXPERIENCE,
-                    query={'_id': guild_id},
-                    update_data={'$set': {ConfigFields.PLAYER_EXPERIENCE: True}}
-                )
 
             await setup_view(self.calling_view, interaction)
             await interaction.edit_original_response(view=self.calling_view)
@@ -1655,8 +1610,7 @@ class RoleplayRewardsButton(Button):
 
     async def callback(self, interaction: discord.Interaction):
         try:
-            xp_enabled = await get_xp_config(interaction.client, interaction.guild_id)
-            rp_modal = modals.RoleplayRewardsModal(self.calling_view, xp_enabled)
+            rp_modal = modals.RoleplayRewardsModal(self.calling_view)
             await interaction.response.send_modal(rp_modal)
         except Exception as e:
             await log_exception(e, interaction)
@@ -1895,5 +1849,26 @@ class RemoveGMQuestRoleButton(Button):
             self.calling_view.error_message = None
             await setup_view(self.calling_view, interaction)
             await interaction.edit_original_response(view=self.calling_view)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+
+class ManageTrackButton(Button):
+    def __init__(self, track_key, locale=None):
+        locale = locale or DEFAULT_LOCALE
+        super().__init__(
+            label=t(locale, 'common-btn-manage')[:DiscordLimits.BUTTON_LABEL],
+            style=ButtonStyle.primary,
+            custom_id=f'manage_track_button_{track_key}'[:DiscordLimits.COMPONENT_CUSTOM_ID]
+        )
+        self.track_key = track_key
+
+    async def callback(self, interaction: discord.Interaction):
+        try:
+            await interaction.response.defer()
+            from ReQuest.ui.config.views import ConfigManageTrackView
+            view = ConfigManageTrackView(self.track_key)
+            await setup_view(view, interaction)
+            await interaction.edit_original_response(view=view)
         except Exception as e:
             await log_exception(e, interaction)

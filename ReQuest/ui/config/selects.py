@@ -14,6 +14,9 @@ from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, SUPPORTED_LOCALES
 from ReQuest.utilities.db_cache import get_cached_data, update_cached_data, delete_cached_data
 from ReQuest.utilities.exceptions import log_exception
 from ReQuest.utilities.discord_utils import setup_view
+from ReQuest.utilities.constants import AwardSource, ProgressionFields
+from ReQuest.utilities.progression import track_award_via
+from ReQuest.utilities.progression_config import preset_ids
 
 logger = logging.getLogger(__name__)
 
@@ -984,5 +987,77 @@ class AddGMQuestRoleSelect(RoleSelect):
 
             await setup_view(self.calling_view, interaction)
             await interaction.edit_original_response(view=self.calling_view)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+
+class TrackAwardViaSelect(Select):
+    def __init__(self, calling_view, track):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        current = track_award_via(track)
+        super().__init__(
+            placeholder=t(locale, 'progression-select-placeholder-award-via')[:DiscordLimits.SELECT_PLACEHOLDER],
+            options=[
+                discord.SelectOption(
+                    label=t(locale, f'progression-source-long-{source}')[:DiscordLimits.STRING_SELECT_OPTION_LABEL],
+                    value=source,
+                    default=source in current
+                )
+                for source in AwardSource.AWARDABLE
+            ],
+            min_values=0,
+            max_values=len(AwardSource.AWARDABLE),
+            custom_id='track_award_via_select'
+        )
+        self.calling_view = calling_view
+
+    async def callback(self, interaction: discord.Interaction):
+        await self.calling_view.set_award_via(interaction, self.values)
+
+
+class TrackSourceSelect(Select):
+    def __init__(self, calling_view, sources):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        super().__init__(
+            placeholder=t(locale, 'progression-select-placeholder-source')[:DiscordLimits.SELECT_PLACEHOLDER],
+            options=[
+                discord.SelectOption(
+                    label=track.get(ProgressionFields.NAME, '')[:DiscordLimits.STRING_SELECT_OPTION_LABEL],
+                    value=track.get(ProgressionFields.KEY)
+                )
+                for track in sources[:DiscordLimits.SELECT_OPTIONS]
+            ],
+            custom_id='track_source_select'
+        )
+        self.calling_view = calling_view
+
+    async def callback(self, interaction: discord.Interaction):
+        await self.calling_view.choose_source(interaction, self.values[0])
+
+
+class ProgressionPresetSelect(Select):
+    def __init__(self, calling_view):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        super().__init__(
+            placeholder=t(locale, 'progression-select-placeholder-preset')[:DiscordLimits.SELECT_PLACEHOLDER],
+            options=[
+                discord.SelectOption(
+                    label=t(locale, f'progression-preset-name-{preset_id}')[
+                        :DiscordLimits.STRING_SELECT_OPTION_LABEL],
+                    description=t(locale, f'progression-preset-desc-{preset_id}')[:100],
+                    value=preset_id
+                )
+                for preset_id in preset_ids()
+            ],
+            custom_id='progression_preset_select'
+        )
+        self.calling_view = calling_view
+
+    async def callback(self, interaction: discord.Interaction):
+        try:
+            from ReQuest.ui.config import modals
+            await interaction.response.send_modal(
+                modals.ProgressionPresetNamesModal(self.calling_view, self.values[0])
+            )
         except Exception as e:
             await log_exception(e, interaction)

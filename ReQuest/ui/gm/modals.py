@@ -1,24 +1,28 @@
 import logging
-from titlecase import titlecase
 
 import discord
 import discord.ui
 import shortuuid
-from ReQuest.ui.common.modals import LocaleModal
+from ReQuest.ui.common.modals import LocaleModal, RewardFieldsModal
 
-from ReQuest.ui.common.enums import RewardType
-from ReQuest.utilities.constants import (QuestFields, QuestStatus, ConfigFields, CommonFields, DatabaseCollections,
-                                         DiscordLimits)
+from ReQuest.utilities.constants import (
+    AwardSource, QuestFields, QuestStatus, ConfigFields, CommonFields, CurrencyFields, DatabaseCollections,
+    DiscordLimits
+)
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
-from ReQuest.utilities.character import update_character_inventory, update_character_experience
-from ReQuest.utilities.currency import currency_key, find_currency_or_denomination, get_denomination_map, parse_decimal
+from ReQuest.utilities.character import batch_update_character
 from ReQuest.utilities.db_cache import (
-    update_cached_data, get_cached_data, build_cache_key, invalidate_quest_list_cache
+    update_cached_data, get_cached_data, build_cache_key, invalidate_quest_list_cache, run_in_transaction
 )
 from ReQuest.utilities.discord_utils import (
     setup_view, strip_id, escape_markdown, group_lines, is_valid_image_url, merge_pending_quest_edits, truncate_text
 )
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
+from ReQuest.utilities.progression import RenderableInputError, awardable_tracks
+from ReQuest.utilities.progression_config import get_progression_config
+from ReQuest.utilities.rewards import (
+    format_change_lines, format_currency_field, format_items_field, format_progression_field, parse_reward_input
+)
 
 logger = logging.getLogger(__name__)
 
@@ -378,91 +382,75 @@ class EditQuestImagesComboModal(LocaleModal):
             await log_exception(e, interaction)
 
 
-class RewardsModal(LocaleModal):
-    def __init__(self, caller, calling_view, reward_type: RewardType):
+class QuestRewardsModal(RewardFieldsModal):
+    """
+    Edits one bucket of a quest's rewards: what each member receives, what is split among the party, or one
+    character's bonus.
+    """
+
+    def __init__(self, calling_view, bucket, values=None):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
-        super().__init__(
-            title=t(locale, 'gm-modal-title-add-reward')[:DiscordLimits.MODAL_TITLE],
-            timeout=600
-        )
+        super().__init__(title=t(locale, f'progression-rewards-modal-title-{bucket}')[:DiscordLimits.MODAL_TITLE],
+                         timeout=900)
         self._locale = locale
-        self.caller = caller
         self.calling_view = calling_view
-        self.reward_type = reward_type
-        self.xp_enabled = getattr(calling_view, 'xp_enabled', True)
+        self.bucket = bucket
 
-        if self.reward_type == RewardType.PARTY:
-            rewards = calling_view.current_party_rewards
-        else:
-            rewards = calling_view.current_individual_rewards
-
-        if self.xp_enabled:
-            xp_value = rewards.get(QuestFields.XP)
-            xp_default = str(xp_value) if xp_value is not None else '0'
-            self.xp_input = discord.ui.TextInput(
-                style=discord.TextStyle.short,
-                custom_id='experience_text_input',
-                placeholder=t(
-                    locale, 'gm-modal-placeholder-experience'
-                )[:DiscordLimits.TEXT_INPUT_PLACEHOLDER],
-                default=xp_default,
-                required=False
-            )
-            self.xp_label = discord.ui.Label(
-                text=t(locale, 'gm-modal-label-experience')[:DiscordLimits.LABEL_LABEL],
-                component=self.xp_input
-            )
-            self.add_item(self.xp_label)
-
-        items_default = ''
-        if rewards.get(CommonFields.ITEMS):
-            lines = [f'{name}: {quantity}' for name, quantity in rewards[CommonFields.ITEMS].items()]
-            items_default = '\n'.join(lines)
-
-        self.item_input = discord.ui.TextInput(
-            style=discord.TextStyle.paragraph,
-            custom_id='items_text_input',
-            placeholder=t(locale, 'gm-modal-placeholder-items')[:DiscordLimits.TEXT_INPUT_PLACEHOLDER],
-            default=items_default,
-            required=False
+        config = calling_view.progression_config
+        currency_config = calling_view.currency_config
+        if values is None:
+            payload = calling_view.bucket_payload(bucket)
+            values = {
+                self.FIELD_PROGRESSION: format_progression_field(config, AwardSource.QUEST, payload.tracks),
+                self.FIELD_CURRENCY: format_currency_field(payload.currency, currency_config),
+                self.FIELD_ITEMS: format_items_field(payload.items)
+            }
+        self.build_reward_fields(
+            locale, values,
+            show_progression=bool(awardable_tracks(config, AwardSource.QUEST)),
+            show_currency=bool((currency_config or {}).get(CurrencyFields.CURRENCIES))
         )
-        self.item_label = discord.ui.Label(
-            text=t(locale, 'gm-modal-label-items')[:DiscordLimits.LABEL_LABEL],
-            component=self.item_input
+
+    def copy_with_input(self):
+        return QuestRewardsModal(self.calling_view, self.bucket, values=self.reward_values())
+
+    async def handle(self, interaction: discord.Interaction):
+        bot = interaction.client
+        view = self.calling_view
+        quest = view.quest
+        guild_id = quest[QuestFields.GUILD_ID]
+        bucket_key = view.bucket_key(self.bucket)
+        if not bucket_key:
+            raise UserFeedbackError(message_id='progression-rewards-error-no-character')
+
+        config = await get_progression_config(bot, guild_id)
+        currency_config = await get_cached_data(
+            bot=bot, mongo_database=bot.gdb, collection_name=DatabaseCollections.CURRENCY,
+            query={CommonFields.ID: guild_id}
         )
-        self.add_item(self.item_label)
+        values = self.reward_values()
+        payload = parse_reward_input(
+            values.get(self.FIELD_PROGRESSION), values.get(self.FIELD_CURRENCY), values.get(self.FIELD_ITEMS),
+            config, currency_config, AwardSource.QUEST, allow_negative_tracks=True
+        )
+        document = payload.to_document()
 
-    async def on_submit(self, interaction: discord.Interaction):
-        try:
-            locale = self._locale
-            xp = 0
-            items = None
-            if self.xp_enabled and hasattr(self, 'xp_input') and self.xp_input.value:
-                try:
-                    xp = int(self.xp_input.value)
-                except ValueError:
-                    raise UserFeedbackError(
-                        t(locale, 'gm-error-invalid-xp-value'),
-                        message_id='gm-error-invalid-xp-value'
-                    )
-            if self.item_input.value:
-                if self.item_input.value.lower() == 'none':
-                    items = 'none'
-                else:
-                    items = {}
-                    for item in self.item_input.value.strip().split('\n'):
-                        try:
-                            item_name, quantity = item.split(':', 1)
-                            items[titlecase(item_name.strip())] = int(quantity.strip())
-                        except ValueError:
-                            raise UserFeedbackError(
-                                message_id='gm-error-invalid-item-format',
-                                item=item
-                            )
+        result = await update_cached_data(
+            bot=bot,
+            mongo_database=bot.gdb,
+            collection_name=DatabaseCollections.QUESTS,
+            query={QuestFields.GUILD_ID: guild_id, QuestFields.QUEST_ID: quest[QuestFields.QUEST_ID]},
+            update_data={'$set': {f'{QuestFields.REWARDS}.{bucket_key}': document}},
+            cache_id=f'{guild_id}:{quest[QuestFields.QUEST_ID]}',
+            upsert=False
+        )
+        if result.matched_count == 0:
+            raise UserFeedbackError(message_id='gm-error-quest-not-found')
 
-            await self.caller.modal_callback(interaction, xp, items)
-        except Exception as e:
-            await log_exception(e, interaction)
+        quest.setdefault(QuestFields.REWARDS, {})[bucket_key] = document
+        await self.announce_moved(interaction, payload.moved)
+        await setup_view(view, interaction)
+        return view
 
 
 class QuestSummaryModal(LocaleModal):
@@ -492,181 +480,153 @@ class QuestSummaryModal(LocaleModal):
             await log_exception(e, interaction)
 
 
-class ModPlayerModal(LocaleModal):
-    def __init__(self, member: discord.Member, character_id, character_data, xp_enabled=True,
-                 locale=DEFAULT_LOCALE):
+class ModPlayerModal(RewardFieldsModal):
+    """
+    Adjusts a player's active character by hand: progression, currency and items in one change that either
+    applies completely or not at all.
+    """
+
+    def __init__(self, member: discord.Member, character_id, character_data, progression_config=None,
+                 currency_config=None, admin_bypass: bool = False, locale=DEFAULT_LOCALE, values=None):
         super().__init__(
             title=t(
                 locale, 'gm-modal-title-modifying-player', playerName=member.name
             )[:DiscordLimits.MODAL_TITLE],
-            timeout=600
+            timeout=900
         )
         self._locale = locale
         self.member = member
         self.character_id = character_id
         self.character_data = character_data
-        self.xp_enabled = xp_enabled
+        self.progression_config = progression_config or {}
+        self.currency_config = currency_config
+        self.admin_bypass = admin_bypass
 
-        if self.xp_enabled:
-            self.experience_text_input = discord.ui.TextInput(
-                placeholder=t(
-                    locale, 'gm-modal-placeholder-xp-add-remove'
-                )[:DiscordLimits.TEXT_INPUT_PLACEHOLDER],
-                custom_id='experience_text_input',
-                required=False
-            )
-            self.experience_label = discord.ui.Label(
-                text=t(locale, 'gm-modal-label-experience')[:DiscordLimits.LABEL_LABEL],
-                component=self.experience_text_input
-            )
-            self.add_item(self.experience_label)
+        if values is None:
+            values = {
+                self.FIELD_PROGRESSION: format_progression_field(
+                    self.progression_config, AwardSource.GM, None, admin_bypass
+                )
+            }
+        self.build_reward_fields(
+            locale, values,
+            show_progression=bool(awardable_tracks(self.progression_config, AwardSource.GM, admin_bypass)),
+            show_currency=bool((currency_config or {}).get(CurrencyFields.CURRENCIES)),
+            placeholder_suffix='-modify'
+        )
 
-        self.inventory_text_input = discord.ui.TextInput(
-            style=discord.TextStyle.paragraph,
-            placeholder=t(
-                locale, 'gm-modal-placeholder-inventory-modify'
-            )[:DiscordLimits.TEXT_INPUT_PLACEHOLDER],
-            custom_id='inventory_text_input',
-            required=False
+    def copy_with_input(self):
+        return ModPlayerModal(
+            self.member, self.character_id, self.character_data, self.progression_config, self.currency_config,
+            self.admin_bypass, locale=self._locale, values=self.reward_values()
         )
-        self.inventory_label = discord.ui.Label(
-            text=t(locale, 'gm-modal-label-inventory')[:DiscordLimits.LABEL_LABEL],
-            component=self.inventory_text_input
-        )
-        self.add_item(self.inventory_label)
 
     async def on_submit(self, interaction: discord.Interaction):
         try:
             await interaction.response.defer(ephemeral=True)
-            bot = interaction.client
-            xp = 0
-            guild_id = interaction.guild_id
-            currency_config = await get_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.CURRENCY,
-                query={CommonFields.ID: guild_id}
-            )
-            log_channel_config = await get_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.GM_TRANSACTION_LOG_CHANNEL,
-                query={CommonFields.ID: guild_id}
-            )
-            log_channel = None
-            if log_channel_config:
-                log_channel_id = strip_id(log_channel_config[ConfigFields.GM_TRANSACTION_LOG_CHANNEL])
-                log_channel = interaction.client.get_channel(log_channel_id)
-
-            item_changes = {}
-            currency_changes = {}
-
-            if self.xp_enabled and hasattr(self, 'experience_text_input') and self.experience_text_input.value:
-                xp = int(self.experience_text_input.value)
-
-            if self.inventory_text_input.value:
-                for item_line in self.inventory_text_input.value.strip().split('\n'):
-                    if not item_line.strip():
-                        continue
-                    try:
-                        item_name_str, quantity_str = item_line.split(':', 1)
-                        item_name = item_name_str.strip()
-                        if not item_name:
-                            raise ValueError
-                        quantity = parse_decimal(quantity_str)
-                    except ValueError:
-                        raise UserFeedbackError(message_id='gm-error-invalid-item-format', item=item_line.strip())
-
-                    is_currency, parent_name = None, None
-                    if currency_config:
-                        is_currency, parent_name = find_currency_or_denomination(currency_config, item_name)
-
-                    if is_currency:
-                        denomination_map, _ = get_denomination_map(currency_config, item_name)
-                        if not denomination_map:
-                            item_changes[item_name.lower()] = (item_changes.get(item_name.lower(), 0) +
-                                                               int(quantity))
-                            continue
-
-                        item_value_in_base = denomination_map[currency_key(item_name)]
-                        total_value_to_add = quantity * item_value_in_base
-
-                        currency_changes[parent_name] = currency_changes.get(parent_name, 0.0) + total_value_to_add
-
-                    else:
-                        if not quantity.is_integer():
-                            raise UserFeedbackError(message_id='gm-error-invalid-item-format', item=item_line.strip())
-                        item_changes[item_name.lower()] = (item_changes.get(item_name.lower(), 0) +
-                                                           int(quantity))
-
-            if self.xp_enabled and xp:
-                await update_character_experience(interaction, self.member.id, self.character_id, xp)
-
-            for base_currency_name, total_value in currency_changes.items():
-                if total_value == 0:
-                    continue
-                await update_character_inventory(interaction, self.member.id, self.character_id,
-                                                 base_currency_name, total_value)
-
-            for item_name, quantity in item_changes.items():
-                if quantity == 0:
-                    continue
-                await update_character_inventory(interaction, self.member.id, self.character_id,
-                                                 item_name.lower(), int(quantity))
-
-            transaction_id = shortuuid.uuid()[:12]
-            description = (
-                f'Game Master: {interaction.user.mention}\n'
-                f'Recipient: {self.member.mention} as `{self.character_data[CommonFields.NAME]}`'
-            )
-
-            def format_change(name, value):
-                return f'- **{escape_markdown(truncate_text(name, DiscordLimits.EMBED_FIELD_NAME))}**: {value}'
-
-            def build_mod_embeds(loc):
-                lines = []
-                if self.xp_enabled and xp:
-                    lines.append(format_change(t(loc, 'gm-embed-field-experience'), xp))
-                for cn, tv in currency_changes.items():
-                    if tv == 0:
-                        continue
-                    dv = f"{tv:.2f}" if isinstance(tv, float) and tv % 1 != 0 else str(tv)
-                    lines.append(format_change(titlecase(cn), dv))
-                for itn, qty in item_changes.items():
-                    if qty == 0:
-                        continue
-                    lines.append(format_change(titlecase(itn), int(qty)))
-
-                header = f'{description}\n\n'
-                blocks = group_lines(lines, DiscordLimits.EMBED_DESCRIPTION - len(header)) or ['']
-                embeds = []
-                for block in blocks:
-                    embed = discord.Embed(
-                        title=t(loc, 'gm-embed-title-mod-report'),
-                        description=f'{header}{block}'.strip(),
-                        type='rich'
-                    )
-                    embed.set_footer(
-                        text=t(loc, 'common-embed-footer-transaction-id', transactionId=transaction_id)
-                    )
-                    embeds.append(embed)
-                return embeds
-
-            caller_locale = await resolve_locale(interaction)
-            guild_locale = await resolve_locale(bot=bot, guild_id=guild_id)
-
-            for embed in build_mod_embeds(caller_locale):
-                await interaction.followup.send(embed=embed, ephemeral=True)
-
-            if log_channel:
-                for embed in build_mod_embeds(guild_locale):
-                    await log_channel.send(embed=embed)
-
+            self.submit_interaction = interaction
             try:
-                member_locale = await resolve_locale(bot=bot, user_id=self.member.id, guild_id=guild_id)
-                for embed in build_mod_embeds(member_locale):
-                    await self.member.send(embed=embed)
-            except discord.errors.Forbidden as e:
-                logger.warning(f'Could not send DM to {self.member} regarding GM modification: {e}')
+                await self.handle(interaction)
+            except RenderableInputError as error:
+                await self._show_error(interaction, self._locale, error.render(self._locale))
+                return
+            except UserFeedbackError as error:
+                await self._show_error(interaction, self._locale, error.resolve(self._locale))
+                return
+            if self.origin_interaction is not None:
+                await self.origin_interaction.delete_original_response()
         except Exception as e:
             await log_exception(e, interaction)
+
+    async def handle(self, interaction: discord.Interaction):
+        bot = interaction.client
+        guild_id = interaction.guild_id
+        config = await get_progression_config(bot, guild_id)
+        currency_config = await get_cached_data(
+            bot=bot,
+            mongo_database=bot.gdb,
+            collection_name=DatabaseCollections.CURRENCY,
+            query={CommonFields.ID: guild_id}
+        )
+        admin_bypass = bool(getattr(interaction.user.guild_permissions, 'manage_guild', False) is True)
+
+        values = self.reward_values()
+        payload = parse_reward_input(
+            values.get(self.FIELD_PROGRESSION), values.get(self.FIELD_CURRENCY), values.get(self.FIELD_ITEMS),
+            config, currency_config, AwardSource.GM, allow_negative_tracks=True, allow_set=True,
+            admin_bypass=admin_bypass, signed=True
+        )
+        if payload.is_empty:
+            raise UserFeedbackError(message_id='progression-modify-error-nothing')
+
+        async def apply_changes(session):
+            return await batch_update_character(
+                bot, self.member.id, self.character_id,
+                items=payload.items or None,
+                currency=payload.currency or None,
+                tracks=payload.tracks or None,
+                currency_config=currency_config,
+                progression_config=config,
+                guild_id=guild_id,
+                source=AwardSource.GM,
+                admin_bypass=admin_bypass,
+                session=session
+            )
+
+        award_result = await run_in_transaction(bot, apply_changes)
+        await self.announce_moved(interaction, payload.moved)
+
+        log_channel = None
+        log_channel_config = await get_cached_data(
+            bot=bot,
+            mongo_database=bot.gdb,
+            collection_name=DatabaseCollections.GM_TRANSACTION_LOG_CHANNEL,
+            query={CommonFields.ID: guild_id}
+        )
+        if log_channel_config:
+            log_channel = bot.get_channel(strip_id(log_channel_config[ConfigFields.GM_TRANSACTION_LOG_CHANNEL]))
+
+        transaction_id = shortuuid.uuid()[:12]
+        description = (
+            f'Game Master: {interaction.user.mention}\n'
+            f'Recipient: {self.member.mention} as `{self.character_data[CommonFields.NAME]}`'
+        )
+
+        def build_mod_embeds(loc, for_staff):
+            lines = [
+                f'- {escape_markdown(truncate_text(line, DiscordLimits.EMBED_FIELD_NAME))}'
+                for line in format_change_lines(
+                    loc, payload, award_result, config, include_hidden=for_staff, include_skipped=for_staff
+                )
+            ]
+            header = f'{description}\n\n'
+            blocks = group_lines(lines, DiscordLimits.EMBED_DESCRIPTION - len(header)) or ['']
+            embeds = []
+            for block in blocks:
+                embed = discord.Embed(
+                    title=t(loc, 'gm-embed-title-mod-report'),
+                    description=f'{header}{block}'.strip(),
+                    type='rich'
+                )
+                embed.set_footer(
+                    text=t(loc, 'common-embed-footer-transaction-id', transactionId=transaction_id)
+                )
+                embeds.append(embed)
+            return embeds
+
+        caller_locale = await resolve_locale(interaction)
+        guild_locale = await resolve_locale(bot=bot, guild_id=guild_id)
+
+        for embed in build_mod_embeds(caller_locale, True):
+            await interaction.followup.send(embed=embed, ephemeral=True)
+
+        if log_channel:
+            for embed in build_mod_embeds(guild_locale, True):
+                await log_channel.send(embed=embed)
+
+        try:
+            member_locale = await resolve_locale(bot=bot, user_id=self.member.id, guild_id=guild_id)
+            for embed in build_mod_embeds(member_locale, False):
+                await self.member.send(embed=embed)
+        except discord.errors.Forbidden as e:
+            logger.warning(f'Could not send DM to {self.member} regarding GM modification: {e}')

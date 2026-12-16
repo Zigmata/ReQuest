@@ -12,18 +12,19 @@ from titlecase import titlecase
 
 from ReQuest.ui.common.enums import ScheduleType, RoleplayMode, DayOfWeek, RoleplayNotificationMode
 from ReQuest.utilities.constants import (
-    CharacterFields, RoleplayFields, DatabaseCollections, CommonFields, DisplayLimits,
+    AwardSource, CharacterFields, RoleplayFields, DatabaseCollections, CommonFields, DisplayLimits,
     RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS
 )
 from ReQuest.utilities.character import batch_update_character
 from ReQuest.utilities.containers import get_container_name
-from ReQuest.utilities.currency import (
-    consolidate_currency_totals, format_consolidated_totals, find_currency_or_denomination
-)
-from ReQuest.utilities.db_cache import get_cached_data, get_xp_config
+from ReQuest.utilities.currency import consolidate_currency_totals, format_consolidated_totals
+from ReQuest.utilities.db_cache import get_cached_data
 from ReQuest.utilities.discord_utils import escape_markdown, get_guild_channel, truncate_text
 from ReQuest.utilities.exceptions import log_exception
 from ReQuest.utilities.localizer import t, resolve_locale
+from ReQuest.utilities.progression import format_award_lines
+from ReQuest.utilities.progression_config import get_progression_config
+from ReQuest.utilities.rewards import payload_from_document, resolve_payout
 
 logger = logging.getLogger(__name__)
 
@@ -91,10 +92,11 @@ class Roleplay(Cog):
 
     @staticmethod
     def build_reward_notification_text(locale, user_mention, character_name, location_name,
-                                       xp=None, items=None, currency=None, currency_config=None,
+                                       progression_lines=None, items=None, currency=None, currency_config=None,
                                        next_reset: datetime.datetime | None = None) -> str:
         """
-        Builds the text of a roleplay reward notification.
+        Builds the text of a roleplay reward notification. progression_lines are the already formatted
+        progression changes, one per line.
         """
         lines = [
             t(locale, 'player-rp-reward-title'),
@@ -102,8 +104,9 @@ class Roleplay(Cog):
               userMention=user_mention, characterName=escape_markdown(character_name))
         ]
 
-        if xp:
-            lines.append(t(locale, 'player-rp-reward-experience', xp=str(xp)))
+        if progression_lines:
+            lines.append(t(locale, 'progression-rp-reward-progression'))
+            lines.extend(f'- {escape_markdown(line)}' for line in progression_lines)
 
         if items:
             lines.append(t(locale, 'player-rp-reward-items', location=escape_markdown(location_name)))
@@ -122,8 +125,8 @@ class Roleplay(Cog):
         return truncate_text('\n'.join(lines), DisplayLimits.TEXT_DISPLAY_MAX)
 
     async def _send_reward_notification(self, message: discord.Message, rp_config: dict, character: dict,
-                                        xp, items: dict, currency: dict, currency_config: dict | None,
-                                        now: datetime.datetime):
+                                        award_result, items: dict, currency: dict, currency_config: dict | None,
+                                        now: datetime.datetime, progression_config: dict | None = None):
         notification_mode = rp_config.get(RoleplayFields.NOTIFICATION_MODE, RoleplayNotificationMode.DISABLED.value)
         notify_in_channel = notification_mode in (
             RoleplayNotificationMode.CHANNEL.value, RoleplayNotificationMode.BOTH.value
@@ -152,7 +155,9 @@ class Roleplay(Cog):
             user_mention=message.author.mention,
             character_name=character.get(CharacterFields.NAME, t(locale, 'common-label-unknown')),
             location_name=get_container_name(character, None, locale),
-            xp=xp,
+            progression_lines=(
+                format_award_lines(locale, progression_config, award_result) if award_result is not None else None
+            ),
             items=items,
             currency=currency,
             currency_config=currency_config,
@@ -181,22 +186,6 @@ class Roleplay(Cog):
                 )
             except discord.HTTPException as e:
                 logger.warning(f'Failed to send RP reward notification in channel {log_channel.id}: {e}')
-
-    @staticmethod
-    def _filter_valid_currency(currency: dict, currency_config: dict | None, guild_id: int) -> dict:
-        """
-        Returns only the currency rewards that match a configured currency or denomination, logging any others.
-        """
-        valid = {}
-        invalid = []
-        for name, amount in currency.items():
-            if find_currency_or_denomination(currency_config, name)[0] is None:
-                invalid.append(name)
-            else:
-                valid[name] = amount
-        if invalid:
-            logger.warning(f'Skipping unknown RP reward currencies in guild {guild_id}: {", ".join(invalid)}')
-        return valid
 
     @staticmethod
     def _build_notification_view(text: str) -> LayoutView:
@@ -345,44 +334,51 @@ class Roleplay(Cog):
                         {'$set': {'message_count': 0}}
                     )
 
-                rewards = rp_config.get(RoleplayFields.REWARDS, {})
-                xp_amount = rewards.get(RoleplayFields.XP)
-                items = rewards.get(RoleplayFields.ITEMS, {})
-                currency = rewards.get(RoleplayFields.CURRENCY, {})
-
-                xp_enabled = await get_xp_config(bot, guild_id)
-                xp_awarded = xp_amount if xp_enabled and xp_amount else None
+                saved = payload_from_document(rp_config.get(RoleplayFields.REWARDS))
 
                 currency_config = None
-                if currency:
+                if saved.currency or saved.items:
                     currency_config = await get_cached_data(
                         bot=bot,
                         mongo_database=bot.gdb,
                         collection_name=DatabaseCollections.CURRENCY,
                         query={CommonFields.ID: guild_id}
                     )
-                    currency = self._filter_valid_currency(currency, currency_config, guild_id)
+                items, currency, dropped = resolve_payout(saved.items, saved.currency, currency_config)
+                if dropped:
+                    logger.warning(f'Skipping unknown RP reward currencies in guild {guild_id}: {", ".join(dropped)}')
 
-                if not (xp_awarded or items or currency):
+                progression_config = None
+                if saved.tracks:
+                    progression_config = await get_progression_config(bot, guild_id)
+
+                if not (saved.tracks or items or currency):
                     return
 
-                await batch_update_character(
+                award_result = await batch_update_character(
                     bot, user_id, active_char_id,
                     items=items or None,
                     currency=currency or None,
-                    xp=xp_awarded,
-                    currency_config=currency_config
+                    tracks=saved.tracks or None,
+                    currency_config=currency_config,
+                    progression_config=progression_config,
+                    guild_id=guild_id,
+                    source=AwardSource.ROLEPLAY
                 )
+
+                if not (items or currency or (award_result is not None and award_result.changed)):
+                    return
 
                 await self._send_reward_notification(
                     message=message,
                     rp_config=rp_config,
                     character=character_data.get(CharacterFields.CHARACTERS, {}).get(active_char_id, {}),
-                    xp=xp_awarded,
+                    award_result=award_result,
                     items=items,
                     currency=currency,
                     currency_config=currency_config,
-                    now=now
+                    now=now,
+                    progression_config=progression_config
                 )
 
         except Exception as e:

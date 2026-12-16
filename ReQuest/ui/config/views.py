@@ -1,3 +1,5 @@
+import io
+import json
 import logging
 import math
 from collections import namedtuple
@@ -24,21 +26,38 @@ from ReQuest.ui.common.enums import (
     InventoryType, QuestRoleMode, ShopChannelType, RestockMode, ScheduleType, RoleplayMode,
     RoleplayNotificationMode
 )
-from ReQuest.ui.config import buttons, selects
+from ReQuest.ui.config import buttons, modals, selects
 from ReQuest.ui.config.buttons import AddShopJSONButton
 from ReQuest.utilities.constants import (
     ConfigFields, CurrencyFields, ShopFields, RestockFields, RoleplayFields, CommonFields,
     DatabaseCollections, DiscordLimits, DisplayLimits, MAX_QUEST_ROLES_PER_GM,
-    RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS
+    RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS, AwardSource, ProgressDisplay, ProgressionFields, ProgressionLimits
 )
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE
 from ReQuest.utilities.currency import (
-    format_complex_cost, format_price_string, format_consolidated_totals, consolidate_currency_totals,
-    find_currency_or_denomination, split_base_amount
+    format_complex_cost, format_price_string, format_consolidated_totals, find_currency_or_denomination,
+    split_base_amount
 )
-from ReQuest.utilities.db_cache import get_cached_data, encode_mongo_key, decode_mongo_key, get_xp_config
-from ReQuest.utilities.discord_utils import strip_id, escape_markdown, get_guild_channel, truncate_text
-from ReQuest.utilities.exceptions import log_exception
+from ReQuest.utilities.db_cache import (
+    get_cached_data, update_cached_data, encode_mongo_key, decode_mongo_key
+)
+from ReQuest.utilities.discord_utils import (
+    strip_id, escape_markdown, get_guild_channel, truncate_text, setup_view
+)
+from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
+from ReQuest.utilities.progression import (
+    RenderableInputError, find_track, format_value, get_tracks, is_derived, is_hidden, require_valid_config,
+    track_default, track_max
+)
+from ReQuest.utilities.progression_config import (
+    EXAMPLE_CONFIG, add_tracks, available_sources, clear_derivation, clear_track_values,
+    count_characters_with_track, dependents_of, export_config, find_reward_warnings, format_diff, format_labels,
+    format_range,
+    format_references, format_table_preview, format_track_heading, format_track_source_line,
+    get_progression_config, get_saved_reward_tracks, move_track, paginate_by_length, references_to, remove_track,
+    save_progression_tracks, seed_source_from_values, snapshot_derived_values, update_track
+)
+from ReQuest.utilities.rewards import describe_reward, payload_from_document
 from ReQuest.utilities.shop import get_shop_stock
 
 logger = logging.getLogger(__name__)
@@ -64,6 +83,11 @@ class ConfigBaseView(common_views.MenuBaseView):
                     'name': t(locale, 'config-menu-currency'),
                     'description': t(locale, 'config-menu-desc-currency'),
                     'view_class': ConfigCurrencyView
+                },
+                {
+                    'name': t(locale, 'progression-menu-name'),
+                    'description': t(locale, 'progression-menu-desc'),
+                    'view_class': ConfigProgressionView
                 },
                 {
                     'name': t(locale, 'config-menu-players'),
@@ -570,33 +594,42 @@ class ConfigWizardView(LocaleLayoutView):
 
         return '\n'.join(report_lines)
 
-    def _format_gm_rewards_report(self, gm_rewards_query):
+    def _format_gm_rewards_report(self, gm_rewards_query, progression_config=None, currency_config=None):
         locale = self.locale
-        report_lines = []
-        if not gm_rewards_query or (
-            not gm_rewards_query.get('experience')
-            and not gm_rewards_query.get(CommonFields.ITEMS)
-        ):
-            report_lines.append(t(locale, 'config-wizard-gm-rewards-disabled'))
-            return '\n'.join(report_lines)
+        lines = describe_reward(
+            locale, payload_from_document(gm_rewards_query), progression_config, currency_config,
+            source=AwardSource.QUEST
+        )
+        if not lines:
+            return t(locale, 'config-wizard-gm-rewards-disabled')
 
-        report_lines.append(t(locale, 'config-wizard-gm-rewards-enabled'))
-        experience = gm_rewards_query.get('experience')
-        items = gm_rewards_query.get(CommonFields.ITEMS)
+        report_lines = [t(locale, 'config-wizard-gm-rewards-enabled')]
+        report_lines.extend(f'- {escape_markdown(line)}' for line in lines)
+        return truncate_text('\n'.join(report_lines), 1000)
 
-        if experience and experience > 0:
-            report_lines.append(t(locale, 'config-wizard-gm-rewards-experience', xp=str(experience)))
-
-        if items:
-            report_lines.append(t(locale, 'config-wizard-gm-rewards-items'))
-            for item_name, quantity in items.items():
-                report_lines.append(f'  - {escape_markdown(titlecase(item_name))}: {quantity}')
-
-        return '\n'.join(report_lines)
+    def _format_progression_report(self, progression_config, saved_reward_tracks) -> str:
+        """
+        Summarise the server's progression setup for the dashboard: how many tracks there are, and any saved
+        reward that would be skipped at payout.
+        """
+        locale = self.locale
+        tracks = get_tracks(progression_config)
+        lines = [t(locale, 'progression-wizard-heading')]
+        if tracks:
+            lines.append(t(locale, 'progression-wizard-track-count', count=len(tracks)))
+        else:
+            lines.append(t(locale, 'progression-wizard-no-tracks'))
+        if saved_reward_tracks:
+            for where, name, reason in find_reward_warnings(progression_config, saved_reward_tracks):
+                lines.append(t(
+                    locale, f'progression-wizard-warning-{reason}',
+                    where=t(locale, f'progression-wizard-where-{where}'), name=escape_markdown(name)
+                ))
+        return truncate_text('\n'.join(lines), 1000)
 
     def validate_quest_settings(self, guild, wait_list_query, quest_summary_query,
                                 gm_rewards_query, quest_role_mode_query,
-                                quest_role_assignments_query):
+                                quest_role_assignments_query, progression_config=None, currency_config=None):
         """Build page 5: quest settings overview + GM quest role audit."""
         locale = self.locale
         components = []
@@ -629,7 +662,7 @@ class ConfigWizardView(LocaleLayoutView):
             t(locale, 'config-wizard-quest-summary', status=summary_display),
             t(locale, 'config-wizard-quest-role-mode', mode=quest_role_mode.capitalize()),
             '\n' + t(locale, 'config-wizard-gm-rewards-per-quest'),
-            self._format_gm_rewards_report(gm_rewards_query)
+            self._format_gm_rewards_report(gm_rewards_query, progression_config, currency_config)
         ]
         components.append({
             'content': '\n'.join(quest_section_content),
@@ -814,26 +847,18 @@ class ConfigWizardView(LocaleLayoutView):
         return [t(locale, 'config-wizard-rp-invalid-currency', currencies=currency_list)]
 
     def validate_dashboard_settings(self, wait_list_query, quest_summary_query, gm_rewards_query,
-                                    player_xp_query, currency_config, roleplay_config,
-                                    shops_config, inventory_config, new_char_shop, static_kits, guild=None):
+                                    progression_config, currency_config, roleplay_config,
+                                    shops_config, inventory_config, new_char_shop, static_kits, guild=None,
+                                    saved_reward_tracks=None):
         locale = self.locale
-        xp_enabled = player_xp_query.get(ConfigFields.PLAYER_EXPERIENCE, False) if player_xp_query else False
 
         components = []
 
-        xp_display = (
-            t(locale, 'config-label-rp-enabled') if xp_enabled
-            else t(locale, 'config-label-rp-disabled')
-        )
-        player_section_content = [
-            t(locale, 'config-wizard-player-settings'),
-            t(locale, 'config-wizard-player-experience', status=xp_display)
-        ]
         components.append({
-            'content': '\n'.join(player_section_content),
+            'content': self._format_progression_report(progression_config, saved_reward_tracks),
             'shortcut_button': MenuViewButton(
-                ConfigPlayersView,
-                t(locale, 'config-btn-configure-players')[:DiscordLimits.BUTTON_LABEL]
+                ConfigProgressionView,
+                t(locale, 'progression-btn-configure')[:DiscordLimits.BUTTON_LABEL]
             )
         })
 
@@ -1084,12 +1109,8 @@ class ConfigWizardView(LocaleLayoutView):
                 collection_name=DatabaseCollections.GM_REWARDS,
                 query={CommonFields.ID: guild.id}
             )
-            player_xp_query = await get_cached_data(
-                bot=bot,
-                mongo_database=gdb,
-                collection_name=DatabaseCollections.PLAYER_EXPERIENCE,
-                query={CommonFields.ID: guild.id}
-            )
+            progression_config = await get_progression_config(bot, guild.id)
+            saved_reward_tracks = await get_saved_reward_tracks(bot, guild.id)
             currency_config_query = await get_cached_data(
                 bot=bot,
                 mongo_database=gdb,
@@ -1153,14 +1174,15 @@ class ConfigWizardView(LocaleLayoutView):
             channel_text, channel_button = self.validate_channels(guild, channels)
 
             dashboard_data = self.validate_dashboard_settings(
-                wait_list_query, quest_summary_query, gm_rewards_query, player_xp_query, currency_config_query,
+                wait_list_query, quest_summary_query, gm_rewards_query, progression_config, currency_config_query,
                 roleplay_config_query, shops_query, inventory_config_query, new_char_shop_query, static_kits_query,
-                guild=guild
+                guild=guild, saved_reward_tracks=saved_reward_tracks
             )
 
             quest_page_data = self.validate_quest_settings(
                 guild, wait_list_query, quest_summary_query, gm_rewards_query,
-                quest_role_mode_query, quest_role_assignments_query
+                quest_role_mode_query, quest_role_assignments_query,
+                progression_config=progression_config, currency_config=currency_config_query
             )
 
             self.pages = [
@@ -1764,7 +1786,8 @@ class GMRewardsView(LocaleLayoutView):
         locale = self.locale
         self.gm_rewards_info = TextDisplay(t(locale, 'config-msg-no-rewards'))
         self.current_rewards = None
-        self.xp_enabled = True
+        self.progression_config = {}
+        self.currency_config = None
 
     def build_view(self):
         self.clear_items()
@@ -1789,34 +1812,27 @@ class GMRewardsView(LocaleLayoutView):
     async def setup(self, bot, guild):
         try:
             locale = self.locale
-            self.xp_enabled = await get_xp_config(bot, guild.id)
-            gm_rewards_query = await get_cached_data(
+            self.progression_config = await get_progression_config(bot, guild.id)
+            self.currency_config = await get_cached_data(
+                bot=bot,
+                mongo_database=bot.gdb,
+                collection_name=DatabaseCollections.CURRENCY,
+                query={CommonFields.ID: guild.id}
+            )
+            self.current_rewards = await get_cached_data(
                 bot=bot,
                 mongo_database=bot.gdb,
                 collection_name=DatabaseCollections.GM_REWARDS,
                 query={CommonFields.ID: guild.id}
             )
-            experience = None
-            items = None
-            if gm_rewards_query:
-                self.current_rewards = gm_rewards_query
-                experience = gm_rewards_query['experience']
-                items = gm_rewards_query[CommonFields.ITEMS]
-
-            xp_info = ''
-            item_info = ''
-            if self.xp_enabled and experience:
-                xp_info = t(locale, 'config-label-gm-experience', xp=str(experience))
-
-            if items:
-                rewards_list = []
-                for item, quantity in items.items():
-                    rewards_list.append(f'{item.capitalize()}: {quantity}')
-                rewards_string = '\n'.join(rewards_list)
-                item_info = t(locale, 'config-label-gm-items') + '\n' + rewards_string
-
-            if xp_info or item_info:
-                self.gm_rewards_info.content = f'{xp_info}\n\n{item_info}'.strip()
+            lines = describe_reward(
+                locale, payload_from_document(self.current_rewards), self.progression_config, self.currency_config,
+                source=AwardSource.QUEST
+            )
+            if lines:
+                self.gm_rewards_info.content = truncate_text(
+                    '\n'.join(f'- {escape_markdown(line)}' for line in lines), 1500
+                )
             else:
                 self.gm_rewards_info.content = t(locale, 'config-msg-no-rewards')
 
@@ -2172,11 +2188,6 @@ class ConfigPlayersView(LocaleLayoutView):
     def __init__(self, locale=None):
         super().__init__(timeout=None)
         self.locale = locale or DEFAULT_LOCALE
-        locale = self.locale
-        self.player_experience_info = TextDisplay(
-            t(locale, 'config-label-player-experience-disabled') + '\n' +
-            t(locale, 'config-desc-player-experience')
-        )
 
     def build_view(self):
         self.clear_items()
@@ -2186,11 +2197,6 @@ class ConfigPlayersView(LocaleLayoutView):
         header_section = Section(accessory=BackButton(ConfigBaseView))
         header_section.add_item(TextDisplay(t(locale, 'config-title-players')))
         container.add_item(header_section)
-        container.add_item(Separator())
-
-        experience_section = Section(accessory=buttons.PlayerExperienceToggleButton(self))
-        experience_section.add_item(self.player_experience_info)
-        container.add_item(experience_section)
         container.add_item(Separator())
 
         new_character_section = Section(
@@ -2217,20 +2223,6 @@ class ConfigPlayersView(LocaleLayoutView):
 
     async def setup(self, bot, guild):
         try:
-            locale = self.locale
-            player_experience = await get_xp_config(bot, guild.id)
-            if player_experience:
-                self.player_experience_info.content = (
-                    t(locale, 'config-label-player-experience',
-                      status=t(locale, 'config-label-rp-enabled')) + '\n' +
-                    t(locale, 'config-desc-player-experience')
-                )
-            else:
-                self.player_experience_info.content = (
-                    t(locale, 'config-label-player-experience-disabled') + '\n' +
-                    t(locale, 'config-desc-player-experience')
-                )
-
             self.build_view()
         except Exception as e:
             await log_exception(e)
@@ -3899,6 +3891,7 @@ class ConfigRoleplayView(LocaleLayoutView):
         super().__init__(timeout=None)
         self.config = {}
         self.currency_config = {}
+        self.progression_config = {}
         self.roleplay_toggle_button = buttons.RoleplayToggleEnableButton(self)
         self.channel_select = selects.RoleplayChannelSelect(self)
         self.rewards_button = buttons.RoleplayRewardsButton(self)
@@ -3920,6 +3913,8 @@ class ConfigRoleplayView(LocaleLayoutView):
                 collection_name=DatabaseCollections.CURRENCY,
                 query={CommonFields.ID: guild.id}
             )
+
+            self.progression_config = await get_progression_config(bot, guild.id)
 
             self.build_view()
         except Exception as e:
@@ -4092,23 +4087,16 @@ class ConfigRoleplayView(LocaleLayoutView):
         container.add_item(Separator())
 
         rewards_text = t(locale, 'config-label-rp-rewards') + '\n'
-        rewards_data = self.config.get(RoleplayFields.REWARDS, {})
-        if not rewards_data:
-            rewards_text += t(locale, 'config-msg-rp-no-rewards')
+        reward_lines = describe_reward(
+            locale, payload_from_document(self.config.get(RoleplayFields.REWARDS)), self.progression_config,
+            self.currency_config, source=AwardSource.ROLEPLAY
+        )
+        if reward_lines:
+            rewards_text += truncate_text(
+                '\n'.join(f'- {escape_markdown(line)}' for line in reward_lines), 1500
+            )
         else:
-            if xp := rewards_data.get(RoleplayFields.XP):
-                rewards_text += t(locale, 'config-label-rp-experience', xp=str(xp)) + '\n'
-            if items := rewards_data.get(RoleplayFields.ITEMS):
-                item_lines = [f'- {escape_markdown(titlecase(name))}: {quantity}' for name, quantity in items.items()]
-                rewards_text += t(locale, 'config-label-rp-items') + '\n' + '\n'.join(item_lines) + '\n'
-            if currency := rewards_data.get(RoleplayFields.CURRENCY):
-                consolidated = consolidate_currency_totals(currency, self.currency_config)
-                currency_lines = format_consolidated_totals(consolidated, self.currency_config)
-                formatted_lines = [f'- {line}' for line in currency_lines]
-                rewards_text += (
-                    t(locale, 'config-label-rp-currency') + '\n' +
-                    '\n'.join(formatted_lines) + '\n'
-                )
+            rewards_text += t(locale, 'config-msg-rp-no-rewards')
 
         reward_section = Section(accessory=self.rewards_button)
         reward_section.add_item(TextDisplay(rewards_text))
@@ -4230,3 +4218,731 @@ class ConfigLanguageView(LocaleLayoutView):
             self.language_select.populate(locale, self._current_guild_locale, page=self.language_page)
             self.build_view()
             await interaction.response.edit_message(view=self)
+
+
+def _progression_button(locale, label_id, style, custom_id, callback, disabled=False, **variables):
+    button = Button(
+        label=t(locale, label_id, **variables)[:DiscordLimits.BUTTON_LABEL],
+        style=style,
+        custom_id=custom_id[:DiscordLimits.COMPONENT_CUSTOM_ID],
+        disabled=disabled
+    )
+    button.callback = callback
+    return button
+
+
+async def _refresh_progression_view(view, interaction):
+    await setup_view(view, interaction)
+    await interaction.edit_original_response(view=view)
+
+
+class ConfigProgressionView(LocaleLayoutView):
+    def __init__(self):
+        super().__init__(timeout=None)
+        self.config = {}
+        self.tracks = []
+        self.row_texts = []
+        self.pages = [[]]
+
+        self.current_page = 0
+        self.total_pages = 1
+
+    def legacy_review_track(self):
+        if not self.config.get(ProgressionFields.LEGACY_XP_REVIEW):
+            return None
+        return find_track(self.config, self.config.get(ProgressionFields.LEGACY_XP_TRACK))
+
+    async def setup(self, bot, guild):
+        try:
+            locale = getattr(self, 'locale', DEFAULT_LOCALE)
+            self.config = await get_progression_config(bot, guild.id)
+            self.tracks = get_tracks(self.config)
+            self.row_texts = [
+                format_track_heading(locale, track, escape_markdown(track.get(ProgressionFields.NAME, '')))
+                + '\n-# ' + escape_markdown(format_track_source_line(locale, self.config, track))
+                for track in self.tracks
+            ]
+            items_per_page = 6 if self.legacy_review_track() else 7
+            self.pages = paginate_by_length(self.row_texts, items_per_page, 2400)
+            self.total_pages = len(self.pages)
+            self.current_page = max(0, min(self.current_page, self.total_pages - 1))
+            self.build_view()
+        except Exception as e:
+            await log_exception(e)
+
+    def build_view(self):
+        self.clear_items()
+        locale = getattr(self, 'locale', DEFAULT_LOCALE)
+        container = Container()
+
+        header_section = Section(accessory=BackButton(ConfigBaseView, locale=locale))
+        header_section.add_item(TextDisplay(t(locale, 'progression-title-list')))
+        container.add_item(header_section)
+        container.add_item(Separator())
+
+        review_track = self.legacy_review_track()
+        if review_track:
+            name = review_track.get(ProgressionFields.NAME, '')
+            container.add_item(TextDisplay(t(
+                locale, 'progression-legacy-review',
+                name=escape_markdown(name), abbr=review_track.get(ProgressionFields.ABBR) or '-'
+            )))
+            container.add_item(ActionRow(
+                _progression_button(locale, 'progression-btn-legacy-keep', ButtonStyle.success,
+                                    'progression_legacy_keep', self.keep_legacy_name,
+                                    name=truncate_text(name, 40)),
+                _progression_button(locale, 'common-btn-rename', ButtonStyle.primary,
+                                    'progression_legacy_rename', self.rename_legacy_track)
+            ))
+            container.add_item(Separator())
+
+        at_limit = len(self.tracks) >= ProgressionLimits.MAX_TRACKS
+        container.add_item(TextDisplay(t(
+            locale, 'progression-desc-list', count=len(self.tracks), max=ProgressionLimits.MAX_TRACKS
+        )))
+        container.add_item(ActionRow(
+            _progression_button(locale, 'progression-btn-add-track', ButtonStyle.success,
+                                'progression_add_track', self.add_track, disabled=at_limit),
+            _progression_button(locale, 'progression-btn-presets', ButtonStyle.primary,
+                                'progression_presets', self.open_presets, disabled=at_limit),
+            _progression_button(locale, 'progression-btn-import', ButtonStyle.secondary,
+                                'progression_import', self.import_json),
+            _progression_button(locale, 'progression-btn-export', ButtonStyle.secondary,
+                                'progression_export', self.export_json, disabled=not self.tracks),
+            _progression_button(locale, 'progression-btn-example', ButtonStyle.secondary,
+                                'progression_example', self.example_json)
+        ))
+        container.add_item(Separator())
+
+        if not self.tracks:
+            container.add_item(TextDisplay(t(locale, 'progression-msg-no-tracks')))
+        else:
+            for index in self.pages[self.current_page]:
+                track = self.tracks[index]
+                section = Section(accessory=buttons.ManageTrackButton(track.get(ProgressionFields.KEY), locale))
+                section.add_item(TextDisplay(self.row_texts[index]))
+                container.add_item(section)
+
+        self.add_item(container)
+
+        if self.total_pages > 1:
+            self.add_item(ActionRow(
+                _progression_button(locale, 'common-btn-previous', ButtonStyle.secondary, 'progression_prev',
+                                    self.prev_page, disabled=self.current_page == 0),
+                _progression_button(locale, 'common-page-label', ButtonStyle.secondary, 'progression_page',
+                                    self.show_page_jump_modal, current=str(self.current_page + 1),
+                                    total=str(self.total_pages)),
+                _progression_button(locale, 'common-btn-next', ButtonStyle.secondary, 'progression_next',
+                                    self.next_page, disabled=self.current_page >= self.total_pages - 1)
+            ))
+
+    async def prev_page(self, interaction):
+        if self.current_page > 0:
+            self.current_page -= 1
+            self.build_view()
+            await interaction.response.edit_message(view=self)
+
+    async def next_page(self, interaction):
+        if self.current_page < self.total_pages - 1:
+            self.current_page += 1
+            self.build_view()
+            await interaction.response.edit_message(view=self)
+
+    async def show_page_jump_modal(self, interaction):
+        try:
+            await interaction.response.send_modal(common_modals.PageJumpModal(self))
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def add_track(self, interaction):
+        try:
+            await interaction.response.send_modal(modals.ProgressionTrackModal(self))
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def open_presets(self, interaction):
+        try:
+            await interaction.response.defer()
+            view = ConfigProgressionPresetView()
+            await _refresh_progression_view(view, interaction)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def import_json(self, interaction):
+        try:
+            await interaction.response.send_modal(modals.ProgressionImportModal(self))
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def _send_json(self, interaction, data, file_name, message_id):
+        await interaction.response.defer(ephemeral=True)
+        locale = getattr(self, 'locale', DEFAULT_LOCALE)
+        json_bytes = io.BytesIO(json.dumps(data, indent=4, ensure_ascii=False).encode('utf-8'))
+        await interaction.followup.send(
+            t(locale, message_id), file=discord.File(json_bytes, filename=file_name), ephemeral=True
+        )
+
+    async def export_json(self, interaction):
+        try:
+            config = await get_progression_config(interaction.client, interaction.guild_id)
+            await self._send_json(
+                interaction, export_config(config), f'progression_{interaction.guild_id}.json',
+                'progression-msg-export'
+            )
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def example_json(self, interaction):
+        try:
+            await self._send_json(interaction, EXAMPLE_CONFIG, 'progression_example.json', 'progression-msg-example')
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def keep_legacy_name(self, interaction):
+        try:
+            await interaction.response.defer()
+            await update_cached_data(
+                bot=interaction.client,
+                mongo_database=interaction.client.gdb,
+                collection_name=DatabaseCollections.PROGRESSION,
+                query={CommonFields.ID: interaction.guild_id},
+                update_data={'$unset': {ProgressionFields.LEGACY_XP_REVIEW: ''}},
+                upsert=False
+            )
+            await _refresh_progression_view(self, interaction)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def rename_legacy_track(self, interaction):
+        try:
+            track = self.legacy_review_track()
+            if track is None:
+                await interaction.response.defer()
+                await _refresh_progression_view(self, interaction)
+                return
+            await interaction.response.send_modal(modals.ProgressionRenameLegacyModal(self, track))
+        except Exception as e:
+            await log_exception(e, interaction)
+
+
+class ConfigManageTrackView(LocaleLayoutView):
+    PROMPT_DELETE = 'delete'
+    PROMPT_LEFTOVER = 'leftover'
+    PROMPT_SEED = 'seed'
+    PROMPT_STOP = 'stop'
+    PROMPT_SOURCE = 'source'
+
+    def __init__(self, track_key):
+        super().__init__(timeout=None)
+        self.track_key = track_key
+        self.config = {}
+        self.track = None
+        self.track_index = 0
+        self.references = None
+        self.prompt = None
+        self.prompt_count = 0
+
+    async def setup(self, bot, guild):
+        try:
+            self.config = await get_progression_config(bot, guild.id)
+            tracks = get_tracks(self.config)
+            self.track = find_track(self.config, self.track_key)
+            self.track_index = tracks.index(self.track) if self.track else 0
+            if self.track:
+                saved = await get_saved_reward_tracks(bot, guild.id)
+                self.references = references_to(saved, self.track_key)
+            self.build_view()
+        except Exception as e:
+            await log_exception(e)
+
+    def set_prompt(self, kind, count=0):
+        self.prompt = kind
+        self.prompt_count = count
+
+    def build_view(self):
+        self.clear_items()
+        locale = getattr(self, 'locale', DEFAULT_LOCALE)
+        container = Container()
+        track = self.track
+
+        header_section = Section(accessory=BackButton(ConfigProgressionView, locale=locale))
+        if track is None:
+            header_section.add_item(TextDisplay(t(locale, 'progression-msg-track-missing')))
+            container.add_item(header_section)
+            self.add_item(container)
+            return
+
+        name = escape_markdown(track.get(ProgressionFields.NAME, ''))
+        derived = is_derived(track)
+        bounded = track_max(track) is not None
+        track_count = len(get_tracks(self.config))
+
+        header_section.add_item(TextDisplay(t(locale, 'progression-title-manage', name=name)))
+        container.add_item(header_section)
+        container.add_item(Separator())
+
+        details = [t(locale, 'progression-detail-range', range=format_range(locale, track))]
+        if not derived:
+            details.append(t(locale, 'progression-detail-default',
+                             value=format_value(locale, track, track_default(track))))
+        details.append(t(locale, 'progression-detail-abbr',
+                         abbr=escape_markdown(track.get(ProgressionFields.ABBR) or '-')))
+        details.append(t(locale, 'progression-detail-key', key=self.track_key))
+        info_lines = [' · '.join(details)]
+        if track.get(ProgressionFields.LABELS):
+            label_text = ', '.join(format_labels(track).splitlines())
+            info_lines.append(t(locale, 'progression-detail-labels',
+                                labels=escape_markdown(truncate_text(label_text, 600))))
+        if self.references is not None:
+            info_lines.append(format_references(locale, self.references))
+        container.add_item(TextDisplay('\n'.join(info_lines)))
+
+        container.add_item(ActionRow(
+            _progression_button(locale, 'progression-btn-edit-details', ButtonStyle.primary,
+                                'track_edit_details', self.edit_details),
+            _progression_button(locale, 'progression-btn-value-names', ButtonStyle.primary,
+                                'track_value_names', self.edit_labels, disabled=not bounded),
+            _progression_button(locale, 'progression-btn-move-up', ButtonStyle.secondary,
+                                'track_move_up', self.move_up, disabled=self.track_index == 0),
+            _progression_button(locale, 'progression-btn-move-down', ButtonStyle.secondary,
+                                'track_move_down', self.move_down, disabled=self.track_index >= track_count - 1),
+            _progression_button(locale, 'common-btn-delete', ButtonStyle.danger,
+                                'track_delete', self.ask_delete)
+        ))
+        container.add_item(Separator())
+
+        hidden_label = 'progression-btn-hidden-on' if is_hidden(track) else 'progression-btn-hidden-off'
+        hidden_button = _progression_button(locale, hidden_label, ButtonStyle.secondary, 'track_hidden',
+                                            self.toggle_hidden)
+        if not derived:
+            container.add_item(TextDisplay(t(locale, 'progression-desc-award-via')))
+            container.add_item(ActionRow(selects.TrackAwardViaSelect(self, track)))
+        container.add_item(TextDisplay(t(locale, 'progression-desc-hidden')))
+        container.add_item(ActionRow(hidden_button))
+        container.add_item(Separator())
+
+        if derived:
+            derivation = track[ProgressionFields.DERIVED_FROM]
+            per_step = derivation.get(ProgressionFields.PROGRESS_DISPLAY) == ProgressDisplay.PER_STEP
+            container.add_item(TextDisplay(
+                escape_markdown(format_track_source_line(locale, self.config, track)) + '\n-# '
+                + truncate_text(format_table_preview(locale, track), 1000)
+            ))
+            display_label = 'progression-btn-display-per-step' if per_step else 'progression-btn-display-totals'
+            container.add_item(ActionRow(
+                _progression_button(locale, 'progression-btn-edit-table', ButtonStyle.primary,
+                                    'track_edit_table', self.edit_table),
+                _progression_button(locale, 'progression-btn-change-source', ButtonStyle.secondary,
+                                    'track_change_source', self.ask_source),
+                _progression_button(locale, display_label, ButtonStyle.secondary,
+                                    'track_display', self.toggle_display),
+                _progression_button(locale, 'progression-btn-stop-deriving', ButtonStyle.danger,
+                                    'track_stop_deriving', self.ask_stop)
+            ))
+        else:
+            derive_section = Section(accessory=_progression_button(
+                locale, 'progression-btn-derive', ButtonStyle.primary, 'track_derive', self.ask_source,
+                disabled=not available_sources(self.config, self.track_key)
+            ))
+            derive_section.add_item(TextDisplay(t(locale, 'progression-desc-derivation-none')))
+            container.add_item(derive_section)
+
+        self._add_prompt(container, locale, name)
+        self.add_item(container)
+
+    def _add_prompt(self, container, locale, name):
+        if self.prompt is None:
+            return
+        cancel = _progression_button(locale, 'progression-btn-cancel', ButtonStyle.secondary,
+                                     'track_prompt_cancel', self.cancel_prompt)
+        container.add_item(Separator())
+        if self.prompt == self.PROMPT_SOURCE:
+            container.add_item(TextDisplay(t(locale, 'progression-prompt-source', name=name)))
+            container.add_item(ActionRow(selects.TrackSourceSelect(self, available_sources(self.config,
+                                                                                         self.track_key))))
+            container.add_item(ActionRow(cancel))
+        elif self.prompt == self.PROMPT_DELETE:
+            container.add_item(TextDisplay(t(locale, 'progression-prompt-delete', name=name,
+                                             count=self.prompt_count)))
+            container.add_item(ActionRow(
+                _progression_button(locale, 'progression-btn-delete-track', ButtonStyle.danger,
+                                    'track_prompt_delete', self.confirm_delete),
+                cancel
+            ))
+        elif self.prompt == self.PROMPT_LEFTOVER:
+            container.add_item(TextDisplay(t(locale, 'progression-prompt-leftover', name=name,
+                                             count=self.prompt_count)))
+            container.add_item(ActionRow(
+                _progression_button(locale, 'progression-btn-leftover-keep', ButtonStyle.success,
+                                    'track_prompt_keep', self.cancel_prompt),
+                _progression_button(locale, 'progression-btn-leftover-clear', ButtonStyle.danger,
+                                    'track_prompt_clear', self.confirm_clear)
+            ))
+        elif self.prompt == self.PROMPT_SEED:
+            source = find_track(self.config, self.track[ProgressionFields.DERIVED_FROM].get(
+                ProgressionFields.SOURCE_TRACK))
+            container.add_item(TextDisplay(t(
+                locale, 'progression-prompt-seed', name=name, count=self.prompt_count,
+                source=escape_markdown(source[ProgressionFields.NAME]) if source else '?'
+            )))
+            container.add_item(ActionRow(
+                _progression_button(locale, 'progression-btn-seed', ButtonStyle.primary,
+                                    'track_prompt_seed', self.confirm_seed,
+                                    disabled=source is None or is_derived(source)),
+                _progression_button(locale, 'progression-btn-recalculate', ButtonStyle.secondary,
+                                    'track_prompt_recalculate', self.cancel_prompt)
+            ))
+        elif self.prompt == self.PROMPT_STOP:
+            container.add_item(TextDisplay(t(locale, 'progression-prompt-stop', name=name)))
+            container.add_item(ActionRow(
+                _progression_button(locale, 'progression-btn-stop-keep', ButtonStyle.primary,
+                                    'track_prompt_stop_keep', self.confirm_stop_keep),
+                _progression_button(locale, 'progression-btn-stop-reset', ButtonStyle.danger,
+                                    'track_prompt_stop_reset', self.confirm_stop_reset),
+                cancel
+            ))
+
+    async def _load(self, interaction):
+        config = await get_progression_config(interaction.client, interaction.guild_id)
+        track = find_track(config, self.track_key)
+        if track is None:
+            raise UserFeedbackError(message_id='progression-error-track-missing')
+        return config, track
+
+    async def _save(self, interaction, config):
+        require_valid_config(config)
+        await save_progression_tracks(interaction.client, interaction.guild_id, get_tracks(config))
+
+    async def _apply(self, interaction, change):
+        locale = getattr(self, 'locale', DEFAULT_LOCALE)
+        try:
+            await interaction.response.defer()
+            config, track = await self._load(interaction)
+            await self._save(interaction, change(config, track))
+            await _refresh_progression_view(self, interaction)
+        except RenderableInputError as error:
+            await log_exception(UserFeedbackError(error.render(locale)), interaction)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def _confirm(self, interaction, title_id, label_id, callback):
+        try:
+            locale = getattr(self, 'locale', DEFAULT_LOCALE)
+            await interaction.response.send_modal(common_modals.ConfirmModal(
+                title=t(locale, title_id), prompt_label=t(locale, label_id), confirm_callback=callback,
+                locale=locale
+            ))
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def cancel_prompt(self, interaction):
+        try:
+            await interaction.response.defer()
+            self.set_prompt(None)
+            await _refresh_progression_view(self, interaction)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def edit_details(self, interaction):
+        try:
+            await interaction.response.send_modal(modals.ProgressionTrackModal(self, track=self.track))
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def edit_labels(self, interaction):
+        try:
+            await interaction.response.send_modal(modals.ProgressionLabelsModal(self, self.track))
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def move_up(self, interaction):
+        await self._apply(interaction, lambda config, track: move_track(config, self.track_key, -1))
+
+    async def move_down(self, interaction):
+        await self._apply(interaction, lambda config, track: move_track(config, self.track_key, 1))
+
+    async def toggle_hidden(self, interaction):
+        await self._apply(interaction, lambda config, track: update_track(
+            config, self.track_key, {ProgressionFields.HIDDEN: not is_hidden(track)}
+        ))
+
+    async def set_award_via(self, interaction, sources):
+        ordered = [source for source in AwardSource.AWARDABLE if source in sources]
+        await self._apply(interaction, lambda config, track: update_track(
+            config, self.track_key, {ProgressionFields.AWARD_VIA: ordered}
+        ))
+
+    async def toggle_display(self, interaction):
+        def change(config, track):
+            derivation = dict(track[ProgressionFields.DERIVED_FROM])
+            per_step = derivation.get(ProgressionFields.PROGRESS_DISPLAY) == ProgressDisplay.PER_STEP
+            derivation[ProgressionFields.PROGRESS_DISPLAY] = (
+                ProgressDisplay.TOTAL if per_step else ProgressDisplay.PER_STEP
+            )
+            return update_track(config, self.track_key, {ProgressionFields.DERIVED_FROM: derivation})
+        await self._apply(interaction, change)
+
+    async def ask_source(self, interaction):
+        try:
+            await interaction.response.defer()
+            self.set_prompt(self.PROMPT_SOURCE)
+            await _refresh_progression_view(self, interaction)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def choose_source(self, interaction, source_key):
+        try:
+            config, track = await self._load(interaction)
+            if is_derived(track):
+                await interaction.response.defer()
+                derivation = dict(track[ProgressionFields.DERIVED_FROM])
+                derivation[ProgressionFields.SOURCE_TRACK] = source_key
+                await self._save(interaction, update_track(
+                    config, self.track_key, {ProgressionFields.DERIVED_FROM: derivation}
+                ))
+                self.set_prompt(None)
+                await _refresh_progression_view(self, interaction)
+                return
+            await interaction.response.send_modal(modals.ProgressionTableModal(self, track, source_key))
+        except RenderableInputError as error:
+            locale = getattr(self, 'locale', DEFAULT_LOCALE)
+            await log_exception(UserFeedbackError(error.render(locale)), interaction)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def edit_table(self, interaction):
+        try:
+            source_key = self.track[ProgressionFields.DERIVED_FROM].get(ProgressionFields.SOURCE_TRACK)
+            await interaction.response.send_modal(modals.ProgressionTableModal(self, self.track, source_key))
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def ask_delete(self, interaction):
+        try:
+            await interaction.response.defer()
+            config, _ = await self._load(interaction)
+            dependents = dependents_of(config, self.track_key)
+            if dependents:
+                raise UserFeedbackError(
+                    message_id='progression-error-delete-has-dependents',
+                    names=', '.join(track[ProgressionFields.NAME] for track in dependents)
+                )
+            count = await count_characters_with_track(interaction.client, interaction.guild_id, self.track_key)
+            self.set_prompt(self.PROMPT_DELETE, count)
+            await _refresh_progression_view(self, interaction)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def confirm_delete(self, interaction):
+        await self._confirm(interaction, 'progression-modal-title-delete', 'progression-modal-label-delete',
+                            self._do_delete)
+
+    async def _do_delete(self, interaction):
+        try:
+            await interaction.response.defer()
+            config, _ = await self._load(interaction)
+            dependents = dependents_of(config, self.track_key)
+            if dependents:
+                raise UserFeedbackError(
+                    message_id='progression-error-delete-has-dependents',
+                    names=', '.join(track[ProgressionFields.NAME] for track in dependents)
+                )
+            await self._save(interaction, remove_track(config, self.track_key))
+            view = ConfigProgressionView()
+            await _refresh_progression_view(view, interaction)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def confirm_clear(self, interaction):
+        await self._confirm(interaction, 'progression-modal-title-clear', 'progression-modal-label-clear',
+                            self._do_clear)
+
+    async def _do_clear(self, interaction):
+        try:
+            await interaction.response.defer()
+            await clear_track_values(interaction.client, interaction.guild_id, self.track_key)
+            self.set_prompt(None)
+            await _refresh_progression_view(self, interaction)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def confirm_seed(self, interaction):
+        await self._confirm(interaction, 'progression-modal-title-seed', 'progression-modal-label-seed',
+                            self._do_seed)
+
+    async def _do_seed(self, interaction):
+        try:
+            await interaction.response.defer()
+            config, track = await self._load(interaction)
+            if is_derived(track):
+                await seed_source_from_values(interaction.client, interaction.guild_id, config, self.track_key)
+            self.set_prompt(None)
+            await _refresh_progression_view(self, interaction)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def ask_stop(self, interaction):
+        try:
+            await interaction.response.defer()
+            self.set_prompt(self.PROMPT_STOP)
+            await _refresh_progression_view(self, interaction)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def confirm_stop_keep(self, interaction):
+        await self._confirm(interaction, 'progression-modal-title-stop', 'progression-modal-label-stop-keep',
+                            self._do_stop_keep)
+
+    async def confirm_stop_reset(self, interaction):
+        await self._confirm(interaction, 'progression-modal-title-stop', 'progression-modal-label-stop-reset',
+                            self._do_stop_reset)
+
+    async def _do_stop(self, interaction, keep_values: bool):
+        locale = getattr(self, 'locale', DEFAULT_LOCALE)
+        try:
+            await interaction.response.defer()
+            config, track = await self._load(interaction)
+            if is_derived(track):
+                updated = clear_derivation(config, self.track_key)
+                require_valid_config(updated)
+                if keep_values:
+                    await snapshot_derived_values(interaction.client, interaction.guild_id, config,
+                                                  self.track_key)
+                else:
+                    await clear_track_values(interaction.client, interaction.guild_id, self.track_key)
+                await self._save(interaction, updated)
+            self.set_prompt(None)
+            await _refresh_progression_view(self, interaction)
+        except RenderableInputError as error:
+            await log_exception(UserFeedbackError(error.render(locale)), interaction)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def _do_stop_keep(self, interaction):
+        await self._do_stop(interaction, keep_values=True)
+
+    async def _do_stop_reset(self, interaction):
+        await self._do_stop(interaction, keep_values=False)
+
+
+class ConfigProgressionPresetView(LocaleLayoutView):
+    def __init__(self):
+        super().__init__(timeout=None)
+        self.preset_id = None
+        self.preview_tracks = None
+
+    async def setup(self, bot, guild):
+        try:
+            self.build_view()
+        except Exception as e:
+            await log_exception(e)
+
+    def show_preview(self, preset_id, tracks):
+        self.preset_id = preset_id
+        self.preview_tracks = tracks
+        self.build_view()
+
+    def build_view(self):
+        self.clear_items()
+        locale = getattr(self, 'locale', DEFAULT_LOCALE)
+        container = Container()
+
+        header_section = Section(accessory=BackButton(ConfigProgressionView, locale=locale))
+        header_section.add_item(TextDisplay(t(locale, 'progression-title-presets')))
+        container.add_item(header_section)
+        container.add_item(Separator())
+
+        if self.preview_tracks is None:
+            container.add_item(TextDisplay(t(locale, 'progression-desc-presets')))
+            container.add_item(ActionRow(selects.ProgressionPresetSelect(self)))
+        else:
+            preview_config = {ProgressionFields.TRACKS: self.preview_tracks}
+            lines = [
+                format_track_heading(locale, track, escape_markdown(track.get(ProgressionFields.NAME, '')))
+                + '\n-# ' + escape_markdown(format_track_source_line(locale, preview_config, track))
+                for track in self.preview_tracks
+            ]
+            container.add_item(TextDisplay(t(
+                locale, 'progression-desc-preset-preview',
+                preset=t(locale, f'progression-preset-name-{self.preset_id}')
+            )))
+            container.add_item(TextDisplay(truncate_text('\n'.join(lines), 3000)))
+            container.add_item(ActionRow(
+                _progression_button(locale, 'progression-btn-preset-confirm', ButtonStyle.success,
+                                    'preset_confirm', self.confirm),
+                _progression_button(locale, 'progression-btn-cancel', ButtonStyle.secondary,
+                                    'preset_cancel', self.cancel)
+            ))
+        self.add_item(container)
+
+    async def cancel(self, interaction):
+        try:
+            await interaction.response.defer()
+            self.preset_id = None
+            self.preview_tracks = None
+            self.build_view()
+            await interaction.edit_original_response(view=self)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def confirm(self, interaction):
+        locale = getattr(self, 'locale', DEFAULT_LOCALE)
+        try:
+            await interaction.response.defer()
+            config = await get_progression_config(interaction.client, interaction.guild_id)
+            updated = add_tracks(config, self.preview_tracks)
+            require_valid_config(updated)
+            await save_progression_tracks(interaction.client, interaction.guild_id, get_tracks(updated))
+            view = ConfigProgressionView()
+            await _refresh_progression_view(view, interaction)
+        except RenderableInputError as error:
+            await log_exception(UserFeedbackError(error.render(locale)), interaction)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+
+class ConfigProgressionImportView(LocaleLayoutView):
+    def __init__(self, new_config, diff):
+        super().__init__(timeout=None)
+        self.new_config = new_config
+        self.diff = diff
+
+    def build_view(self):
+        self.clear_items()
+        locale = getattr(self, 'locale', DEFAULT_LOCALE)
+        container = Container()
+
+        header_section = Section(accessory=BackButton(ConfigProgressionView, locale=locale))
+        header_section.add_item(TextDisplay(t(locale, 'progression-title-import')))
+        container.add_item(header_section)
+        container.add_item(Separator())
+        container.add_item(TextDisplay(t(locale, 'progression-desc-import-preview')))
+        container.add_item(TextDisplay(truncate_text(escape_markdown(format_diff(locale, self.diff)), 3000)))
+        container.add_item(ActionRow(
+            _progression_button(locale, 'progression-btn-import-confirm', ButtonStyle.danger,
+                                'import_confirm', self.confirm),
+            _progression_button(locale, 'progression-btn-cancel', ButtonStyle.secondary,
+                                'import_cancel', self.cancel)
+        ))
+        self.add_item(container)
+
+    async def cancel(self, interaction):
+        try:
+            await interaction.response.defer()
+            view = ConfigProgressionView()
+            await _refresh_progression_view(view, interaction)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def confirm(self, interaction):
+        locale = getattr(self, 'locale', DEFAULT_LOCALE)
+        try:
+            await interaction.response.defer()
+            require_valid_config(self.new_config)
+            await save_progression_tracks(interaction.client, interaction.guild_id, get_tracks(self.new_config))
+            view = ConfigProgressionView()
+            await _refresh_progression_view(view, interaction)
+        except RenderableInputError as error:
+            await log_exception(UserFeedbackError(error.render(locale)), interaction)
+        except Exception as e:
+            await log_exception(e, interaction)

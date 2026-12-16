@@ -34,13 +34,15 @@ from ReQuest.utilities.currency import (
     check_sufficient_funds, currency_key, get_denomination_map, format_consolidated_totals, format_complex_cost
 )
 from ReQuest.utilities.db_cache import (
-    get_cached_data, update_cached_data, build_cache_key, delete_cached_data, decode_mongo_key, get_xp_config,
-    run_in_transaction
+    get_cached_data, update_cached_data, build_cache_key, delete_cached_data, decode_mongo_key, run_in_transaction
 )
 from ReQuest.utilities.discord_utils import (
     add_list_fields, setup_view, strip_id, edit_or_resend, escape_markdown, truncate_text, attempt_delete
 )
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
+from ReQuest.utilities.legacy_xp import apply_legacy_xp, legacy_xp_track, pending_legacy_xp, remove_legacy_xp
+from ReQuest.utilities.progression import format_award_lines, format_number, format_summary, resolve_values
+from ReQuest.utilities.progression_config import get_progression_config
 
 logger = logging.getLogger(__name__)
 
@@ -117,7 +119,8 @@ class CharacterBaseView(LocaleLayoutView):
         self.characters = {}
         self.active_character_id = None
         self.sorted_characters = []
-        self.xp_enabled = True
+        self.progression_config = {}
+        self.guild_id = None
         self.pending_character = None
 
         self.items_per_page = 6
@@ -152,7 +155,8 @@ class CharacterBaseView(LocaleLayoutView):
             if self.current_page >= self.total_pages:
                 self.current_page = max(0, self.total_pages - 1)
 
-            self.xp_enabled = await get_xp_config(interaction.client, interaction.guild_id)
+            self.guild_id = interaction.guild_id
+            self.progression_config = await get_progression_config(bot, interaction.guild_id)
 
             pending_id = f'{interaction.user.id}_{interaction.guild_id}'
             self.pending_character = await get_cached_data(
@@ -207,15 +211,18 @@ class CharacterBaseView(LocaleLayoutView):
 
                 name = character_data.get(CharacterFields.NAME)
                 note = character_data.get('note', '')
-                xp = character_data.get(CharacterFields.ATTRIBUTES, {}).get(CharacterFields.EXPERIENCE, 0)
+                summary = format_summary(
+                    locale, self.progression_config,
+                    resolve_values(self.progression_config, character_data, self.guild_id)
+                )
 
                 display_name = f"**{name}**"
                 if is_active:
                     display_name += f" {t(locale, 'player-label-active')}"
 
                 info_text = f"{display_name}"
-                if self.xp_enabled and xp and xp > 0:
-                    info_text += f" - {t(locale, 'player-label-xp', xp=xp)}"
+                if summary:
+                    info_text += f" - {escape_markdown(summary)}"
                 if note:
                     info_text += f"\n*{note}*"
 
@@ -227,6 +234,9 @@ class CharacterBaseView(LocaleLayoutView):
                     activate_button.style = discord.ButtonStyle.success
 
                 actions.add_item(activate_button)
+                if (is_active and pending_legacy_xp(character_data)
+                        and legacy_xp_track(self.progression_config) is not None):
+                    actions.add_item(buttons.AssignLegacyXpButton(self, character_id))
                 actions.add_item(buttons.RemoveCharacterButton(self, character_id, name))
 
                 container.add_item(TextDisplay(info_text))
@@ -1328,6 +1338,138 @@ class ValidationErrorView(LocaleLayoutView):
             )
 
 
+class LegacyXpPromptView(LocaleLayoutView):
+    """
+    Asks a player what to do with a character's XP from before progression was tracked per server: apply it
+    in this server, remove it, or cancel. With activate set, Apply and Remove also activate the character.
+    """
+
+    def __init__(self, calling_view, character_id, activate: bool):
+        super().__init__(timeout=900)
+        self.calling_view = calling_view
+        self.character_id = character_id
+        self.activate = activate
+        self.locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        self.character_name = ''
+        self.amount = 0
+        self.track_name = ''
+        self.guild_name = ''
+
+    async def setup(self, bot, guild, interaction):
+        try:
+            config = await get_progression_config(bot, guild.id)
+            player = await get_cached_data(
+                bot=bot,
+                mongo_database=bot.mdb,
+                collection_name=DatabaseCollections.CHARACTERS,
+                query={CommonFields.ID: interaction.user.id}
+            )
+            character = ((player or {}).get(CharacterFields.CHARACTERS) or {}).get(self.character_id) or {}
+            track = legacy_xp_track(config)
+            self.character_name = character.get(CharacterFields.NAME, '')
+            self.amount = pending_legacy_xp(character)
+            self.track_name = track[CommonFields.NAME] if track else ''
+            self.guild_name = guild.name
+            self.build_view()
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    def build_view(self):
+        self.clear_items()
+        locale = self.locale
+        name = escape_markdown(self.character_name)
+        guild_name = escape_markdown(self.guild_name)
+        amount = format_number(locale, self.amount)
+        cancel_id = 'progression-legacy-option-cancel-activate' if self.activate else 'progression-legacy-option-cancel'
+
+        container = Container()
+        container.add_item(TextDisplay(t(locale, 'progression-legacy-title', characterName=name, amount=amount)))
+        container.add_item(TextDisplay(t(locale, 'progression-legacy-intro')))
+        container.add_item(Separator())
+        container.add_item(TextDisplay('\n\n'.join([
+            t(locale, 'progression-legacy-option-apply', characterName=name, amount=amount,
+              trackName=escape_markdown(self.track_name), guildName=guild_name),
+            t(locale, 'progression-legacy-option-remove', amount=amount),
+            t(locale, cancel_id, characterName=name)
+        ])))
+        actions = ActionRow()
+        actions.add_item(buttons.LegacyXpChoiceButton(self, apply=True))
+        actions.add_item(buttons.LegacyXpChoiceButton(self, apply=False))
+        actions.add_item(buttons.LegacyXpCancelButton(self))
+        container.add_item(actions)
+        self.add_item(container)
+
+    async def resolve(self, interaction: discord.Interaction, apply: bool):
+        """
+        Carry out the confirmed choice, return the player to the character list, tell them the result, and
+        record it in the player transaction log when the server has one.
+        """
+        try:
+            await interaction.response.defer()
+            bot = interaction.client
+            guild_id = interaction.guild_id
+            locale = self.locale
+            config = await get_progression_config(bot, guild_id)
+
+            lines = []
+            if apply:
+                amount, award_result = await apply_legacy_xp(
+                    bot, interaction.user.id, guild_id, self.character_id, config, activate=self.activate
+                )
+                lines = format_award_lines(locale, config, award_result)
+            else:
+                amount = await remove_legacy_xp(
+                    bot, interaction.user.id, guild_id, self.character_id, activate=self.activate
+                )
+
+            await setup_view(self.calling_view, interaction)
+            await interaction.edit_original_response(view=self.calling_view)
+
+            result_id = 'progression-legacy-result-applied' if apply else 'progression-legacy-result-removed'
+            message = t(
+                locale, result_id, characterName=escape_markdown(self.character_name),
+                amount=format_number(locale, amount), guildName=escape_markdown(interaction.guild.name)
+            )
+            if lines:
+                message += '\n' + '\n'.join(f'- {escape_markdown(line)}' for line in lines)
+            await interaction.followup.send(truncate_text(message, DiscordLimits.MESSAGE_CONTENT), ephemeral=True)
+
+            await self._log(interaction, apply, amount, config)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def _log(self, interaction: discord.Interaction, apply: bool, amount: int, config):
+        bot = interaction.client
+        guild_id = interaction.guild_id
+        log_channel_query = await get_cached_data(
+            bot=bot,
+            mongo_database=bot.gdb,
+            collection_name=DatabaseCollections.PLAYER_TRANSACTION_LOG_CHANNEL,
+            query={CommonFields.ID: guild_id}
+        )
+        if not log_channel_query:
+            return
+        log_channel = interaction.guild.get_channel(
+            strip_id(log_channel_query[ConfigFields.PLAYER_TRANSACTION_LOG_CHANNEL])
+        )
+        if not log_channel:
+            return
+        guild_locale = await resolve_locale(bot=bot, guild_id=guild_id)
+        log_id = 'progression-legacy-log-applied' if apply else 'progression-legacy-log-removed'
+        embed = discord.Embed(
+            title=t(guild_locale, 'progression-legacy-log-title'),
+            description=truncate_text(t(
+                guild_locale, log_id, userMention=interaction.user.mention,
+                amount=format_number(guild_locale, amount), characterName=escape_markdown(self.character_name)
+            ), DiscordLimits.EMBED_DESCRIPTION),
+            type='rich'
+        )
+        try:
+            await log_channel.send(embed=embed)
+        except discord.HTTPException as e:
+            logger.warning(f'Could not post the legacy XP decision to the player transaction log: {e}')
+
+
 class NewCharacterWizardView(LocaleLayoutView):
     def __init__(self, pending_character, inventory_type, locale=None, existing_items=None):
         super().__init__(timeout=None)
@@ -2288,8 +2430,6 @@ class ApprovalPostView(LocaleLayoutView):
                                 or claimed.get(ApprovalFields.TIMESTAMP)
                             ),
                             CharacterFields.ATTRIBUTES: {
-                                'level': None,
-                                CharacterFields.EXPERIENCE: None,
                                 CharacterFields.INVENTORY: inventory,
                                 CharacterFields.CURRENCY: currency
                             }
@@ -2678,8 +2818,6 @@ async def _handle_submission(interaction, pending_character, items, currency):
                         'note': pending_character.get('note', ''),
                         'registeredDate': pending_character.get('registered_date'),
                         CharacterFields.ATTRIBUTES: {
-                            'level': None,
-                            CharacterFields.EXPERIENCE: None,
                             CharacterFields.INVENTORY: starting_inventory,
                             CharacterFields.CURRENCY: starting_currency
                         }

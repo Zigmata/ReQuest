@@ -16,8 +16,10 @@ from ReQuest.utilities.containers import (
     reorder_container
 )
 from ReQuest.utilities.db_cache import build_cache_key, get_cached_data, update_cached_data, delete_cached_data
-from ReQuest.utilities.discord_utils import attempt_delete, setup_view
+from ReQuest.utilities.discord_utils import attempt_delete, setup_view, truncate_text
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
+from ReQuest.utilities.legacy_xp import legacy_xp_track, pending_legacy_xp
+from ReQuest.utilities.progression_config import get_progression_config
 
 logger = logging.getLogger(__name__)
 
@@ -256,6 +258,22 @@ class ActivateCharacterButton(Button):
             await interaction.response.defer()
             bot = interaction.client
 
+            player = await get_cached_data(
+                bot=bot,
+                mongo_database=bot.mdb,
+                collection_name=DatabaseCollections.CHARACTERS,
+                query={CommonFields.ID: interaction.user.id}
+            )
+            character = ((player or {}).get(CharacterFields.CHARACTERS) or {}).get(self.character_id)
+            if pending_legacy_xp(character):
+                config = await get_progression_config(bot, interaction.guild_id)
+                if legacy_xp_track(config) is not None:
+                    from ReQuest.ui.player.views import LegacyXpPromptView
+                    prompt = LegacyXpPromptView(self.calling_view, self.character_id, activate=True)
+                    await setup_view(prompt, interaction)
+                    await interaction.edit_original_response(view=prompt)
+                    return
+
             await update_cached_data(
                 bot=bot,
                 mongo_database=bot.mdb,
@@ -270,6 +288,81 @@ class ActivateCharacterButton(Button):
 
             await setup_view(self.calling_view, interaction)
             await interaction.edit_original_response(view=self.calling_view)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+
+class AssignLegacyXpButton(Button):
+    def __init__(self, calling_view, character_id):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        super().__init__(
+            label=t(locale, 'progression-legacy-btn-assign')[:DiscordLimits.BUTTON_LABEL],
+            style=ButtonStyle.secondary,
+            custom_id=f'assign_legacy_xp_{character_id}'
+        )
+        self.calling_view = calling_view
+        self.character_id = character_id
+
+    async def callback(self, interaction: discord.Interaction):
+        try:
+            await interaction.response.defer()
+            from ReQuest.ui.player.views import LegacyXpPromptView
+            prompt = LegacyXpPromptView(self.calling_view, self.character_id, activate=False)
+            await setup_view(prompt, interaction)
+            await interaction.edit_original_response(view=prompt)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+
+class LegacyXpChoiceButton(Button):
+    def __init__(self, calling_view, apply: bool):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        if apply:
+            label = t(locale, 'progression-legacy-btn-apply', guildName=calling_view.guild_name)
+        else:
+            label = t(locale, 'progression-legacy-btn-remove')
+        super().__init__(
+            label=truncate_text(label, DiscordLimits.BUTTON_LABEL),
+            style=ButtonStyle.success if apply else ButtonStyle.danger,
+            custom_id='legacy_xp_apply' if apply else 'legacy_xp_remove'
+        )
+        self.calling_view = calling_view
+        self.apply = apply
+
+    async def callback(self, interaction: discord.Interaction):
+        try:
+            locale = getattr(self.calling_view, 'locale', DEFAULT_LOCALE)
+            choice = 'apply' if self.apply else 'remove'
+            confirm_modal = common_modals.ConfirmModal(
+                title=t(locale, f'progression-legacy-confirm-title-{choice}'),
+                prompt_label=t(locale, f'progression-legacy-confirm-label-{choice}'),
+                confirm_callback=self._confirmed,
+                locale=locale
+            )
+            await interaction.response.send_modal(confirm_modal)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def _confirmed(self, interaction: discord.Interaction):
+        await self.calling_view.resolve(interaction, self.apply)
+
+
+class LegacyXpCancelButton(Button):
+    def __init__(self, calling_view):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        super().__init__(
+            label=t(locale, 'progression-btn-cancel')[:DiscordLimits.BUTTON_LABEL],
+            style=ButtonStyle.secondary,
+            custom_id='legacy_xp_cancel'
+        )
+        self.calling_view = calling_view
+
+    async def callback(self, interaction: discord.Interaction):
+        try:
+            await interaction.response.defer()
+            character_list = self.calling_view.calling_view
+            await setup_view(character_list, interaction)
+            await interaction.edit_original_response(view=character_list)
         except Exception as e:
             await log_exception(e, interaction)
 

@@ -2,7 +2,7 @@ import json
 import logging
 from contextvars import ContextVar
 
-from ReQuest.utilities.constants import CommonFields, ConfigFields, DatabaseCollections, QuestFields
+from ReQuest.utilities.constants import CommonFields, DatabaseCollections, QuestFields
 from ReQuest.utilities.exceptions import log_exception
 
 logger = logging.getLogger(__name__)
@@ -11,7 +11,7 @@ _pending_cache_invalidations: ContextVar[set[str] | None] = ContextVar('_pending
 
 __all__ = [
     'build_cache_key', 'get_cached_data', 'update_cached_data', 'replace_cached_data', 'delete_cached_data',
-    'encode_mongo_key', 'decode_mongo_key', 'get_xp_config', 'run_in_transaction', 'invalidate_cache_key',
+    'encode_mongo_key', 'decode_mongo_key', 'run_in_transaction', 'invalidate_cache_key',
     'invalidate_quest_list_cache',
 ]
 
@@ -314,28 +314,3 @@ async def run_in_transaction(bot, callback, *args, **kwargs):
         return result
     finally:
         _pending_cache_invalidations.reset(token)
-
-
-async def get_xp_config(bot, guild_id) -> bool:
-    """
-    Retrieves the XP configuration for a guild.
-
-    :param bot: The Discord bot instance
-    :param guild_id: The Discord guild id
-
-    :return: True if XP is enabled, False if XP is disabled
-    """
-    try:
-        query = await get_cached_data(
-            bot=bot,
-            mongo_database=bot.gdb,
-            collection_name=DatabaseCollections.PLAYER_EXPERIENCE,
-            query={CommonFields.ID: guild_id}
-        )
-        if query is None:
-            return True
-        return query.get(ConfigFields.PLAYER_EXPERIENCE, True)
-    except Exception as e:
-        logger.error(f"Error retrieving XP config: {e}")
-        await log_exception(e)
-        return True

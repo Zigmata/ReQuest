@@ -7,6 +7,8 @@ class CharacterFields:
     CONTAINERS = 'containers'
     ITEMS = 'items'
     EXPERIENCE = 'experience'
+    TRACKS = 'tracks'
+    LEGACY_XP_RESOLVED = 'legacyXpResolved'
     NAME = 'name'
 
 
@@ -215,6 +217,70 @@ class DatabaseCollections:
     QUEST_ROLE_ASSIGNMENTS = 'questRoleAssignments'
     CHARACTERS = 'characters'
     PENDING_CHARACTERS = 'pendingCharacters'
+    SCHEMA_VERSION = 'schemaVersion'
+    PROGRESSION = 'progression'
+
+
+class SchemaVersionFields:
+    DOCUMENT_ID = 'schema'
+    VERSION = 'version'
+    HISTORY = 'history'
+    STEP_NAME = 'name'
+    APPLIED_AT = 'appliedAt'
+
+
+class RewardFields:
+    TRACKS = 'tracks'
+    ITEMS = 'items'
+    CURRENCY = 'currency'
+    PARTY = 'party'
+    PARTY_SPLIT = 'partySplit'
+
+
+class ProgressionFields:
+    VERSION = 'version'
+    TRACKS = 'tracks'
+    LEGACY_XP_TRACK = 'legacyXpTrack'
+    LEGACY_XP_REVIEW = 'legacyXpReview'
+    KEY = 'key'
+    NAME = 'name'
+    ABBR = 'abbr'
+    MIN = 'min'
+    MAX = 'max'
+    DEFAULT = 'default'
+    LABELS = 'labels'
+    AWARD_VIA = 'awardVia'
+    HIDDEN = 'hidden'
+    DERIVED_FROM = 'derivedFrom'
+    SOURCE_TRACK = 'track'
+    THRESHOLDS = 'thresholds'
+    THEN_EVERY = 'thenEvery'
+    PROGRESS_DISPLAY = 'progressDisplay'
+
+
+class AwardSource:
+    GM = 'gm'
+    QUEST = 'quest'
+    ROLEPLAY = 'roleplay'
+    EXCHANGE = 'exchange'
+    AWARDABLE = (GM, QUEST, ROLEPLAY)
+
+
+class ProgressDisplay:
+    TOTAL = 'total'
+    PER_STEP = 'perStep'
+    ALL = (TOTAL, PER_STEP)
+
+
+class ProgressionLimits:
+    CONFIG_VERSION = 1
+    MAX_TRACKS = 25
+    KEY_LENGTH = 32
+    NAME_LENGTH = 100
+    ABBR_LENGTH = 16
+    MAX_THRESHOLDS = 100
+    MAX_VALUE = 9_999_999_999
+    LEGACY_XP_KEY = 'experience'
 
 
 PENDING_CHARACTER_TTL_DAYS = 14

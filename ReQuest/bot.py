@@ -21,6 +21,7 @@ from ReQuest.utilities.db_cache import (
 )
 from ReQuest.utilities.discord_utils import attempt_delete, strip_id
 from ReQuest.utilities.exceptions import log_exception
+from ReQuest.utilities.migrations import run_startup_migrations
 
 log_level = os.getenv('LOG_LEVEL', 'INFO').upper()
 logging.basicConfig(
@@ -131,6 +132,7 @@ class ReQuest(commands.Bot):
         await self._ensure_indexes()
         await self._migrate_quest_channels()
         await self._migrate_legacy_quests()
+        await run_startup_migrations(self)
         await self._load_quest_views()
         await self._load_approval_views()
 

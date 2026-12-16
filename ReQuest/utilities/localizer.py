@@ -19,7 +19,8 @@ FTL_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'locales', '{
 
 _resource_loader = FluentResourceLoader(FTL_DIR)
 _FTL_FILES = ['common.ftl', 'errors.ftl', 'info.ftl', 'admin.ftl', 'config.ftl', 'gm.ftl', 'player.ftl', 'shop.ftl',
-              'commands.ftl']
+              'commands.ftl', 'progression.ftl']
+DEFAULT_LOCALE_ONLY_FTL_FILES = ['progression.ftl']
 
 
 class Localizer:

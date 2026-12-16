@@ -7,8 +7,9 @@ from ReQuest.ui.gm import views, modals
 from ReQuest.utilities.checks import has_gm_or_mod
 from ReQuest.utilities.constants import CharacterFields, CommonFields, DatabaseCollections
 from ReQuest.utilities.localizer import resolve_locale, t
-from ReQuest.utilities.db_cache import get_cached_data, get_xp_config
+from ReQuest.utilities.db_cache import get_cached_data
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
+from ReQuest.utilities.progression_config import get_progression_config
 
 
 class GameMaster(Cog):
@@ -74,8 +75,18 @@ class GameMaster(Cog):
 
             active_character_id = player_query[CharacterFields.ACTIVE_CHARACTERS][guild_id]
             character_data = player_query[CharacterFields.CHARACTERS][active_character_id]
-            xp_enabled = await get_xp_config(interaction.client, interaction.guild_id)
-            modal = modals.ModPlayerModal(member, active_character_id, character_data, xp_enabled, locale=locale)
+            progression_config = await get_progression_config(bot, interaction.guild_id)
+            currency_config = await get_cached_data(
+                bot=bot,
+                mongo_database=bot.gdb,
+                collection_name=DatabaseCollections.CURRENCY,
+                query={CommonFields.ID: interaction.guild_id}
+            )
+            admin_bypass = interaction.user.guild_permissions.manage_guild is True
+            modal = modals.ModPlayerModal(
+                member, active_character_id, character_data, progression_config, currency_config, admin_bypass,
+                locale=locale
+            )
             await interaction.response.send_modal(modal)
         except Exception as e:
             await log_exception(e, interaction)
@@ -116,8 +127,10 @@ class GameMaster(Cog):
                 collection_name=DatabaseCollections.CURRENCY,
                 query={CommonFields.ID: interaction.guild_id}
             )
-            xp_enabled = await get_xp_config(interaction.client, interaction.guild_id)
-            view = views.ViewCharacterView(member.id, character_data, currency_config, xp_enabled)
+            progression_config = await get_progression_config(bot, interaction.guild_id)
+            view = views.ViewCharacterView(
+                member.id, character_data, currency_config, progression_config, interaction.guild_id, locale=locale
+            )
             await interaction.edit_original_response(view=view)
         except Exception as e:
             await log_exception(e, interaction)

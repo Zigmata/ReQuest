@@ -534,3 +534,7 @@ fabric.properties
 .claude/
 tests/
 pytest.ini
+
+# Migration reports for testing
+migration_reports/
+/ReQuest/migrate.py

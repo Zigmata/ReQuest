@@ -20,7 +20,7 @@ from jsonschema import validate
 from titlecase import titlecase
 
 from ReQuest.ui.common.enums import ShopChannelType, RestockMode, ScheduleType
-from ReQuest.ui.common.modals import LocaleModal
+from ReQuest.ui.common.modals import LocaleModal, RetryableModal, RewardFieldsModal
 from ReQuest.utilities.constants import (
     CharacterFields, ConfigFields, CurrencyFields, QuestFields, ShopFields,
     RestockFields, RoleplayFields, CommonFields, DatabaseCollections,
@@ -28,14 +28,27 @@ from ReQuest.utilities.constants import (
 )
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE
 from ReQuest.utilities.currency import (
-    currency_key, find_currency_or_denomination, get_denomination_map, format_currency_amount, parse_decimal,
-    split_base_amount
+    currency_key, find_currency_or_denomination, get_denomination_map, parse_decimal, split_base_amount
 )
 from ReQuest.utilities.db_cache import (
     get_cached_data, update_cached_data, delete_cached_data, encode_mongo_key, decode_mongo_key
 )
 from ReQuest.utilities.discord_utils import setup_view, strip_id, truncate_text
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
+from ReQuest.utilities.constants import AwardSource, ProgressDisplay, ProgressionFields, ProgressionLimits
+from ReQuest.utilities.rewards import (
+    format_currency_field, format_items_field, format_progression_field, parse_reward_input, payload_from_document
+)
+from ReQuest.utilities.progression import (
+    awardable_tracks, find_track, get_tracks, is_derived, require_valid_config, track_default, track_max, track_min,
+    validate_config
+)
+from ReQuest.utilities.progression_config import (
+    TABLE_MODE_PER_STEP, TABLE_MODE_TOTALS, add_track, add_tracks, build_preset_tracks, build_track,
+    count_characters_with_track, diff_configs, format_labels, format_table, get_progression_config, parse_integer,
+    parse_labels, parse_table, prepare_import, preset_default_names, save_progression_tracks, set_derivation,
+    track_keys, update_track
+)
 from ReQuest.utilities.shop import initialize_item_stock, get_item_stock
 
 logger = logging.getLogger(__name__)
@@ -551,99 +564,79 @@ class PlayerBoardPurgeModal(LocaleModal):
             await log_exception(e, interaction)
 
 
-class GMRewardsModal(LocaleModal):
-    def __init__(self, calling_view):
+class SavedRewardsModal(RewardFieldsModal):
+    """
+    Base for the forms that edit a reward the server pays automatically. The calling view supplies the server's
+    progression and currency configuration; subclasses say where the reward is stored.
+    """
+
+    TITLE_ID = None
+    SOURCE = None
+
+    def __init__(self, calling_view, values=None):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        super().__init__(title=t(locale, self.TITLE_ID)[:DiscordLimits.MODAL_TITLE], timeout=900)
         self._locale = locale
-        super().__init__(
-            title=t(locale, 'config-modal-title-gm-rewards')[:DiscordLimits.MODAL_TITLE],
-            timeout=600
-        )
         self.calling_view = calling_view
-        current_rewards = calling_view.current_rewards
-        self.xp_enabled = getattr(calling_view, 'xp_enabled', True)
 
-        if self.xp_enabled:
-            self.experience_text_input = discord.ui.TextInput(
-                custom_id='experience_text_input',
-                placeholder=t(
-                    locale, 'config-modal-placeholder-enter-number'
-                )[:DiscordLimits.TEXT_INPUT_PLACEHOLDER],
-                default=(current_rewards[CharacterFields.EXPERIENCE]
-                         if current_rewards and current_rewards[CharacterFields.EXPERIENCE]
-                         else None),
-                required=False
-            )
-            self.experience_label = discord.ui.Label(
-                text=t(locale, 'config-modal-label-experience')[:DiscordLimits.LABEL_LABEL],
-                component=self.experience_text_input
-            )
-            self.add_item(self.experience_label)
-
-        self.items_text_input = discord.ui.TextInput(
-            style=discord.TextStyle.paragraph,
-            custom_id='items_text_input',
-            placeholder=t(
-                locale, 'config-modal-placeholder-items'
-            )[:DiscordLimits.TEXT_INPUT_PLACEHOLDER],
-            default=(self.parse_items_to_string(current_rewards[CommonFields.ITEMS])
-                     if current_rewards and current_rewards[CommonFields.ITEMS]
-                     else None),
-            required=False
+        config = getattr(calling_view, 'progression_config', None) or {}
+        currency_config = getattr(calling_view, 'currency_config', None)
+        if values is None:
+            payload = payload_from_document(self.saved_rewards())
+            values = {
+                self.FIELD_PROGRESSION: format_progression_field(config, self.SOURCE, payload.tracks),
+                self.FIELD_CURRENCY: format_currency_field(payload.currency, currency_config),
+                self.FIELD_ITEMS: format_items_field(payload.items)
+            }
+        self.build_reward_fields(
+            locale, values,
+            show_progression=bool(awardable_tracks(config, self.SOURCE)),
+            show_currency=bool((currency_config or {}).get(CurrencyFields.CURRENCIES))
         )
-        self.items_label = discord.ui.Label(
-            text=t(locale, 'config-modal-label-items')[:DiscordLimits.LABEL_LABEL],
-            component=self.items_text_input
+
+    def saved_rewards(self):
+        raise NotImplementedError
+
+    async def save_rewards(self, bot, guild_id, document):
+        raise NotImplementedError
+
+    def copy_with_input(self):
+        return type(self)(self.calling_view, values=self.reward_values())
+
+    async def handle(self, interaction: discord.Interaction):
+        bot = interaction.client
+        guild_id = interaction.guild_id
+        config = await get_progression_config(bot, guild_id)
+        currency_config = await get_cached_data(
+            bot=bot, mongo_database=bot.gdb, collection_name=DatabaseCollections.CURRENCY,
+            query={CommonFields.ID: guild_id}
         )
-        self.add_item(self.items_label)
+        values = self.reward_values()
+        payload = parse_reward_input(
+            values.get(self.FIELD_PROGRESSION), values.get(self.FIELD_CURRENCY), values.get(self.FIELD_ITEMS),
+            config, currency_config, self.SOURCE
+        )
+        await self.save_rewards(bot, guild_id, payload.to_document())
+        await self.announce_moved(interaction, payload.moved)
+        await setup_view(self.calling_view, interaction)
+        return self.calling_view
 
-    async def on_submit(self, interaction: discord.Interaction):
-        try:
-            locale = self._locale
-            bot = interaction.client
-            experience = None
-            if self.xp_enabled and hasattr(self, 'experience_text_input') and self.experience_text_input.value:
-                try:
-                    experience = int(self.experience_text_input.value)
-                except ValueError:
-                    raise UserFeedbackError(
-                        t(locale, 'config-error-experience-invalid'),
-                        message_id='config-error-experience-invalid'
-                    )
 
-            items = None
-            if self.items_text_input.value:
-                items = {}
-                for item in self.items_text_input.value.strip().split('\n'):
-                    try:
-                        item_name, quantity = item.split(':', 1)
-                        items[titlecase(item_name.strip())] = int(quantity.strip())
-                    except ValueError:
-                        raise UserFeedbackError(
-                            message_id='config-error-item-format-invalid',
-                            item=item
-                        )
+class GMRewardsModal(SavedRewardsModal):
+    TITLE_ID = 'config-modal-title-gm-rewards'
+    SOURCE = AwardSource.QUEST
 
-            await update_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.GM_REWARDS,
-                query={CommonFields.ID: interaction.guild_id},
-                update_data={'$set': {CharacterFields.EXPERIENCE: experience, CommonFields.ITEMS: items}}
-            )
+    def saved_rewards(self):
+        return self.calling_view.current_rewards
 
-            await setup_view(self.calling_view, interaction)
-            await interaction.response.edit_message(view=self.calling_view)
-        except Exception as e:
-            await log_exception(e, interaction)
-
-    @staticmethod
-    def parse_items_to_string(items) -> str:
-        item_list = []
-        for item_name, quantity in items.items():
-            item_list.append(f'{titlecase(item_name)}: {quantity}')
-        item_string = '\n'.join(item_list)
-        return item_string
+    async def save_rewards(self, bot, guild_id, document):
+        await update_cached_data(
+            bot=bot,
+            mongo_database=bot.gdb,
+            collection_name=DatabaseCollections.GM_REWARDS,
+            query={CommonFields.ID: guild_id},
+            update_data={'$set': document}
+        )
 
 
 class ConfigShopDetailsModal(LocaleModal):
@@ -2356,128 +2349,21 @@ class RoleplayNotificationTimeoutModal(LocaleModal):
             await log_exception(e, interaction)
 
 
-class RoleplayRewardsModal(LocaleModal):
-    def __init__(self, calling_view, xp_enabled):
-        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
-        self._locale = locale
-        super().__init__(title=t(locale, 'config-modal-title-rp-rewards')[:DiscordLimits.MODAL_TITLE])
-        self.calling_view = calling_view
-        rewards = calling_view.config.get(RoleplayFields.REWARDS, {})
+class RoleplayRewardsModal(SavedRewardsModal):
+    TITLE_ID = 'config-modal-title-rp-rewards'
+    SOURCE = AwardSource.ROLEPLAY
 
-        self.xp_enabled = xp_enabled
-        if self.xp_enabled:
-            self.experience_text_input = discord.ui.TextInput(
-                default=str(rewards.get(RoleplayFields.XP, 0)),
-                required=False
-            )
-            self.experience_label = discord.ui.Label(
-                text=t(locale, 'config-modal-label-experience')[:DiscordLimits.LABEL_LABEL],
-                component=self.experience_text_input
-            )
-            self.add_item(self.experience_label)
+    def saved_rewards(self):
+        return self.calling_view.config.get(RoleplayFields.REWARDS)
 
-        item_display = ''
-        if items := rewards.get(RoleplayFields.ITEMS):
-            item_display = '\n'.join([f'{k}: {v}' for k, v in sorted(items.items())])
-
-        self.items = discord.ui.TextInput(
-            style=discord.TextStyle.paragraph,
-            default=item_display,
-            required=False
+    async def save_rewards(self, bot, guild_id, document):
+        await update_cached_data(
+            bot=bot,
+            mongo_database=bot.gdb,
+            collection_name=DatabaseCollections.ROLEPLAY_CONFIG,
+            query={CommonFields.ID: guild_id},
+            update_data={'$set': {RoleplayFields.REWARDS: document}}
         )
-        self.items_label = discord.ui.Label(
-            text=t(locale, 'config-modal-label-items-name-quantity')[:DiscordLimits.LABEL_LABEL],
-            component=self.items
-        )
-        self.add_item(self.items_label)
-
-        currency_display = ''
-        if currency := rewards.get(RoleplayFields.CURRENCY):
-            currency_config = getattr(calling_view, 'currency_config', None)
-            formatted_lines = []
-            for k, v in currency.items():
-                if currency_config:
-                    formatted_lines.append(f'{k}: {format_currency_amount(v, k, currency_config)}')
-                else:
-                    formatted_lines.append(f'{k}: {v}')
-            currency_display = '\n'.join(formatted_lines)
-
-        self.currency = discord.ui.TextInput(
-            style=discord.TextStyle.paragraph,
-            default=currency_display,
-            required=False
-        )
-        self.currency_label = discord.ui.Label(
-            text=t(locale, 'config-modal-label-currency-name-amount')[:DiscordLimits.LABEL_LABEL],
-            component=self.currency
-        )
-        self.add_item(self.currency_label)
-
-    async def on_submit(self, interaction: discord.Interaction):
-        try:
-            locale = self._locale
-            bot = interaction.client
-
-            xp = 0
-            if self.xp_enabled:
-                try:
-                    xp = int(self.experience_text_input.value.strip())
-                    if xp < 0:
-                        raise ValueError
-                except ValueError:
-                    raise UserFeedbackError(
-                        t(locale, 'config-error-experience-non-negative'),
-                        message_id='config-error-experience-non-negative'
-                    )
-
-            items = {}
-            if self.items.value:
-                for line in self.items.value.split('\n'):
-                    if ':' in line:
-                        k, v = line.split(':', 1)
-                        try:
-                            items[titlecase(k.strip())] = int(v.strip())
-                            if int(v.strip()) < 1:
-                                raise ValueError
-                        except ValueError:
-                            raise UserFeedbackError(
-                                message_id='config-error-item-quantity-positive-named',
-                                itemName=k.strip()
-                            )
-
-            currency = {}
-            if self.currency.value:
-                for line in self.currency.value.split('\n'):
-                    if ':' in line:
-                        k, v = line.split(':', 1)
-                        try:
-                            amount = parse_decimal(v)
-                            if amount <= 0:
-                                raise ValueError
-                            currency[k.strip().lower()] = amount
-                        except ValueError:
-                            raise UserFeedbackError(
-                                message_id='config-error-currency-amount-positive',
-                                currencyName=k.strip()
-                            )
-
-            new_rewards = {
-                RoleplayFields.XP: xp,
-                RoleplayFields.ITEMS: items,
-                RoleplayFields.CURRENCY: currency
-            }
-
-            await update_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.ROLEPLAY_CONFIG,
-                query={CommonFields.ID: interaction.guild_id},
-                update_data={'$set': {RoleplayFields.REWARDS: new_rewards}}
-            )
-            await setup_view(self.calling_view, interaction)
-            await interaction.response.edit_message(view=self.calling_view)
-        except Exception as e:
-            await log_exception(e, interaction)
 
 
 class SetItemStockModal(LocaleModal):
@@ -2846,5 +2732,382 @@ class RestockScheduleModal(LocaleModal):
 
             await setup_view(self.calling_view, interaction)
             await interaction.response.edit_message(view=self.calling_view)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+
+def _progression_text_input(locale, label_id, custom_id, default='', required=True, paragraph=False,
+                            max_length=None, placeholder_id=None, **variables):
+    text_input = discord.ui.TextInput(
+        custom_id=custom_id,
+        default=default or None,
+        required=required,
+        style=discord.TextStyle.paragraph if paragraph else discord.TextStyle.short,
+        max_length=max_length,
+        placeholder=(
+            t(locale, placeholder_id, **variables)[:DiscordLimits.TEXT_INPUT_PLACEHOLDER]
+            if placeholder_id else None
+        )
+    )
+    label = Label(text=t(locale, label_id, **variables)[:DiscordLimits.LABEL_LABEL], component=text_input)
+    return text_input, label
+
+
+class ProgressionTrackModal(RetryableModal):
+    """
+    Adds a track, or edits the details of an existing one when a track is passed.
+    """
+
+    def __init__(self, calling_view, track=None, values=None):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        self._locale = locale
+        title_id = 'progression-modal-title-edit-track' if track else 'progression-modal-title-add-track'
+        super().__init__(title=t(locale, title_id)[:DiscordLimits.MODAL_TITLE], timeout=900)
+        self.calling_view = calling_view
+        self.track = track
+        self.derived = bool(track) and is_derived(track)
+        self.has_max = not self.derived or bool(
+            track[ProgressionFields.DERIVED_FROM].get(ProgressionFields.THEN_EVERY)
+        )
+
+        if values is None and track:
+            high = track_max(track)
+            values = {
+                'name': track.get(ProgressionFields.NAME, ''),
+                'abbr': track.get(ProgressionFields.ABBR) or '',
+                'min': str(track_min(track)),
+                'max': '' if high is None else str(high),
+                'default': '' if self.derived else str(track_default(track))
+            }
+        values = values or {'min': '0'}
+
+        self.name_input, name_label = _progression_text_input(
+            locale, 'progression-modal-label-name', 'track_name_input', values.get('name'),
+            max_length=ProgressionLimits.NAME_LENGTH
+        )
+        self.abbr_input, abbr_label = _progression_text_input(
+            locale, 'progression-modal-label-abbr', 'track_abbr_input', values.get('abbr'), required=False,
+            max_length=ProgressionLimits.ABBR_LENGTH
+        )
+        self.min_input, min_label = _progression_text_input(
+            locale, 'progression-modal-label-min', 'track_min_input', values.get('min'), max_length=12
+        )
+        self.max_input, max_label = _progression_text_input(
+            locale, 'progression-modal-label-max', 'track_max_input', values.get('max'), required=False,
+            max_length=12, placeholder_id='progression-modal-placeholder-max'
+        )
+        self.default_input, default_label = _progression_text_input(
+            locale, 'progression-modal-label-default', 'track_default_input', values.get('default'),
+            required=False, max_length=12, placeholder_id='progression-modal-placeholder-default'
+        )
+        self.add_item(name_label)
+        self.add_item(abbr_label)
+        self.add_item(min_label)
+        if self.has_max:
+            self.add_item(max_label)
+        if not self.derived:
+            self.add_item(default_label)
+
+    def _values(self) -> dict:
+        return {
+            'name': self.name_input.value, 'abbr': self.abbr_input.value, 'min': self.min_input.value,
+            'max': self.max_input.value if self.has_max else '',
+            'default': '' if self.derived else self.default_input.value
+        }
+
+    def copy_with_input(self):
+        return ProgressionTrackModal(self.calling_view, track=self.track, values=self._values())
+
+    async def handle(self, interaction: discord.Interaction):
+        from ReQuest.ui.config.views import ConfigManageTrackView
+
+        bot = interaction.client
+        guild_id = interaction.guild_id
+        values = self._values()
+        name = values['name'].strip()
+        abbr = values['abbr'].strip() or None
+        low = parse_integer(values['min'], 'minimum')
+        high = parse_integer(values['max'], 'maximum', allow_blank=True)
+        default = parse_integer(values['default'], 'default', allow_blank=True)
+        config = await get_progression_config(bot, guild_id)
+
+        if self.track is None:
+            track = build_track(name, abbr, low, high, default, track_keys(config))
+            updated = add_track(config, track)
+            require_valid_config(updated)
+            await save_progression_tracks(bot, guild_id, get_tracks(updated))
+            view = ConfigManageTrackView(track[ProgressionFields.KEY])
+            leftover = await count_characters_with_track(bot, guild_id, track[ProgressionFields.KEY])
+            if leftover:
+                view.set_prompt(ConfigManageTrackView.PROMPT_LEFTOVER, leftover)
+            await setup_view(view, interaction)
+            return view
+
+        key = self.track[ProgressionFields.KEY]
+        current = find_track(config, key)
+        if current is None:
+            raise UserFeedbackError(message_id='progression-error-track-missing')
+        changes = {ProgressionFields.NAME: name, ProgressionFields.ABBR: abbr, ProgressionFields.MIN: low}
+        if is_derived(current):
+            derivation = current[ProgressionFields.DERIVED_FROM]
+            if derivation.get(ProgressionFields.THEN_EVERY):
+                changes[ProgressionFields.MAX] = high
+            else:
+                changes[ProgressionFields.MAX] = low + len(derivation.get(ProgressionFields.THRESHOLDS) or []) - 1
+        else:
+            changes[ProgressionFields.MAX] = high
+            changes[ProgressionFields.DEFAULT] = low if default is None else default
+        updated = update_track(config, key, changes)
+        require_valid_config(updated)
+        await save_progression_tracks(bot, guild_id, get_tracks(updated))
+        await setup_view(self.calling_view, interaction)
+        return self.calling_view
+
+
+class ProgressionLabelsModal(RetryableModal):
+    def __init__(self, calling_view, track, text=None):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        self._locale = locale
+        super().__init__(
+            title=t(locale, 'progression-modal-title-value-names')[:DiscordLimits.MODAL_TITLE], timeout=900
+        )
+        self.calling_view = calling_view
+        self.track = track
+        self.labels_input, labels_label = _progression_text_input(
+            locale, 'progression-modal-label-value-names', 'track_labels_input',
+            format_labels(track) if text is None else text, required=False, paragraph=True,
+            max_length=DiscordLimits.TEXT_INPUT_VALUE, placeholder_id='progression-modal-placeholder-value-names',
+            value=str(track.get(ProgressionFields.MIN, 0))
+        )
+        self.add_item(labels_label)
+
+    def copy_with_input(self):
+        return ProgressionLabelsModal(self.calling_view, self.track, text=self.labels_input.value)
+
+    async def handle(self, interaction: discord.Interaction):
+        bot = interaction.client
+        key = self.track[ProgressionFields.KEY]
+        config = await get_progression_config(bot, interaction.guild_id)
+        current = find_track(config, key)
+        if current is None:
+            raise UserFeedbackError(message_id='progression-error-track-missing')
+        labels = parse_labels(self.labels_input.value, current)
+        updated = update_track(config, key, {ProgressionFields.LABELS: labels})
+        require_valid_config(updated)
+        await save_progression_tracks(bot, interaction.guild_id, get_tracks(updated))
+        await setup_view(self.calling_view, interaction)
+        return self.calling_view
+
+
+class ProgressionTableModal(RetryableModal):
+    """
+    Sets or edits the table a calculated track uses, along with its optional repeating interval.
+    """
+
+    def __init__(self, calling_view, track, source_key, values=None):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        self._locale = locale
+        super().__init__(title=t(locale, 'progression-modal-title-table')[:DiscordLimits.MODAL_TITLE], timeout=900)
+        self.calling_view = calling_view
+        self.track = track
+        self.source_key = source_key
+
+        derivation = track.get(ProgressionFields.DERIVED_FROM) or {}
+        if values is None:
+            per_step = derivation.get(ProgressionFields.PROGRESS_DISPLAY) == ProgressDisplay.PER_STEP
+            mode = TABLE_MODE_PER_STEP if per_step else TABLE_MODE_TOTALS
+            then_every = derivation.get(ProgressionFields.THEN_EVERY)
+            values = {
+                'table': format_table(track, mode), 'thenEvery': '' if then_every is None else str(then_every),
+                'mode': mode
+            }
+
+        self.table_input, table_label = _progression_text_input(
+            locale, 'progression-modal-label-table', 'track_table_input', values.get('table'), paragraph=True,
+            max_length=DiscordLimits.TEXT_INPUT_VALUE, placeholder_id='progression-modal-placeholder-table',
+            value=str(track.get(ProgressionFields.MIN, 0))
+        )
+        self.then_every_input, then_every_label = _progression_text_input(
+            locale, 'progression-modal-label-then-every', 'track_then_every_input', values.get('thenEvery'),
+            required=False, max_length=12, placeholder_id='progression-modal-placeholder-then-every'
+        )
+        self.mode_radio_group = discord.ui.RadioGroup(
+            custom_id='track_table_mode_radio_group',
+            options=[
+                discord.RadioGroupOption(
+                    label=t(locale, f'progression-modal-table-mode-{mode}')[:DiscordLimits.RADIO_GROUP_OPTION_LABEL],
+                    value=mode,
+                    default=values.get('mode') == mode
+                )
+                for mode in (TABLE_MODE_TOTALS, TABLE_MODE_PER_STEP)
+            ]
+        )
+        mode_label = Label(
+            text=t(locale, 'progression-modal-label-table-mode')[:DiscordLimits.LABEL_LABEL],
+            component=self.mode_radio_group
+        )
+        self.add_item(table_label)
+        self.add_item(then_every_label)
+        self.add_item(mode_label)
+
+    def _values(self) -> dict:
+        return {
+            'table': self.table_input.value, 'thenEvery': self.then_every_input.value,
+            'mode': self.mode_radio_group.value or TABLE_MODE_TOTALS
+        }
+
+    def copy_with_input(self):
+        return ProgressionTableModal(self.calling_view, self.track, self.source_key, values=self._values())
+
+    async def handle(self, interaction: discord.Interaction):
+        bot = interaction.client
+        guild_id = interaction.guild_id
+        key = self.track[ProgressionFields.KEY]
+        values = self._values()
+        config = await get_progression_config(bot, guild_id)
+        current = find_track(config, key)
+        if current is None:
+            raise UserFeedbackError(message_id='progression-error-track-missing')
+
+        thresholds = parse_table(values['table'], current, values['mode'])
+        then_every = parse_integer(values['thenEvery'], 'then-every', allow_blank=True)
+        display = ProgressDisplay.PER_STEP if values['mode'] == TABLE_MODE_PER_STEP else ProgressDisplay.TOTAL
+        was_derived = is_derived(current)
+        updated = set_derivation(config, key, self.source_key, thresholds, then_every, display)
+        require_valid_config(updated)
+        await save_progression_tracks(bot, guild_id, get_tracks(updated))
+
+        self.calling_view.set_prompt(None)
+        if not was_derived:
+            holders = await count_characters_with_track(bot, guild_id, key)
+            if holders:
+                self.calling_view.set_prompt(self.calling_view.PROMPT_SEED, holders)
+        await setup_view(self.calling_view, interaction)
+        return self.calling_view
+
+
+class ProgressionPresetNamesModal(RetryableModal):
+    def __init__(self, calling_view, preset_id, names=None):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        self._locale = locale
+        super().__init__(
+            title=t(locale, 'progression-modal-title-preset-names')[:DiscordLimits.MODAL_TITLE], timeout=900
+        )
+        self.calling_view = calling_view
+        self.preset_id = preset_id
+        self.name_inputs = []
+        defaults = preset_default_names(preset_id, locale)
+        for index, default_name in enumerate(defaults):
+            current = names[index] if names else default_name
+            text_input, label = _progression_text_input(
+                locale, 'progression-modal-label-preset-name', f'preset_name_input_{index}', current,
+                required=False, max_length=ProgressionLimits.NAME_LENGTH,
+                name=truncate_text(default_name, 24)
+            )
+            self.name_inputs.append(text_input)
+            self.add_item(label)
+
+    def copy_with_input(self):
+        return ProgressionPresetNamesModal(
+            self.calling_view, self.preset_id, names=[text_input.value for text_input in self.name_inputs]
+        )
+
+    async def handle(self, interaction: discord.Interaction):
+        names = [text_input.value for text_input in self.name_inputs]
+        tracks = build_preset_tracks(self.preset_id, self._locale, names)
+        config = await get_progression_config(interaction.client, interaction.guild_id)
+        require_valid_config(add_tracks(config, tracks))
+        self.calling_view.show_preview(self.preset_id, tracks)
+        return self.calling_view
+
+
+class ProgressionRenameLegacyModal(RetryableModal):
+    def __init__(self, calling_view, track, values=None):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        self._locale = locale
+        super().__init__(
+            title=t(locale, 'progression-modal-title-rename-legacy')[:DiscordLimits.MODAL_TITLE], timeout=900
+        )
+        self.calling_view = calling_view
+        self.track = track
+        values = values or {
+            'name': track.get(ProgressionFields.NAME, ''), 'abbr': track.get(ProgressionFields.ABBR) or ''
+        }
+        self.name_input, name_label = _progression_text_input(
+            locale, 'progression-modal-label-name', 'legacy_name_input', values['name'],
+            max_length=ProgressionLimits.NAME_LENGTH
+        )
+        self.abbr_input, abbr_label = _progression_text_input(
+            locale, 'progression-modal-label-abbr', 'legacy_abbr_input', values['abbr'], required=False,
+            max_length=ProgressionLimits.ABBR_LENGTH
+        )
+        self.add_item(name_label)
+        self.add_item(abbr_label)
+
+    def copy_with_input(self):
+        return ProgressionRenameLegacyModal(
+            self.calling_view, self.track, values={'name': self.name_input.value, 'abbr': self.abbr_input.value}
+        )
+
+    async def handle(self, interaction: discord.Interaction):
+        bot = interaction.client
+        key = self.track[ProgressionFields.KEY]
+        config = await get_progression_config(bot, interaction.guild_id)
+        if find_track(config, key) is None:
+            raise UserFeedbackError(message_id='progression-error-track-missing')
+        updated = update_track(config, key, {
+            ProgressionFields.NAME: self.name_input.value.strip(),
+            ProgressionFields.ABBR: self.abbr_input.value.strip() or None
+        })
+        require_valid_config(updated)
+        await save_progression_tracks(
+            bot, interaction.guild_id, get_tracks(updated), unset_fields=[ProgressionFields.LEGACY_XP_REVIEW]
+        )
+        await setup_view(self.calling_view, interaction)
+        return self.calling_view
+
+
+class ProgressionImportModal(LocaleModal):
+    def __init__(self, calling_view):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        self._locale = locale
+        super().__init__(title=t(locale, 'progression-modal-title-import')[:DiscordLimits.MODAL_TITLE], timeout=600)
+        self.calling_view = calling_view
+        self.file_upload = discord.ui.FileUpload(custom_id='progression_json_file_upload')
+        self.add_item(Label(
+            text=t(locale, 'config-modal-label-upload-json')[:DiscordLimits.LABEL_LABEL],
+            component=self.file_upload
+        ))
+
+    async def on_submit(self, interaction: discord.Interaction):
+        try:
+            from ReQuest.ui.config.views import ConfigProgressionImportView
+
+            locale = self._locale
+            await interaction.response.defer()
+            if not self.file_upload.values:
+                raise UserFeedbackError(message_id='config-error-no-json-uploaded-short')
+            uploaded_file = self.file_upload.values[0]
+            if not uploaded_file.filename.endswith('.json'):
+                raise UserFeedbackError(message_id='config-error-file-must-be-json')
+            try:
+                data = json.loads((await uploaded_file.read()).decode('utf-8'))
+            except (json.JSONDecodeError, UnicodeDecodeError) as error:
+                raise UserFeedbackError(message_id='config-error-invalid-json', error=str(error))
+
+            new_config = prepare_import(data)
+            issues = validate_config(new_config)
+            if issues:
+                listing = '\n'.join(issue.render(locale) for issue in issues)
+                raise UserFeedbackError(
+                    message_id='progression-error-import-invalid', count=len(issues),
+                    errors=truncate_text(listing, 3500)
+                )
+
+            config = await get_progression_config(interaction.client, interaction.guild_id)
+            view = ConfigProgressionImportView(new_config, diff_configs(config, new_config))
+            view.locale = locale
+            view.build_view()
+            await interaction.edit_original_response(view=view)
         except Exception as e:
             await log_exception(e, interaction)

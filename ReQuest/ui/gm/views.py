@@ -15,7 +15,6 @@ from discord.ui import (
     Thumbnail,
     MediaGallery
 )
-from titlecase import titlecase
 
 from ReQuest.ui.common.buttons import MenuDoneButton, BackButton
 from ReQuest.ui.common.modals import PageJumpModal
@@ -23,12 +22,12 @@ from ReQuest.ui.common.views import MenuBaseView, LocaleLayoutView
 from ReQuest.ui.gm import buttons, selects
 from ReQuest.utilities.character import batch_update_character
 from ReQuest.utilities.constants import (
-    CharacterFields, QuestFields, QuestStatus, ConfigFields, CommonFields, DatabaseCollections,
-    DiscordLimits
+    AwardSource, CharacterFields, QuestFields, QuestStatus, ConfigFields, CommonFields, DatabaseCollections,
+    DiscordLimits, RewardFields
 )
 from ReQuest.utilities.containers import format_inventory_by_container
 from ReQuest.utilities.db_cache import (
-    get_cached_data, delete_cached_data, update_cached_data, replace_cached_data, build_cache_key, get_xp_config,
+    get_cached_data, delete_cached_data, update_cached_data, replace_cached_data, build_cache_key,
     run_in_transaction, invalidate_quest_list_cache
 )
 from ReQuest.utilities.discord_utils import (
@@ -38,6 +37,12 @@ from ReQuest.utilities.discord_utils import (
 )
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
+from ReQuest.utilities.progression import format_track_lines, resolve_values
+from ReQuest.utilities.progression_config import get_progression_config
+from ReQuest.utilities.rewards import (
+    RewardPayload, describe_reward, format_payout_lines, payload_from_document, plan_quest_rewards, resolve_payout,
+    split_reward
+)
 
 logger = logging.getLogger(__name__)
 
@@ -304,7 +309,6 @@ class ManageQuestsView(LocaleLayoutView):
     def __init__(self, quest):
         super().__init__(timeout=None)
         self.selected_quest = quest
-        self.xp_enabled = True
 
     async def setup(self, bot):
         try:
@@ -320,10 +324,6 @@ class ManageQuestsView(LocaleLayoutView):
             )
             if query:
                 self.selected_quest = query
-
-            self.xp_enabled = await get_xp_config(
-                bot, self.selected_quest[QuestFields.GUILD_ID]
-            )
 
             self.build_view()
         except Exception as e:
@@ -545,7 +545,6 @@ class ManageQuestsView(LocaleLayoutView):
 
             self.selected_quest = refreshed_quest
             quest = self.selected_quest
-            xp_enabled = await get_xp_config(interaction.client, guild_id)
 
             quest_id = quest[QuestFields.QUEST_ID]
             message_id = quest[QuestFields.MESSAGE_ID]
@@ -553,7 +552,6 @@ class ManageQuestsView(LocaleLayoutView):
             description = quest[QuestFields.DESCRIPTION]
             gm = quest[QuestFields.GM]
             party = quest[QuestFields.PARTY]
-            rewards = quest[QuestFields.REWARDS]
 
             if not party:
                 raise UserFeedbackError(
@@ -654,10 +652,6 @@ class ManageQuestsView(LocaleLayoutView):
                         message_id='gm-error-empty-roster'
                     )
 
-                tx_party_xp = tx_rewards.get(QuestFields.PARTY, {}).get(QuestFields.XP, 0)
-                tx_xp_per_member = tx_party_xp // len(tx_party) if tx_party else 0
-                tx_party_items = tx_rewards.get(QuestFields.PARTY, {}).get(CommonFields.ITEMS, {})
-
                 tx_currency_config = await get_cached_data(
                     bot=bot,
                     mongo_database=bot.gdb,
@@ -665,8 +659,9 @@ class ManageQuestsView(LocaleLayoutView):
                     query={CommonFields.ID: guild_id},
                     session=session
                 )
+                tx_progression_config = await get_progression_config(bot, guild_id, session=session)
 
-                tx_member_rewards = []
+                tx_paid_members = []
                 for entry in tx_party:
                     for player_id, character_info in entry.items():
                         if str(player_id) not in discord_members:
@@ -677,34 +672,35 @@ class ManageQuestsView(LocaleLayoutView):
                             continue
 
                         character_id = next(iter(character_info))
-                        character = character_info[character_id]
+                        tx_paid_members.append((int(player_id), character_id, character_info[character_id]))
 
-                        total_xp = tx_xp_per_member if xp_enabled else 0
-                        combined_items = tx_party_items.copy()
+                tx_plan = plan_quest_rewards(
+                    tx_rewards, [character_id for _, character_id, _ in tx_paid_members], tx_currency_config
+                )
 
-                        if character_id in tx_rewards:
-                            individual_rewards = tx_rewards[character_id]
-                            if xp_enabled:
-                                total_xp += individual_rewards.get(QuestFields.XP, 0)
-                            for item, quantity in (individual_rewards.get(CommonFields.ITEMS) or {}).items():
-                                combined_items[item] = combined_items.get(item, 0) + quantity
-
-                        tx_member_rewards.append({
-                            'player_id': int(player_id),
-                            'character_id': character_id,
-                            'character': character,
-                            'xp': total_xp,
-                            'items': combined_items
-                        })
-
-                for reward_data in tx_member_rewards:
-                    await batch_update_character(
-                        bot, reward_data['player_id'], reward_data['character_id'],
-                        items=reward_data['items'] or None,
-                        xp=reward_data['xp'] if reward_data['xp'] > 0 else None,
-                        currency_config=tx_currency_config,
-                        session=session
-                    )
+                tx_member_rewards = []
+                for player_id, character_id, character in tx_paid_members:
+                    payload = tx_plan.member_payloads[character_id]
+                    award_result = None
+                    if not payload.is_empty:
+                        award_result = await batch_update_character(
+                            bot, player_id, character_id,
+                            items=payload.items or None,
+                            currency=payload.currency or None,
+                            tracks=payload.tracks or None,
+                            currency_config=tx_currency_config,
+                            progression_config=tx_progression_config,
+                            guild_id=guild_id,
+                            source=AwardSource.QUEST,
+                            session=session
+                        )
+                    tx_member_rewards.append({
+                        'player_id': player_id,
+                        'character_id': character_id,
+                        'character': character,
+                        'payload': payload,
+                        'result': award_result
+                    })
 
                 tx_gm_rewards_query = await get_cached_data(
                     bot=bot,
@@ -715,12 +711,20 @@ class ManageQuestsView(LocaleLayoutView):
                 )
                 tx_gm_character_id = None
                 tx_gm_character_name = None
-                tx_gm_experience = None
-                tx_gm_items = None
+                tx_gm_payload = RewardPayload()
+                tx_gm_result = None
                 tx_gm_has_any_character = False
                 if tx_gm_rewards_query:
-                    tx_gm_experience = tx_gm_rewards_query.get(CharacterFields.EXPERIENCE)
-                    tx_gm_items = tx_gm_rewards_query.get(CommonFields.ITEMS)
+                    tx_gm_saved = payload_from_document(tx_gm_rewards_query)
+                    tx_gm_items, tx_gm_currency, tx_gm_dropped = resolve_payout(
+                        tx_gm_saved.items, tx_gm_saved.currency, tx_currency_config
+                    )
+                    for name in tx_gm_dropped:
+                        if name not in tx_plan.dropped_currency:
+                            tx_plan.dropped_currency.append(name)
+                    tx_gm_payload = RewardPayload(
+                        tracks=tx_gm_saved.tracks, currency=tx_gm_currency, items=tx_gm_items
+                    )
                     tx_gm_character_query = await get_cached_data(
                         bot=bot,
                         mongo_database=bot.mdb,
@@ -738,12 +742,16 @@ class ManageQuestsView(LocaleLayoutView):
                             CharacterFields.CHARACTERS
                         ][tx_gm_character_id][CharacterFields.NAME]
 
-                if tx_gm_character_id and (tx_gm_experience or tx_gm_items):
-                    await batch_update_character(
+                if tx_gm_character_id and not tx_gm_payload.is_empty:
+                    tx_gm_result = await batch_update_character(
                         bot, interaction.user.id, tx_gm_character_id,
-                        items=tx_gm_items or None,
-                        xp=tx_gm_experience if tx_gm_experience and xp_enabled else None,
+                        items=tx_gm_payload.items or None,
+                        currency=tx_gm_payload.currency or None,
+                        tracks=tx_gm_payload.tracks or None,
                         currency_config=tx_currency_config,
+                        progression_config=tx_progression_config,
+                        guild_id=guild_id,
+                        source=AwardSource.QUEST,
                         session=session
                     )
 
@@ -761,9 +769,12 @@ class ManageQuestsView(LocaleLayoutView):
                     'gm_rewards_query': tx_gm_rewards_query,
                     'gm_character_id': tx_gm_character_id,
                     'gm_character_name': tx_gm_character_name,
-                    'gm_experience': tx_gm_experience,
-                    'gm_items': tx_gm_items,
+                    'gm_payload': tx_gm_payload,
+                    'gm_result': tx_gm_result,
                     'gm_has_any_character': tx_gm_has_any_character,
+                    'plan': tx_plan,
+                    'currency_config': tx_currency_config,
+                    'progression_config': tx_progression_config,
                 }
 
             tx_result = await run_in_transaction(bot, _do_quest_completion)
@@ -771,22 +782,30 @@ class ManageQuestsView(LocaleLayoutView):
             gm_rewards_query = tx_result['gm_rewards_query']
             gm_character_id = tx_result['gm_character_id']
             gm_character_name = tx_result['gm_character_name']
-            gm_experience = tx_result['gm_experience']
-            gm_items = tx_result['gm_items']
+            gm_payload = tx_result['gm_payload']
+            gm_result = tx_result['gm_result']
             gm_has_any_character = tx_result['gm_has_any_character']
+            plan = tx_result['plan']
+            currency_config = tx_result['currency_config']
+            progression_config = tx_result['progression_config']
 
-            reward_summary = []
-            for reward_data in member_rewards:
-                member_reward_lines = []
-                if xp_enabled and reward_data['xp'] > 0:
-                    member_reward_lines.append(f'Experience: {reward_data["xp"]}')
-                for item_name, quantity in reward_data['items'].items():
-                    member_reward_lines.append(f'{item_name}: {quantity}')
-                if member_reward_lines:
-                    reward_summary.append(
-                        f'<@!{reward_data["player_id"]}> as {reward_data["character"][CommonFields.NAME]}:'
+            def member_lines(reward_data, line_locale, for_gm=False):
+                return [
+                    escape_markdown(line) for line in format_payout_lines(
+                        line_locale, reward_data['payload'], reward_data['result'], progression_config,
+                        currency_config, include_hidden=for_gm, include_skipped=for_gm
                     )
-                    reward_summary.extend(member_reward_lines)
+                ]
+
+            def build_reward_summary_lines(line_locale, for_gm=False):
+                summary_lines = []
+                for reward_data in member_rewards:
+                    lines = member_lines(reward_data, line_locale, for_gm)
+                    if lines:
+                        character_name = escape_markdown(reward_data['character'][CommonFields.NAME])
+                        summary_lines.append(f'<@!{reward_data["player_id"]}> as {character_name}:')
+                        summary_lines.extend(f'- {line}' for line in lines)
+                return summary_lines
 
             admin_list_key = build_cache_key(bot.gdb.name, f'guild_quests:{guild_id}', 'quests')
             gm_list_key = build_cache_key(bot.gdb.name, f'gm_quests:{guild_id}:{gm}', 'quests')
@@ -796,12 +815,10 @@ class ManageQuestsView(LocaleLayoutView):
                 logger.error(f"Redis delete failed (post-commit quest cache): {e}")
 
             for reward_data in member_rewards:
-                reward_strings = self.build_reward_summary(
-                    reward_data['xp'], reward_data['items'], xp_enabled
-                )
                 member_locale = await resolve_locale(
                     bot=bot, user_id=reward_data['player_id'], guild_id=guild_id
                 )
+                reward_strings = [f'- {line}' for line in member_lines(reward_data, member_locale)]
                 dm_embed = discord.Embed(
                     title=truncate_text(
                         t(member_locale, 'gm-embed-title-quest-complete', questTitle=title), 256
@@ -809,9 +826,9 @@ class ManageQuestsView(LocaleLayoutView):
                     type='rich'
                 )
                 if reward_strings:
-                    dm_embed.add_field(
-                        name=t(member_locale, 'gm-embed-field-rewards'),
-                        value=truncate_text('\n'.join(reward_strings), 1024)
+                    add_list_fields(
+                        dm_embed, t(member_locale, 'gm-embed-field-rewards'), reward_strings,
+                        empty_text=t(member_locale, 'common-label-none')
                     )
                 member = discord_members.get(str(reward_data['player_id']))
                 if member is None:
@@ -822,19 +839,7 @@ class ManageQuestsView(LocaleLayoutView):
                     logger.warning(f'Could not DM {reward_data["player_id"]} about quest completion rewards: {e}')
 
             guild_locale = await resolve_locale(bot=bot, guild_id=guild_id)
-
-            quest_embed = discord.Embed(
-                title=truncate_text(
-                    t(guild_locale, 'gm-embed-title-quest-completed', questTitle=title), 256
-                ),
-                description=truncate_text(
-                    f'{t(guild_locale, "common-embed-label-gm")} <@!{gm}>\n\n'
-                    f'{description}\n\n'
-                    f'------',
-                    4096
-                ),
-                type='rich'
-            )
+            gm_locale = await resolve_locale(bot=bot, user_id=interaction.user.id, guild_id=guild_id)
 
             formatted_party = []
             for player in party:
@@ -843,34 +848,63 @@ class ManageQuestsView(LocaleLayoutView):
                         character = player[str(member_id)][str(character_id)]
                         formatted_party.append(f'- <@!{member_id}> as {character[CommonFields.NAME]}')
 
-            quest_embed.add_field(
-                name=t(guild_locale, 'gm-embed-field-party'),
-                value=truncate_text('\n'.join(formatted_party), 1024)
-            )
-            quest_embed.set_footer(text=t(guild_locale, 'common-embed-footer-quest-id', questId=quest_id))
-
-            if summary:
-                quest_embed.add_field(
-                    name=t(guild_locale, 'gm-embed-field-summary'),
-                    value=truncate_text(summary, 1024),
-                    inline=False
+            def build_quest_embed(embed_locale, for_gm=False):
+                embed = discord.Embed(
+                    title=truncate_text(
+                        t(embed_locale, 'gm-embed-title-quest-completed', questTitle=title), 256
+                    ),
+                    description=truncate_text(
+                        f'{t(embed_locale, "common-embed-label-gm")} <@!{gm}>\n\n'
+                        f'{description}\n\n'
+                        f'------',
+                        4096
+                    ),
+                    type='rich'
                 )
-            if reward_summary:
-                quest_embed.add_field(
-                    name=t(guild_locale, 'gm-embed-field-rewards'),
-                    value=truncate_text('\n'.join(reward_summary), 1024),
-                    inline=True
+                embed.add_field(
+                    name=t(embed_locale, 'gm-embed-field-party'),
+                    value=truncate_text('\n'.join(formatted_party), 1024)
                 )
+                embed.set_footer(text=t(embed_locale, 'common-embed-footer-quest-id', questId=quest_id))
+                if summary:
+                    embed.add_field(
+                        name=t(embed_locale, 'gm-embed-field-summary'),
+                        value=truncate_text(summary, 1024),
+                        inline=False
+                    )
+                summary_lines = build_reward_summary_lines(embed_locale, for_gm)
+                if summary_lines:
+                    add_list_fields(
+                        embed, t(embed_locale, 'gm-embed-field-rewards'), summary_lines,
+                        empty_text=t(embed_locale, 'common-label-none'), inline=True
+                    )
+                if for_gm:
+                    undistributed = [
+                        escape_markdown(line) for line in describe_reward(
+                            embed_locale, plan.leftover, progression_config, currency_config
+                        )
+                    ]
+                    undistributed.extend(
+                        t(embed_locale, 'progression-rewards-dropped-currency', name=escape_markdown(name))
+                        for name in plan.dropped_currency
+                    )
+                    if undistributed:
+                        add_list_fields(
+                            embed, t(embed_locale, 'progression-rewards-field-undistributed'),
+                            [f'- {line}' for line in undistributed],
+                            empty_text=t(embed_locale, 'common-label-none')
+                        )
+                return embed
 
             if archive_channel:
-                await archive_channel.send(embed=quest_embed)
+                await archive_channel.send(embed=build_quest_embed(guild_locale))
 
             quest_channel = get_quest_post_channel(bot, quest)
             if quest_channel:
                 quest_message = quest_channel.get_partial_message(message_id)
                 await attempt_delete(quest_message)
 
-            await interaction.user.send(embed=quest_embed)
+            await interaction.user.send(embed=build_quest_embed(gm_locale, for_gm=True))
 
             if failed_members:
                 gm_locale = await resolve_locale(bot=bot, user_id=interaction.user.id, guild_id=guild_id)
@@ -898,18 +932,18 @@ class ManageQuestsView(LocaleLayoutView):
                     color=discord.Color.gold(),
                     type='rich'
                 )
-                if gm_experience and xp_enabled:
-                    gm_rewards_embed.add_field(
-                        name=t(gm_locale, 'gm-embed-field-experience'), value=gm_experience
-                    )
-                if gm_items:
-                    item_strings = []
-                    for item_name, quantity in gm_items.items():
-                        item_strings.append(f'{escape_markdown(titlecase(item_name))}: {quantity}')
-                    add_list_fields(
-                        gm_rewards_embed, t(gm_locale, 'gm-embed-field-items'), item_strings,
-                        empty_text=t(gm_locale, 'common-label-none'), inline=True
-                    )
+                if gm_character_id:
+                    gm_lines = [
+                        escape_markdown(line) for line in format_payout_lines(
+                            gm_locale, gm_payload, gm_result, progression_config, currency_config,
+                            include_hidden=True, include_skipped=True
+                        )
+                    ]
+                    if gm_lines:
+                        add_list_fields(
+                            gm_rewards_embed, t(gm_locale, 'gm-embed-field-rewards'),
+                            [f'- {line}' for line in gm_lines], empty_text=t(gm_locale, 'common-label-none')
+                        )
 
                 try:
                     await interaction.user.send(embed=gm_rewards_embed)
@@ -922,113 +956,140 @@ class ManageQuestsView(LocaleLayoutView):
         except Exception as e:
             await log_exception(e, interaction)
 
-    @staticmethod
-    def build_reward_summary(xp, items, xp_enabled=True) -> list[str]:
-        reward_strings = []
-        if xp_enabled and xp and xp > 0:
-            reward_strings.append(f'- Experience Points: {xp}')
-        if items:
-            for item, quantity in items.items():
-                reward_strings.append(f'- {item}: {quantity}')
-        return reward_strings
-
 
 class RewardsMenuView(LocaleLayoutView):
+    BUCKET_BONUS = 'bonus'
+    SECTION_TEXT_LIMIT = 1000
+
     def __init__(self, calling_view):
         super().__init__(timeout=None)
         self.calling_view = calling_view
         self.quest = calling_view.selected_quest
         self.selected_character = None
         self.selected_character_id = None
-
-        self.xp_enabled = getattr(calling_view, 'xp_enabled', True)
-
-        self.party_rewards_button = buttons.PartyRewardsButton(self)
-        self.current_party_rewards = self._extract_party_rewards(self.quest)
-        self.current_party_rewards_info = TextDisplay(
-            '**Party Rewards**\n'
-            'None'
-        )
-
-        self.individual_rewards_button = buttons.IndividualRewardsButton(self)
-        self.current_individual_rewards = {QuestFields.XP: None, CommonFields.ITEMS: {}}
-        self.current_individual_rewards_info = TextDisplay(
-            '**Individual Rewards**'
-        )
-
-        self.party_member_select = selects.PartyMemberSelect(calling_view=self,
-                                                             disabled_components=[self.individual_rewards_button])
+        self.progression_config = {}
+        self.currency_config = None
 
         self.build_view()
 
+    async def setup(self, bot, guild):
+        try:
+            self.progression_config = await get_progression_config(bot, guild.id)
+            self.currency_config = await get_cached_data(
+                bot=bot,
+                mongo_database=bot.gdb,
+                collection_name=DatabaseCollections.CURRENCY,
+                query={CommonFields.ID: guild.id}
+            )
+            if self.selected_character_id:
+                self.selected_character = next(
+                    (character for _, character_id, character in self._iter_party_members(
+                        self.quest.get(QuestFields.PARTY)
+                    ) if character_id == self.selected_character_id),
+                    None
+                )
+                if self.selected_character is None:
+                    self.selected_character_id = None
+            self.build_view()
+        except Exception as e:
+            await log_exception(e)
+
+    def bucket_key(self, bucket):
+        return self.selected_character_id if bucket == self.BUCKET_BONUS else bucket
+
+    def bucket_payload(self, bucket) -> RewardPayload:
+        key = self.bucket_key(bucket)
+        rewards = self.quest.get(QuestFields.REWARDS) or {}
+        return payload_from_document(rewards.get(key) if key else None)
+
+    def party_size(self) -> int:
+        return sum(1 for _ in self._iter_party_members(self.quest.get(QuestFields.PARTY)))
+
+    def _describe(self, locale, payload) -> list:
+        lines = describe_reward(locale, payload, self.progression_config, self.currency_config,
+                                source=AwardSource.QUEST)
+        return [escape_markdown(line) for line in lines]
+
+    def _section_text(self, locale, heading, lines, footnotes=()) -> str:
+        body = list(lines) if lines else [t(locale, 'common-label-none')]
+        footer = [f'-# {note}' for note in footnotes]
+        budget = self.SECTION_TEXT_LIMIT - len(heading) - sum(len(note) + 1 for note in footer)
+        shown = []
+        used = 0
+        for index, line in enumerate(body):
+            if used + len(line) + 1 > budget:
+                shown.append(t(locale, 'progression-rewards-more-lines', count=len(body) - index))
+                break
+            shown.append(line)
+            used += len(line) + 1
+        return '\n'.join([heading, *shown, *footer])
+
+    def _split_footnotes(self, locale, payload) -> list:
+        members = self.party_size()
+        if payload.is_empty or members < 1:
+            return []
+        share, leftover = split_reward(payload, self.currency_config, members)
+        notes = []
+        share_lines = self._describe(locale, share)
+        notes.append(t(
+            locale, 'progression-rewards-split-share',
+            rewards=truncate_text(' · '.join(share_lines), 250) if share_lines else t(locale, 'common-label-none')
+        ))
+        leftover_lines = self._describe(locale, leftover)
+        if leftover_lines:
+            notes.append(t(locale, 'progression-rewards-split-leftover',
+                           rewards=truncate_text(' · '.join(leftover_lines), 250)))
+        return notes
+
     def build_view(self):
+        self.clear_items()
+        locale = getattr(self, 'locale', DEFAULT_LOCALE)
         container = Container()
 
-        locale = getattr(self, 'locale', DEFAULT_LOCALE)
-        header_section = Section(
-            accessory=buttons.BackToManageQuestButton(self.quest, locale=locale)
-        )
-        header_section.add_item(TextDisplay(f'**Quest Rewards - {self.quest[QuestFields.TITLE]}**'))
+        header_section = Section(accessory=buttons.BackToManageQuestButton(self.quest, locale=locale))
+        header_section.add_item(TextDisplay(t(
+            locale, 'progression-rewards-title',
+            questTitle=escape_markdown(truncate_text(self.quest.get(QuestFields.TITLE, ''), 200))
+        )))
         container.add_item(header_section)
         container.add_item(Separator())
 
-        party_rewards_section = Section(accessory=self.party_rewards_button)
-        party_rewards_section.add_item(self.current_party_rewards_info)
-        container.add_item(party_rewards_section)
+        each_section = Section(accessory=buttons.QuestRewardEditButton(self, RewardFields.PARTY))
+        each_section.add_item(TextDisplay(self._section_text(
+            locale, t(locale, 'progression-rewards-heading-each'),
+            self._describe(locale, self.bucket_payload(RewardFields.PARTY))
+        )))
+        container.add_item(each_section)
+
+        split_payload = self.bucket_payload(RewardFields.PARTY_SPLIT)
+        split_section = Section(accessory=buttons.QuestRewardEditButton(self, RewardFields.PARTY_SPLIT))
+        split_section.add_item(TextDisplay(self._section_text(
+            locale, t(locale, 'progression-rewards-heading-split', count=self.party_size()),
+            self._describe(locale, split_payload), self._split_footnotes(locale, split_payload)
+        )))
+        container.add_item(split_section)
         container.add_item(Separator())
 
-        party_member_select_row = ActionRow(self.party_member_select)
-        container.add_item(party_member_select_row)
+        options = self._build_party_member_options(self.quest)
+        if options:
+            container.add_item(ActionRow(selects.QuestRewardCharacterSelect(self, options)))
 
-        individual_rewards_section = Section(accessory=self.individual_rewards_button)
-        individual_rewards_section.add_item(self.current_individual_rewards_info)
-        container.add_item(individual_rewards_section)
-        container.add_item(Separator())
+        bonus_button = buttons.QuestRewardEditButton(self, self.BUCKET_BONUS)
+        bonus_button.disabled = self.selected_character_id is None
+        bonus_section = Section(accessory=bonus_button)
+        if self.selected_character_id is None:
+            hint_id = 'progression-rewards-bonus-hint' if options else 'progression-rewards-bonus-no-party'
+            bonus_text = f'{t(locale, "progression-rewards-heading-bonus")}\n{t(locale, hint_id)}'
+        else:
+            name = escape_markdown(truncate_text(self.selected_character.get(CommonFields.NAME, ''), 100))
+            bonus_text = self._section_text(
+                locale, t(locale, 'progression-rewards-heading-bonus-for', characterName=name),
+                self._describe(locale, self.bucket_payload(self.BUCKET_BONUS))
+            )
+        bonus_section.add_item(TextDisplay(bonus_text))
+        container.add_item(bonus_section)
 
         self.add_item(container)
-
-    async def setup(self):
-        try:
-            self.party_member_select.options.clear()
-
-            options = self._build_party_member_options(self.quest)
-            if options:
-                self.party_member_select.placeholder = t(
-                    getattr(self, 'locale', DEFAULT_LOCALE), 'gm-select-placeholder-party-member'
-                )[:DiscordLimits.SELECT_PLACEHOLDER]
-                self.party_member_select.disabled = False
-                self.party_member_select.options = options
-            else:
-                self.party_member_select.placeholder = 'No party members'
-                self.party_member_select.disabled = True
-                self.party_member_select.options = [
-                    discord.SelectOption(label='None', value='None')
-                ]
-
-            party_rewards = self._extract_party_rewards(self.quest)
-            self.current_party_rewards = party_rewards
-            xp_enabled = getattr(self.calling_view, 'xp_enabled', True)
-            self.current_party_rewards_info.content = (
-                '**Party Rewards**\n'
-                f'{self._format_rewards_field(party_rewards, xp_enabled)}'
-            )
-
-            if self.selected_character and self.selected_character_id:
-                individual_rewards = self._extract_individual_rewards(self.quest, self.selected_character_id)
-                self.current_individual_rewards = individual_rewards
-
-                char_name = self.selected_character.get(CommonFields.NAME, 'Selected Character')
-                self.current_individual_rewards_info.content = (
-                    f'**Additional rewards for {char_name}**\n'
-                    f'{self._format_rewards_field(individual_rewards, xp_enabled)}'
-                )
-            else:
-                self.current_individual_rewards = {QuestFields.XP: None, CommonFields.ITEMS: {}}
-                self.current_individual_rewards_info.content = (
-                    '**Individual Rewards**'
-                )
-        except Exception as e:
-            await log_exception(e)
 
     def _build_party_member_options(self, quest: Dict[str, Any]) -> list[discord.SelectOption]:
         options: list[discord.SelectOption] = []
@@ -1038,10 +1099,11 @@ class RewardsMenuView(LocaleLayoutView):
             name = character.get(CommonFields.NAME, f'Character {character_id}')
             options.append(discord.SelectOption(
                 label=name[:DiscordLimits.STRING_SELECT_OPTION_LABEL],
-                value=str(character_id)[:DiscordLimits.STRING_SELECT_OPTION_VALUE]
+                value=str(character_id)[:DiscordLimits.STRING_SELECT_OPTION_VALUE],
+                default=str(character_id) == self.selected_character_id
             ))
 
-        return options
+        return options[:DiscordLimits.SELECT_OPTIONS]
 
     @staticmethod
     def _iter_party_members(party: Any) -> Iterator[Tuple[str, str, Dict[str, Any]]]:
@@ -1054,46 +1116,6 @@ class RewardsMenuView(LocaleLayoutView):
                 for character_id, character in chars.items():
                     if isinstance(character, dict):
                         yield str(member_id), str(character_id), character
-
-    @staticmethod
-    def _extract_party_rewards(quest: Dict[str, Any]) -> Dict[str, Any]:
-        rewards = (quest.get(QuestFields.REWARDS) or {}).get(QuestFields.PARTY) or {}
-        xp = rewards.get(QuestFields.XP)
-        items = rewards.get(CommonFields.ITEMS) or {}
-
-        xp_val = int(xp) if isinstance(xp, (int, float, str)) and str(xp).isdigit() else (
-            xp if isinstance(xp, int) else None)
-        items_val = dict(items) if isinstance(items, dict) else {}
-
-        return {QuestFields.XP: xp_val, CommonFields.ITEMS: items_val}
-
-    @staticmethod
-    def _extract_individual_rewards(quest: Dict[str, Any], character_id: str) -> Dict[str, Any]:
-        rewards = (quest.get(QuestFields.REWARDS) or {}).get(character_id) or {}
-        xp = rewards.get(QuestFields.XP)
-        items = rewards.get(CommonFields.ITEMS) or {}
-
-        xp_val = int(xp) if isinstance(xp, (int, float, str)) and str(xp).isdigit() else (
-            xp if isinstance(xp, int) else None)
-        items_val = dict(items) if isinstance(items, dict) else {}
-
-        return {QuestFields.XP: xp_val, CommonFields.ITEMS: items_val}
-
-    @staticmethod
-    def _format_rewards_field(rewards: Dict[str, Any], xp_enabled=True) -> str:
-        lines: list[str] = []
-
-        xp = rewards.get(QuestFields.XP)
-        if xp_enabled and isinstance(xp, int) and xp > 0:
-            lines.append(f'Experience: {xp}')
-
-        items = rewards.get(CommonFields.ITEMS) or {}
-        if isinstance(items, dict) and items:
-            for item_name, qty in items.items():
-                pretty = str(item_name).capitalize()
-                lines.append(f'{pretty}: {qty}')
-
-        return '\n'.join(lines) if lines else 'None'
 
 
 class EditQuestView(LocaleLayoutView):
@@ -1851,23 +1873,30 @@ class QuestPostView(LocaleLayoutView):
 
 
 class ViewCharacterView(LocaleLayoutView):
-    def __init__(self, member_id, character_data, currency_config, xp_enabled=True):
+    def __init__(self, member_id, character_data, currency_config, progression_config=None, guild_id=None,
+                 locale=DEFAULT_LOCALE):
         super().__init__(timeout=None)
+        self.locale = locale
 
         container = Container()
 
         name = character_data.get(CommonFields.NAME, 'Unknown')
-        xp = character_data[CharacterFields.ATTRIBUTES].get(CharacterFields.EXPERIENCE, None)
-
-        locale = getattr(self, 'locale', DEFAULT_LOCALE)
         container.add_item(TextDisplay(content=t(
             locale, 'gm-title-character-sheet',
             characterName=name, memberId=str(member_id)
         )))
         container.add_item(Separator())
 
-        if xp_enabled and xp is not None:
-            container.add_item(TextDisplay(f'{t(locale, "gm-label-experience-points")}\n{xp}'))
+        progression_lines = format_track_lines(
+            locale, progression_config, resolve_values(progression_config, character_data, guild_id),
+            include_hidden=True
+        )
+        if progression_lines:
+            container.add_item(TextDisplay(truncate_text(
+                t(locale, 'progression-sheet-heading') + '\n'
+                + '\n'.join(escape_markdown(line) for line in progression_lines),
+                1500
+            )))
             container.add_item(Separator())
 
         inventory_display = format_inventory_by_container(character_data, currency_config, locale=locale)

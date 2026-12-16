@@ -7,7 +7,6 @@ from discord.ui import Button
 
 from ReQuest.ui.common.modals import ConfirmModal
 from ReQuest.ui.gm import modals
-from ReQuest.ui.common.enums import RewardType
 from ReQuest.utilities.constants import (QuestFields, QuestStatus, ConfigFields, CommonFields, DatabaseCollections,
                                          DiscordLimits)
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
@@ -557,146 +556,20 @@ class CancelQuestButton(Button):
             await log_exception(e, interaction)
 
 
-class PartyRewardsButton(Button):
-    def __init__(self, calling_view):
+class QuestRewardEditButton(Button):
+    def __init__(self, calling_view, bucket):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
         super().__init__(
-            label=t(locale, 'gm-btn-manage-party-rewards')[:DiscordLimits.BUTTON_LABEL],
+            label=t(locale, 'common-btn-edit')[:DiscordLimits.BUTTON_LABEL],
             style=ButtonStyle.secondary,
-            custom_id='party_rewards_button'
+            custom_id=f'quest_reward_edit_{bucket}'
         )
         self.calling_view = calling_view
+        self.bucket = bucket
 
     async def callback(self, interaction: discord.Interaction):
         try:
-            rewards_modal = modals.RewardsModal(self, self.calling_view, RewardType.PARTY)
-            await interaction.response.send_modal(rewards_modal)
-        except Exception as e:
-            await log_exception(e, interaction)
-
-    async def modal_callback(self, interaction: discord.Interaction, xp, items):
-        try:
-            await interaction.response.defer()
-            bot = interaction.client
-            view = self.calling_view
-            quest = view.quest
-
-            rewards = quest.setdefault(QuestFields.REWARDS, {})
-            party_rewards = rewards.setdefault(QuestFields.PARTY, {})
-
-            xp_val = None
-            if xp is not None:
-                try:
-                    xp_int = int(xp)
-                    xp_val = xp_int if xp_int >= 0 else None
-                except (ValueError, TypeError):
-                    xp_val = None
-
-            if items and isinstance(items, dict):
-                invalid = [n for n, q in items.items() if not isinstance(q, (int, float)) or q <= 0]
-                if invalid:
-                    raise ValueError(f"Invalid item quantities: {', '.join(map(str, invalid))}")
-                items_val = items
-            else:
-                items_val = {}
-            updates = {
-                f'{QuestFields.REWARDS}.{QuestFields.PARTY}.{QuestFields.XP}': xp_val,
-                f'{QuestFields.REWARDS}.{QuestFields.PARTY}.{CommonFields.ITEMS}': items_val
-            }
-
-            result = await update_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.QUESTS,
-                query={
-                    QuestFields.GUILD_ID: quest[QuestFields.GUILD_ID],
-                    QuestFields.QUEST_ID: quest[QuestFields.QUEST_ID]
-                },
-                update_data={'$set': updates},
-                cache_id=f'{quest[QuestFields.GUILD_ID]}:{quest[QuestFields.QUEST_ID]}',
-                upsert=False
-            )
-            if result.matched_count == 0:
-                raise UserFeedbackError(message_id='gm-error-quest-not-found')
-
-            party_rewards[QuestFields.XP] = xp_val
-            party_rewards[CommonFields.ITEMS] = items_val
-
-            await setup_view(view, interaction)
-            await interaction.edit_original_response(view=view)
-        except Exception as e:
-            await log_exception(e, interaction)
-
-
-class IndividualRewardsButton(Button):
-    def __init__(self, calling_view):
-        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
-        super().__init__(
-            label=t(locale, 'gm-btn-manage-individual-rewards')[:DiscordLimits.BUTTON_LABEL],
-            style=ButtonStyle.secondary,
-            custom_id='individual_rewards_button',
-            disabled=True
-        )
-        self.calling_view = calling_view
-
-    async def callback(self, interaction: discord.Interaction):
-        try:
-            rewards_modal = modals.RewardsModal(self, self.calling_view, RewardType.INDIVIDUAL)
-            await interaction.response.send_modal(rewards_modal)
-        except Exception as e:
-            await log_exception(e, interaction)
-
-    async def modal_callback(self, interaction: discord.Interaction, xp, items):
-        try:
-            await interaction.response.defer()
-            bot = interaction.client
-            view = self.calling_view
-            quest = view.quest
-            character_id = view.selected_character_id
-
-            rewards = quest.setdefault(QuestFields.REWARDS, {})
-            char_rewards = rewards.setdefault(character_id, {})
-
-            xp_val = None
-            if xp is not None:
-                try:
-                    xp_int = int(xp)
-                    xp_val = xp_int if xp_int >= 0 else None
-                except (ValueError, TypeError):
-                    xp_val = None
-
-            if items and isinstance(items, dict):
-                invalid = [n for n, q in items.items() if not isinstance(q, (int, float)) or q <= 0]
-                if invalid:
-                    raise ValueError(f"Invalid item quantities: {', '.join(invalid)}")
-                items_val = items
-            else:
-                items_val = {}
-            updates = {
-                f'{QuestFields.REWARDS}.{character_id}.{QuestFields.XP}': xp_val,
-                f'{QuestFields.REWARDS}.{character_id}.{CommonFields.ITEMS}': items_val
-            }
-
-            result = await update_cached_data(
-                bot=bot,
-                mongo_database=bot.gdb,
-                collection_name=DatabaseCollections.QUESTS,
-                query={
-                    QuestFields.GUILD_ID: quest[QuestFields.GUILD_ID],
-                    QuestFields.QUEST_ID: quest[QuestFields.QUEST_ID]
-                },
-                update_data={'$set': updates},
-                cache_id=f'{quest[QuestFields.GUILD_ID]}:{quest[QuestFields.QUEST_ID]}',
-                upsert=False
-            )
-            if result.matched_count == 0:
-                raise UserFeedbackError(message_id='gm-error-quest-not-found')
-
-            char_rewards[QuestFields.XP] = xp_val
-            char_rewards[CommonFields.ITEMS] = items_val
-
-            await setup_view(view, interaction)
-            await interaction.edit_original_response(view=view)
+            await interaction.response.send_modal(modals.QuestRewardsModal(self.calling_view, self.bucket))
         except Exception as e:
             await log_exception(e, interaction)
 

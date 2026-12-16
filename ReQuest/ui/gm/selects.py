@@ -50,35 +50,22 @@ class QuestBoardSelect(Select):
             await log_exception(e, interaction)
 
 
-class PartyMemberSelect(Select):
-    def __init__(self, calling_view, disabled_components=None):
+class QuestRewardCharacterSelect(Select):
+    def __init__(self, calling_view, options):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
         super().__init__(
             placeholder=t(locale, 'gm-select-placeholder-party-member')[:DiscordLimits.SELECT_PLACEHOLDER],
-            options=[],
-            custom_id='party_member_select',
-            disabled=True
+            options=options,
+            custom_id='quest_reward_character_select'
         )
         self.calling_view = calling_view
-        self.disabled_components = disabled_components
 
     async def callback(self, interaction: discord.Interaction):
         try:
             await interaction.response.defer()
-            character_id = self.values[0]
             view = self.calling_view
-            quest = view.quest
-            for player in quest[QuestFields.PARTY]:
-                for member_id in player:
-                    for character_id_key in player[str(member_id)]:
-                        if character_id_key == character_id:
-                            character = player[str(member_id)][character_id]
-                            view.selected_character = character
-                            view.selected_character_id = character_id
+            view.selected_character_id = self.values[0]
             await setup_view(view, interaction)
-            if self.disabled_components:
-                for component in self.disabled_components:
-                    component.disabled = False
             await interaction.edit_original_response(view=view)
         except Exception as e:
             await log_exception(e, interaction)

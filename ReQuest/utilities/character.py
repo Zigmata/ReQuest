@@ -8,12 +8,12 @@ from ReQuest.utilities.currency import (
 )
 from ReQuest.utilities.db_cache import get_cached_data, update_cached_data
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
+from ReQuest.utilities.progression import apply_track_changes
 
 __all__ = [
     'trade_currency',
     'trade_item',
     'update_character_inventory',
-    'update_character_experience',
     'batch_update_character',
     'apply_item_change_local',
     'apply_currency_change_local',
@@ -323,47 +323,13 @@ async def update_character_inventory(interaction, player_id: int, character_id: 
     return None
 
 
-async def update_character_experience(interaction, player_id: int, character_id: str,
-                                      amount: int, raise_on_error: bool = False, session=None):
-    bot = interaction.client
-    try:
-        player_data = await get_cached_data(
-            bot=bot,
-            mongo_database=bot.mdb,
-            collection_name=DatabaseCollections.CHARACTERS,
-            query={CommonFields.ID: player_id},
-            session=session
-        )
-        if not player_data:
-            raise UserFeedbackError('Player data not found.', message_id='error-player-not-found')
-
-        character_data = player_data[CharacterFields.CHARACTERS].get(character_id)
-        if not character_data:
-            raise UserFeedbackError('Character data not found.', message_id='error-character-not-found')
-
-        attributes = character_data.setdefault(CharacterFields.ATTRIBUTES, {})
-        current_xp = attributes.get(CharacterFields.EXPERIENCE) or 0
-        attributes[CharacterFields.EXPERIENCE] = current_xp + amount
-
-        await update_cached_data(
-            bot=bot,
-            mongo_database=bot.mdb,
-            collection_name=DatabaseCollections.CHARACTERS,
-            query={CommonFields.ID: player_id},
-            update_data={'$set': {f'{CharacterFields.CHARACTERS}.{character_id}': character_data}},
-            session=session
-        )
-    except Exception as e:
-        if raise_on_error:
-            raise
-        await log_exception(e, interaction)
-
-
 async def batch_update_character(bot, player_id: int, character_id: str, items: dict | None = None,
-                                 currency: dict | None = None, xp: int | None = None,
-                                 currency_config: dict | None = None, session=None):
+                                 currency: dict | None = None, tracks: dict | None = None,
+                                 currency_config: dict | None = None, progression_config: dict | None = None,
+                                 guild_id=None, source: str | None = None, admin_bypass: bool = False,
+                                 session=None):
     """
-    Applies multiple inventory, currency, and XP changes to a character in a single DB round-trip.
+    Applies multiple inventory, currency, and progression changes to a character in a single DB round-trip.
 
     Reads the character once, applies all changes in memory, writes once.
     This replaces the pattern of calling update_character_inventory in a loop.
@@ -373,9 +339,15 @@ async def batch_update_character(bot, player_id: int, character_id: str, items: 
     :param character_id: the character ID string
     :param items: dict of {item_name: quantity} to add (positive) or remove (negative)
     :param currency: dict of {currency_name: amount} to add (positive) or remove (negative)
-    :param xp: XP amount to add (can be negative)
+    :param tracks: dict of {track_key: amount or TrackChange} to apply to the character's progression
     :param currency_config: the guild's currency config (required if currency is provided)
+    :param progression_config: the guild's progression config (required if tracks is provided)
+    :param guild_id: the guild whose progression values are changed (required if tracks is provided)
+    :param source: the AwardSource the track changes come from (required if tracks is provided)
+    :param admin_bypass: whether the track changes ignore each track's awardVia setting
     :param session: optional MongoDB client session for transaction support
+
+    :return: the AwardResult for the track changes, or None when no tracks were given
     """
     player_data = await get_cached_data(
         bot=bot,
@@ -401,10 +373,13 @@ async def batch_update_character(bot, player_id: int, character_id: str, items: 
         for currency_name, amount in currency.items():
             character_data = apply_currency_change_local(character_data, currency_config, currency_name, amount)
 
-    if xp is not None and xp != 0:
-        attributes = character_data.setdefault(CharacterFields.ATTRIBUTES, {})
-        current_xp = attributes.get(CharacterFields.EXPERIENCE) or 0
-        attributes[CharacterFields.EXPERIENCE] = current_xp + xp
+    award_result = None
+    if tracks:
+        if guild_id is None or source is None:
+            raise ValueError('guild_id and source are required when track changes are provided')
+        award_result = apply_track_changes(
+            progression_config, character_data, guild_id, tracks, source, admin_bypass=admin_bypass
+        )
 
     await update_cached_data(
         bot=bot,
@@ -414,6 +389,7 @@ async def batch_update_character(bot, player_id: int, character_id: str, items: 
         update_data={'$set': {f'{CharacterFields.CHARACTERS}.{character_id}': character_data}},
         session=session
     )
+    return award_result
 
 
 def apply_item_change_local(character_data: dict, item_name: str, quantity: int) -> dict:
