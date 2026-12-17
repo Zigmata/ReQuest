@@ -37,7 +37,8 @@ from ReQuest.utilities.discord_utils import setup_view, strip_id, truncate_text
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
 from ReQuest.utilities.constants import AwardSource, ProgressDisplay, ProgressionFields, ProgressionLimits
 from ReQuest.utilities.rewards import (
-    format_currency_field, format_items_field, format_progression_field, parse_reward_input, payload_from_document
+    format_currency_field, format_items_field, format_progression_field, parse_reward_input, payload_from_document,
+    reward_placeholders
 )
 from ReQuest.utilities.progression import (
     awardable_tracks, find_track, get_tracks, is_derived, require_valid_config, track_default, track_max, track_min,
@@ -591,7 +592,8 @@ class SavedRewardsModal(RewardFieldsModal):
         self.build_reward_fields(
             locale, values,
             show_progression=bool(awardable_tracks(config, self.SOURCE)),
-            show_currency=bool((currency_config or {}).get(CurrencyFields.CURRENCIES))
+            show_currency=bool((currency_config or {}).get(CurrencyFields.CURRENCIES)),
+            placeholders=reward_placeholders(locale, config, currency_config, self.SOURCE)
         )
 
     def saved_rewards(self):

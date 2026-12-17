@@ -12,14 +12,14 @@ progression-line-award-progress = { $name }: { $change } ({ $current }/{ $needed
 progression-line-set = { $name }: set to { $total } (was { $before })
 progression-line-unchanged = { $name }: no change (total { $total })
 progression-line-derived = { $name }: { $before } → { $after }
-progression-line-not-applied-max = { $name }: { $change } not applied (already at maximum { $limit })
-progression-line-not-applied-min = { $name }: { $change } not applied (already at minimum { $limit })
-progression-line-limited-max = { $name }: { $applied } of { $change } applied (total { $total }, the maximum)
-progression-line-limited-min = { $name }: { $applied } of { $change } applied (total { $total }, the minimum)
+progression-line-not-applied-max = { $name }: no change (Cannot go above maximum of { $limit })
+progression-line-not-applied-min = { $name }: no change (Cannot go below minimum of { $limit })
+progression-line-limited-max = { $name }: { $applied } (Cannot go above maximum of { $limit })
+progression-line-limited-min = { $name }: { $applied } (Cannot go below minimum of { $limit })
 progression-line-skipped-undefined = { $name }: not awarded (this track no longer exists)
 progression-line-skipped-derived = { $name }: not awarded (it is now calculated from another track)
 progression-line-skipped-source = { $name }: not awarded (it can't be awarded this way on this server)
-progression-line-hidden = { $line } (hidden from players)
+progression-line-hidden = { $line } (hidden)
 progression-target = { $name } { $value }
 
 ## Reward input errors
@@ -162,13 +162,12 @@ progression-btn-legacy-keep = Keep "{ $name }"
 progression-title-manage = {"**"}Manage Track: { $name }{"**"}
 progression-msg-track-missing = This track no longer exists.
 progression-error-track-missing = This track no longer exists. Go back to the Progression menu to see the current tracks.
-progression-detail-range = Range { $range }
-progression-detail-default = Starts at { $value }
-progression-detail-abbr = Abbreviation { $abbr }
-progression-detail-key = Key `{ $key }`
-progression-detail-labels = Value names: { $labels }
-progression-used-by = Used by: { $places }
-progression-used-by-nothing = Not used by any saved reward.
+progression-detail-abbr = {"**"}Abbreviation:{"**"} { $abbr }
+progression-detail-range = {"**"}Range:{"**"} { $range }
+progression-detail-default = {"**"}Default Value:{"**"} { $value }
+progression-detail-position = {"**"}Position:{"**"} { $index } of { $count }
+progression-detail-labels = {"**"}Value Names:{"**"} { $labels }
+progression-used-by = {"**"}Used by:{"**"} { $places }
 progression-used-by-gm-rewards = GM rewards
 progression-used-by-roleplay = roleplay rewards
 progression-used-by-quests = { $count ->
@@ -188,8 +187,6 @@ progression-desc-derivation-none = This track is awarded directly. It can instea
 progression-btn-derive = Calculate from Track
 progression-btn-edit-table = Edit Table
 progression-btn-change-source = Change Source
-progression-btn-display-totals = Progress: Totals
-progression-btn-display-per-step = Progress: Per Step
 progression-btn-stop-deriving = Stop Calculating
 progression-table-row = { $value }: { $amount }
 progression-table-more = { $rows } … ({ $count } rows)
@@ -207,7 +204,6 @@ progression-prompt-delete =
         [one] 1 character has a value for it. That value is kept, and comes back if you add a track with the same key.
        *[other] { $count } characters have a value for it. Those values are kept, and come back if you add a track with the same key.
     }
-progression-btn-delete-track = Delete Track
 progression-modal-title-delete = Delete Track
 progression-modal-label-delete = Delete this track?
 progression-prompt-leftover =
@@ -309,8 +305,7 @@ progression-error-import-invalid =
 progression-reward-label-progression = Progression (name: amount)
 progression-reward-label-currency = Currency (name: amount)
 progression-reward-label-items = Items (name: quantity)
-progression-reward-placeholder-progression = Experience Points: 300
-progression-reward-placeholder-currency = Gold: 50
+progression-reward-placeholder-line = { $name }: { $amount }
 progression-reward-placeholder-items = Healing Potion: 2
 progression-reward-error-format = "{ $line }" is not in the form Name: amount.
 progression-reward-error-currency-amount = "{ $line }": the amount must be a number.
@@ -323,12 +318,16 @@ progression-reward-error-item-negative = "{ $line }": the quantity can't be nega
 progression-reward-line-track = { $name }: { $amount }
 progression-reward-line-item = { $name }: { $quantity }
 progression-reward-flag-derived = { $line } ⚠️ calculated track, will be skipped
-progression-reward-flag-source = { $line } ⚠️ can't be awarded this way, will be skipped
+progression-reward-flag-source = { $line } ⚠️ Unable to award via { $source ->
+        [gm] GM adjustments
+        [roleplay] roleplay
+       *[quest] quests
+    }
 progression-reward-flag-undefined = { $line } ⚠️ deleted track, will be skipped
-progression-reward-moved-to-currency = { $names } moved from Items to Currency, because { $count ->
-        [one] it is a currency
-       *[other] they are currencies
-    } on this server.
+progression-reward-moved-to-currency = The { $lines } you specified { $count ->
+        [one] was
+       *[other] were
+    } saved as currency.
 
 ## Quest rewards screen
 
@@ -342,8 +341,8 @@ progression-rewards-heading-bonus = **Bonus for One Character**
 progression-rewards-heading-bonus-for = **Bonus for { $characterName }**
 progression-rewards-bonus-hint = Choose a party member above to give them a bonus on top of the party rewards.
 progression-rewards-bonus-no-party = Nobody has joined this quest yet. Bonuses can be added once there is a party.
-progression-rewards-split-share = Each member receives: { $rewards }
-progression-rewards-split-leftover = Can't be divided evenly, so nobody receives: { $rewards }
+progression-rewards-each = { $line } ({ $share } each)
+progression-rewards-split-leftover = Due to an uneven split, you must manually distribute: { $rewards }
 progression-rewards-more-lines = ...and { $count } more
 progression-rewards-modal-title-party = Each Party Member Receives
 progression-rewards-modal-title-partySplit = Split Among the Party
@@ -355,9 +354,7 @@ progression-rp-reward-progression = {"**"}Progression:{"**"}
 
 ## Modify Player
 
-progression-reward-placeholder-progression-modify = Experience Points: 300 adds, -50 removes, =1000 sets
-progression-reward-placeholder-currency-modify = Gold: 50 adds, -10 removes
-progression-reward-placeholder-items-modify = Healing Potion: 2 adds, -1 removes
+progression-modify-help = Enter an amount to add it. Put a minus sign in front to remove it. For progression, put an equals sign in front to set the value exactly, like `Experience: =1000`.
 progression-modify-error-nothing = Nothing to change. Enter at least one amount that isn't zero.
 
 ## Character displays
@@ -386,7 +383,8 @@ progression-legacy-result-applied = { $characterName }'s { $amount } XP was appl
 progression-legacy-result-removed = { $characterName }'s { $amount } XP was removed.
 progression-legacy-error-already-resolved = This character's earlier XP has already been applied or removed.
 progression-legacy-error-no-track = This server no longer has a track that can receive earlier XP.
-progression-legacy-log-title = Earlier XP Decision
+progression-legacy-log-title-applied = Legacy XP Applied
+progression-legacy-log-title-removed = Legacy XP Removed
 progression-legacy-log-applied = { $userMention } applied { $amount } XP from before per-server progression to {"**"}{ $characterName }{"**"}.
 progression-legacy-log-removed = { $userMention } removed { $amount } XP from before per-server progression from {"**"}{ $characterName }{"**"}.
 
@@ -398,7 +396,6 @@ progression-wizard-track-count = - Tracks: { $count }
 progression-wizard-no-tracks = - No tracks set up. Characters have no levels, experience or other stats here.
 progression-wizard-warning-undefined = - ⚠️ { $where } award "{ $name }", a track that no longer exists. It will be skipped.
 progression-wizard-warning-derived = - ⚠️ { $where } award { $name }, which is now calculated from another track. It will be skipped.
-progression-wizard-warning-source = - ⚠️ { $where } award { $name }, which can't be awarded that way. It will be skipped.
 progression-wizard-where-gmRewards = GM rewards
 progression-wizard-where-roleplay = Roleplay rewards
 progression-wizard-where-quests = Quests

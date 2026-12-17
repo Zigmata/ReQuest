@@ -793,7 +793,7 @@ class ManageQuestsView(LocaleLayoutView):
                 return [
                     escape_markdown(line) for line in format_payout_lines(
                         line_locale, reward_data['payload'], reward_data['result'], progression_config,
-                        currency_config, include_hidden=for_gm, include_skipped=for_gm
+                        currency_config, include_hidden=for_gm
                     )
                 ]
 
@@ -936,7 +936,7 @@ class ManageQuestsView(LocaleLayoutView):
                     gm_lines = [
                         escape_markdown(line) for line in format_payout_lines(
                             gm_locale, gm_payload, gm_result, progression_config, currency_config,
-                            include_hidden=True, include_skipped=True
+                            include_hidden=True
                         )
                     ]
                     if gm_lines:
@@ -1024,22 +1024,23 @@ class RewardsMenuView(LocaleLayoutView):
             used += len(line) + 1
         return '\n'.join([heading, *shown, *footer])
 
-    def _split_footnotes(self, locale, payload) -> list:
+    def _split_lines(self, locale, payload) -> tuple:
         members = self.party_size()
         if payload.is_empty or members < 1:
-            return []
+            return self._describe(locale, payload), []
         share, leftover = split_reward(payload, self.currency_config, members)
-        notes = []
-        share_lines = self._describe(locale, share)
-        notes.append(t(
-            locale, 'progression-rewards-split-share',
-            rewards=truncate_text(' · '.join(share_lines), 250) if share_lines else t(locale, 'common-label-none')
-        ))
+        lines = [
+            escape_markdown(line) for line in describe_reward(
+                locale, payload, self.progression_config, self.currency_config, source=AwardSource.QUEST,
+                shares=share
+            )
+        ]
         leftover_lines = self._describe(locale, leftover)
+        notes = []
         if leftover_lines:
             notes.append(t(locale, 'progression-rewards-split-leftover',
                            rewards=truncate_text(' · '.join(leftover_lines), 250)))
-        return notes
+        return lines, notes
 
     def build_view(self):
         self.clear_items()
@@ -1065,7 +1066,7 @@ class RewardsMenuView(LocaleLayoutView):
         split_section = Section(accessory=buttons.QuestRewardEditButton(self, RewardFields.PARTY_SPLIT))
         split_section.add_item(TextDisplay(self._section_text(
             locale, t(locale, 'progression-rewards-heading-split', count=self.party_size()),
-            self._describe(locale, split_payload), self._split_footnotes(locale, split_payload)
+            *self._split_lines(locale, split_payload)
         )))
         container.add_item(split_section)
         container.add_item(Separator())

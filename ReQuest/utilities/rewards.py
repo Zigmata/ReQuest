@@ -11,7 +11,7 @@ from ReQuest.utilities.localizer import t
 from ReQuest.utilities.progression import (
     InputIssue, RenderableInputError, TrackChange, TrackInputError, build_name_lookup, build_track_template,
     find_track, format_award_lines, format_number, format_signed, get_tracks, is_awardable, is_derived, is_hidden,
-    parse_track_input, split_amounts
+    parse_track_input, split_amounts, track_example_lines
 )
 
 CLEAR_KEYWORD = 'none'
@@ -37,7 +37,7 @@ class RewardInputError(RenderableInputError):
 class RewardPayload:
     """
     One set of rewards: progression track changes by key, currency amounts by name, and item quantities by name.
-    `moved` lists currency names that were typed into the Items field and moved to currency.
+    `moved` lists the lines typed into the Items field that named a currency and were saved as currency.
     """
     tracks: dict = field(default_factory=dict)
     currency: dict = field(default_factory=dict)
@@ -158,8 +158,7 @@ def parse_reward_input(progression_text, currency_text, items_text, config, curr
             amount = currency_amount(line, amount_text)
             if amount:
                 _add_currency(payload.currency, found_name, amount)
-                if found_name not in payload.moved:
-                    payload.moved.append(found_name)
+                payload.moved.append(line)
             continue
         if currency_key(name) in track_names:
             issues.append(RewardIssue('track-in-wrong-field', {'name': name}))
@@ -285,13 +284,54 @@ def format_currency_lines(currency, currency_config) -> list:
     return format_consolidated_totals(totals, currency_config)
 
 
+def reward_placeholders(locale, config, currency_config, source, admin_bypass: bool = False,
+                        limit: int = 100) -> dict:
+    """
+    Build the example text for each field of a reward form from the server's own track and currency names.
+    """
+    def example(name, amount):
+        return t(locale, 'progression-reward-placeholder-line', name=name, amount=str(amount))
+
+    track_lines = []
+    for name, amount in track_example_lines(config, source, admin_bypass):
+        line = example(name, amount)
+        if track_lines and len('\n'.join([*track_lines, line])) > limit:
+            break
+        track_lines.append(line)
+    currencies = (currency_config or {}).get(CurrencyFields.CURRENCIES) or []
+    return {
+        'progression': '\n'.join(track_lines),
+        'currency': example(titlecase(currencies[0][CommonFields.NAME]), 50) if currencies else '',
+        'items': t(locale, 'progression-reward-placeholder-items')
+    }
+
+
+def _with_share(locale, line: str, share_text) -> str:
+    return t(locale, 'progression-rewards-each', line=line, share=share_text)
+
+
+def _currency_lines_with_shares(locale, currency, shares, currency_config) -> list:
+    share_totals = {
+        currency_key(name): amount
+        for name, amount in consolidate_currency_totals(shares or {}, currency_config).items()
+    }
+    lines = []
+    for base_name, total in consolidate_currency_totals(currency or {}, currency_config).items():
+        line = format_consolidated_totals({base_name: total}, currency_config)[0]
+        share = share_totals.get(currency_key(base_name), 0)
+        share_text = format_consolidated_totals({base_name: share}, currency_config)[0].split(': ', 1)[-1]
+        lines.append(_with_share(locale, line, share_text))
+    return lines
+
+
 def describe_reward(locale, payload: RewardPayload, config, currency_config, source=None,
-                    include_hidden: bool = True) -> list:
+                    include_hidden: bool = True, shares: RewardPayload = None) -> list:
     """
     Describe a saved reward as display lines: tracks in the server's order, then currency, then items.
 
     A track that would be skipped at payout is flagged when `source` is given: deleted, now calculated, or no
-    longer awardable that way. Hidden tracks are marked, or left out when include_hidden is false.
+    longer awardable that way. Hidden tracks are marked, or left out when include_hidden is false. When
+    `shares` is given, each line also says how much of it one party member receives.
     """
     lines = []
     remaining = dict(payload.tracks)
@@ -306,10 +346,12 @@ def describe_reward(locale, payload: RewardPayload, config, currency_config, sou
             continue
         line = t(locale, 'progression-reward-line-track', name=track[ProgressionFields.NAME],
                  amount=format_signed(locale, amount))
+        if shares is not None:
+            line = _with_share(locale, line, format_signed(locale, shares.tracks.get(key, 0)))
         if is_derived(track):
             line = t(locale, 'progression-reward-flag-derived', line=line)
         elif source and not is_awardable(track, source):
-            line = t(locale, 'progression-reward-flag-source', line=line)
+            line = t(locale, 'progression-reward-flag-source', line=line, source=source)
         if is_hidden(track):
             line = t(locale, 'progression-line-hidden', line=line)
         lines.append(line)
@@ -318,13 +360,16 @@ def describe_reward(locale, payload: RewardPayload, config, currency_config, sou
             lines.append(t(locale, 'progression-reward-flag-undefined',
                            line=t(locale, 'progression-reward-line-track', name=key,
                                   amount=format_signed(locale, amount))))
-    lines.extend(format_currency_lines(payload.currency, currency_config))
-    lines.extend(
-        t(locale, 'progression-reward-line-item', name=name, quantity=format_number(locale, quantity))
-        for name, quantity in payload.items.items()
-    )
+    if shares is None:
+        lines.extend(format_currency_lines(payload.currency, currency_config))
+    else:
+        lines.extend(_currency_lines_with_shares(locale, payload.currency, shares.currency, currency_config))
+    for name, quantity in payload.items.items():
+        line = t(locale, 'progression-reward-line-item', name=name, quantity=format_number(locale, quantity))
+        if shares is not None:
+            line = _with_share(locale, line, format_number(locale, shares.items.get(name, 0)))
+        lines.append(line)
     return lines
-
 
 
 @dataclass
@@ -409,6 +454,7 @@ __all__ = [
     'InputIssue', 'QuestRewardPlan', 'RewardIssue', 'RewardInputError', 'RewardPayload', 'describe_reward',
     'format_change_lines', 'format_currency_field', 'format_payout_lines',
     'format_currency_lines', 'format_items_field', 'format_progression_field', 'merge_payloads',
-    'parse_reward_input', 'payload_from_document', 'plan_quest_rewards', 'resolve_payout', 'split_currency',
+    'parse_reward_input', 'payload_from_document', 'plan_quest_rewards', 'resolve_payout', 'reward_placeholders',
+    'split_currency',
     'split_reward'
 ]

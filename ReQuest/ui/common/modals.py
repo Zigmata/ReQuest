@@ -19,7 +19,7 @@ class LocaleModal(Modal):
 
 
 class ConfirmModal(LocaleModal):
-    def __init__(self, title: str, prompt_label: str, confirm_callback, locale=None):
+    def __init__(self, title: str, prompt_label: str, confirm_callback, locale=None, detail: str = None):
         self._locale = locale or DEFAULT_LOCALE
         self.confirm_word = t(self._locale, 'common-confirm-word')
         prompt_placeholder = t(self._locale, 'common-confirm-placeholder', confirmWord=self.confirm_word)
@@ -34,6 +34,8 @@ class ConfirmModal(LocaleModal):
             text=prompt_label[:DiscordLimits.LABEL_LABEL],
             component=self.prompt
         )
+        if detail:
+            self.add_item(discord.ui.TextDisplay(truncate_text(detail, DiscordLimits.TEXT_DISPLAY_CONTENT)))
         self.add_item(self.prompt_label)
 
     async def on_submit(self, interaction: discord.Interaction):
@@ -193,8 +195,11 @@ class RewardFieldsModal(RetryableModal):
     FIELD_ITEMS = 'items'
 
     def build_reward_fields(self, locale, defaults: dict, show_progression: bool, show_currency: bool,
-                            placeholder_suffix: str = ''):
+                            placeholders: dict = None, help_text: str = None):
         self.reward_inputs = {}
+        placeholders = placeholders or {}
+        if help_text:
+            self.add_item(discord.ui.TextDisplay(truncate_text(help_text, DiscordLimits.TEXT_DISPLAY_CONTENT)))
         shown = [
             (self.FIELD_PROGRESSION, show_progression),
             (self.FIELD_CURRENCY, show_currency),
@@ -206,9 +211,7 @@ class RewardFieldsModal(RetryableModal):
             text_input = discord.ui.TextInput(
                 style=discord.TextStyle.paragraph,
                 custom_id=f'reward_{name}_text_input',
-                placeholder=t(
-                    locale, f'progression-reward-placeholder-{name}{placeholder_suffix}'
-                )[:DiscordLimits.TEXT_INPUT_PLACEHOLDER],
+                placeholder=(placeholders.get(name) or '')[:DiscordLimits.TEXT_INPUT_PLACEHOLDER] or None,
                 default=truncate_text(defaults.get(name) or '', DiscordLimits.TEXT_INPUT_VALUE) or None,
                 required=False,
                 max_length=DiscordLimits.TEXT_INPUT_VALUE
@@ -227,6 +230,7 @@ class RewardFieldsModal(RetryableModal):
             return
         locale = getattr(self, '_locale', DEFAULT_LOCALE)
         await interaction.followup.send(
-            t(locale, 'progression-reward-moved-to-currency', names=', '.join(moved), count=len(moved)),
+            t(locale, 'progression-reward-moved-to-currency', count=len(moved),
+              lines=', '.join(f'`{line}`' for line in moved)),
             ephemeral=True
         )

@@ -637,14 +637,28 @@ def parse_track_input(text, config, source, allow_negative: bool = False, allow_
 
 def build_track_template(config, source, saved=None, admin_bypass: bool = False) -> str:
     """
-    Build the pre-filled text for a Progression input: one line per awardable track, with its saved amount or 0.
+    Build the text an existing reward shows in a Progression input: one line per awardable track that has a
+    saved amount. Tracks with nothing saved are left out.
     """
     saved = saved or {}
     lines = []
     for track in awardable_tracks(config, source, admin_bypass):
         amount = saved.get(track[ProgressionFields.KEY], 0)
-        lines.append(f'{track[ProgressionFields.NAME]}: {amount if _is_integer(amount) else 0}')
+        if _is_integer(amount) and amount:
+            lines.append(f'{track[ProgressionFields.NAME]}: {amount}')
     return '\n'.join(lines)
+
+
+def track_example_lines(config, source, admin_bypass: bool = False) -> list:
+    """
+    Return one example 'Name: amount' line per awardable track, for use as an input's placeholder.
+    """
+    lines = []
+    for track in awardable_tracks(config, source, admin_bypass):
+        high = track_max(track)
+        amount = 1 if high is not None and high - track_min(track) < 100 else 100
+        lines.append((track[ProgressionFields.NAME], amount))
+    return lines
 
 
 def split_amounts(amounts: dict, member_count: int) -> tuple:
@@ -728,10 +742,9 @@ def _award_line(locale, config, track, outcome, values) -> str:
         at_maximum = outcome.requested > 0
         suffix = 'max' if at_maximum else 'min'
         if not outcome.applied:
-            return t(locale, f'progression-line-not-applied-{suffix}', name=name, change=change,
-                     limit=format_value(locale, track, outcome.after))
-        return t(locale, f'progression-line-limited-{suffix}', name=name, change=change,
-                 applied=format_signed(locale, outcome.applied), total=total)
+            return t(locale, f'progression-line-not-applied-{suffix}', name=name, limit=total)
+        return t(locale, f'progression-line-limited-{suffix}', name=name,
+                 applied=format_signed(locale, outcome.applied), limit=total)
 
     progress = step_progress(config, track, values)
     if progress:

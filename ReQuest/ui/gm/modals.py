@@ -21,7 +21,8 @@ from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
 from ReQuest.utilities.progression import RenderableInputError, awardable_tracks
 from ReQuest.utilities.progression_config import get_progression_config
 from ReQuest.utilities.rewards import (
-    format_change_lines, format_currency_field, format_items_field, format_progression_field, parse_reward_input
+    format_change_lines, format_currency_field, format_items_field, format_progression_field, parse_reward_input,
+    reward_placeholders
 )
 
 logger = logging.getLogger(__name__)
@@ -408,7 +409,8 @@ class QuestRewardsModal(RewardFieldsModal):
         self.build_reward_fields(
             locale, values,
             show_progression=bool(awardable_tracks(config, AwardSource.QUEST)),
-            show_currency=bool((currency_config or {}).get(CurrencyFields.CURRENCIES))
+            show_currency=bool((currency_config or {}).get(CurrencyFields.CURRENCIES)),
+            placeholders=reward_placeholders(locale, config, currency_config, AwardSource.QUEST)
         )
 
     def copy_with_input(self):
@@ -502,17 +504,14 @@ class ModPlayerModal(RewardFieldsModal):
         self.currency_config = currency_config
         self.admin_bypass = admin_bypass
 
-        if values is None:
-            values = {
-                self.FIELD_PROGRESSION: format_progression_field(
-                    self.progression_config, AwardSource.GM, None, admin_bypass
-                )
-            }
         self.build_reward_fields(
-            locale, values,
+            locale, values or {},
             show_progression=bool(awardable_tracks(self.progression_config, AwardSource.GM, admin_bypass)),
             show_currency=bool((currency_config or {}).get(CurrencyFields.CURRENCIES)),
-            placeholder_suffix='-modify'
+            placeholders=reward_placeholders(
+                locale, self.progression_config, currency_config, AwardSource.GM, admin_bypass
+            ),
+            help_text=t(locale, 'progression-modify-help')
         )
 
     def copy_with_input(self):
@@ -626,6 +625,8 @@ class ModPlayerModal(RewardFieldsModal):
 
         try:
             member_locale = await resolve_locale(bot=bot, user_id=self.member.id, guild_id=guild_id)
+            if not format_change_lines(member_locale, payload, award_result, config):
+                return
             for embed in build_mod_embeds(member_locale, False):
                 await self.member.send(embed=embed)
         except discord.errors.Forbidden as e:

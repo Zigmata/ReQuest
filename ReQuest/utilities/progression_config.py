@@ -674,7 +674,7 @@ def format_references(locale, references: dict) -> str:
     if references[REFERENCE_QUESTS]:
         parts.append(t(locale, 'progression-used-by-quests', count=references[REFERENCE_QUESTS]))
     if not parts:
-        return t(locale, 'progression-used-by-nothing')
+        return ''
     return t(locale, 'progression-used-by', places=', '.join(parts))
 
 

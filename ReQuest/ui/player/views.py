@@ -1380,7 +1380,9 @@ class LegacyXpPromptView(LocaleLayoutView):
         name = escape_markdown(self.character_name)
         guild_name = escape_markdown(self.guild_name)
         amount = format_number(locale, self.amount)
-        cancel_id = 'progression-legacy-option-cancel-activate' if self.activate else 'progression-legacy-option-cancel'
+        cancel_id = (
+            'progression-legacy-option-cancel-activate' if self.activate else 'progression-legacy-option-cancel'
+        )
 
         container = Container()
         container.add_item(TextDisplay(t(locale, 'progression-legacy-title', characterName=name, amount=amount)))
@@ -1457,7 +1459,7 @@ class LegacyXpPromptView(LocaleLayoutView):
         guild_locale = await resolve_locale(bot=bot, guild_id=guild_id)
         log_id = 'progression-legacy-log-applied' if apply else 'progression-legacy-log-removed'
         embed = discord.Embed(
-            title=t(guild_locale, 'progression-legacy-log-title'),
+            title=t(guild_locale, f'progression-legacy-log-title-{"applied" if apply else "removed"}'),
             description=truncate_text(t(
                 guild_locale, log_id, userMention=interaction.user.mention,
                 amount=format_number(guild_locale, amount), characterName=escape_markdown(self.character_name)
