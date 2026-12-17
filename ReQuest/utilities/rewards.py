@@ -36,8 +36,9 @@ class RewardInputError(RenderableInputError):
 @dataclass
 class RewardPayload:
     """
-    One set of rewards: progression track changes by key, currency amounts by name, and item quantities by name.
-    `moved` lists the lines typed into the Items field that named a currency and were saved as currency.
+    The parsed contents of a reward form, or the saved contents of a reward document. Tracks, currency and items are
+    keyed by their configured names, with amounts as numbers. `moved` is the list of item lines that were moved to
+    currency because their name is a configured currency.
     """
     tracks: dict = field(default_factory=dict)
     currency: dict = field(default_factory=dict)
@@ -185,13 +186,24 @@ def parse_reward_input(progression_text, currency_text, items_text, config, curr
     return payload
 
 
-def format_currency_field(currency, currency_config) -> str:
-    lines = []
+def known_currency(currency, currency_config) -> dict:
+    """
+    The part of a saved currency reward the server still defines, keyed by the currency's current name. A
+    currency that has since been deleted is left out.
+    """
+    known = {}
     for name, amount in (currency or {}).items():
         found_name, _ = find_currency_or_denomination(currency_config, name)
-        shown = format_currency_amount(amount, name, currency_config) if found_name else str(amount)
-        lines.append(f'{titlecase(found_name or name)}: {shown}')
-    return '\n'.join(lines)
+        if found_name:
+            _add_currency(known, found_name, amount)
+    return known
+
+
+def format_currency_field(currency, currency_config) -> str:
+    return '\n'.join(
+        f'{titlecase(name)}: {format_currency_amount(amount, name, currency_config)}'
+        for name, amount in known_currency(currency, currency_config).items()
+    )
 
 
 def format_items_field(items) -> str:
@@ -280,7 +292,7 @@ def merge_payloads(*payloads) -> RewardPayload:
 
 
 def format_currency_lines(currency, currency_config) -> list:
-    totals = consolidate_currency_totals(currency or {}, currency_config)
+    totals = consolidate_currency_totals(known_currency(currency, currency_config), currency_config)
     return format_consolidated_totals(totals, currency_config)
 
 
@@ -316,7 +328,8 @@ def _currency_lines_with_shares(locale, currency, shares, currency_config) -> li
         for name, amount in consolidate_currency_totals(shares or {}, currency_config).items()
     }
     lines = []
-    for base_name, total in consolidate_currency_totals(currency or {}, currency_config).items():
+    totals = consolidate_currency_totals(known_currency(currency, currency_config), currency_config)
+    for base_name, total in totals.items():
         line = format_consolidated_totals({base_name: total}, currency_config)[0]
         share = share_totals.get(currency_key(base_name), 0)
         share_text = format_consolidated_totals({base_name: share}, currency_config)[0].split(': ', 1)[-1]
@@ -372,23 +385,41 @@ def describe_reward(locale, payload: RewardPayload, config, currency_config, sou
     return lines
 
 
+def describe_leftover(locale, leftover: RewardPayload, config, currency_config) -> list:
+    """
+    Describe what an uneven split left over, every line in the same `name: amount` form: tracks in the
+    server's order, then each currency denomination, then items.
+    """
+    def line(name, amount):
+        return t(locale, 'progression-reward-line-item', name=name, quantity=amount)
+
+    lines = [
+        line(track[ProgressionFields.NAME], format_number(locale, leftover.tracks[track[ProgressionFields.KEY]]))
+        for track in get_tracks(config) if leftover.tracks.get(track.get(ProgressionFields.KEY))
+    ]
+    for text in format_currency_lines(leftover.currency, currency_config):
+        if ': ' in text:
+            lines.append(text)
+            continue
+        for part in text.split(', '):
+            count, _, name = part.partition(' ')
+            lines.append(line(name, count))
+    lines.extend(line(name, format_number(locale, quantity)) for name, quantity in leftover.items.items() if quantity)
+    return lines
+
+
 @dataclass
 class QuestRewardPlan:
     """
-    What a quest pays out: the combined reward for each paid character, what could not be divided evenly, and
-    the names of saved currencies the server no longer defines.
+    What a quest pays out: the combined reward for each paid character, and what could not be divided evenly.
     """
     member_payloads: dict = field(default_factory=dict)
     leftover: RewardPayload = field(default_factory=RewardPayload)
-    dropped_currency: list = field(default_factory=list)
 
 
-def _resolved_bucket(document, currency_config, dropped: list) -> RewardPayload:
+def _resolved_bucket(document, currency_config) -> RewardPayload:
     payload = payload_from_document(document)
-    items, currency, bucket_dropped = resolve_payout(payload.items, payload.currency, currency_config)
-    for name in bucket_dropped:
-        if name not in dropped:
-            dropped.append(name)
+    items, currency, _ = resolve_payout(payload.items, payload.currency, currency_config)
     return RewardPayload(tracks=payload.tracks, currency=currency, items=items)
 
 
@@ -399,11 +430,11 @@ def plan_quest_rewards(rewards, character_ids, currency_config) -> QuestRewardPl
     """
     rewards = rewards if isinstance(rewards, dict) else {}
     plan = QuestRewardPlan()
-    each = _resolved_bucket(rewards.get(RewardFields.PARTY), currency_config, plan.dropped_currency)
-    split = _resolved_bucket(rewards.get(RewardFields.PARTY_SPLIT), currency_config, plan.dropped_currency)
+    each = _resolved_bucket(rewards.get(RewardFields.PARTY), currency_config)
+    split = _resolved_bucket(rewards.get(RewardFields.PARTY_SPLIT), currency_config)
     share, plan.leftover = split_reward(split, currency_config, len(character_ids))
     for character_id in character_ids:
-        bonus = _resolved_bucket(rewards.get(character_id), currency_config, plan.dropped_currency)
+        bonus = _resolved_bucket(rewards.get(character_id), currency_config)
         plan.member_payloads[character_id] = merge_payloads(each, share, bonus)
     return plan
 
@@ -451,7 +482,8 @@ def format_change_lines(locale, payload: RewardPayload, award_result, config, in
 
 
 __all__ = [
-    'InputIssue', 'QuestRewardPlan', 'RewardIssue', 'RewardInputError', 'RewardPayload', 'describe_reward',
+    'InputIssue', 'QuestRewardPlan', 'RewardIssue', 'RewardInputError', 'RewardPayload', 'describe_leftover',
+    'describe_reward', 'known_currency',
     'format_change_lines', 'format_currency_field', 'format_payout_lines',
     'format_currency_lines', 'format_items_field', 'format_progression_field', 'merge_payloads',
     'parse_reward_input', 'payload_from_document', 'plan_quest_rewards', 'resolve_payout', 'reward_placeholders',

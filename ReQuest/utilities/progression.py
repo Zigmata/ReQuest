@@ -637,8 +637,8 @@ def parse_track_input(text, config, source, allow_negative: bool = False, allow_
 
 def build_track_template(config, source, saved=None, admin_bypass: bool = False) -> str:
     """
-    Build the text an existing reward shows in a Progression input: one line per awardable track that has a
-    saved amount. Tracks with nothing saved are left out.
+    Rebuilds the text of a track input template if existing saved values are provided, otherwise returns one line per
+    awardable track with a placeholder amount.
     """
     saved = saved or {}
     lines = []
@@ -665,8 +665,7 @@ def split_amounts(amounts: dict, member_count: int) -> tuple:
     """
     Divide each amount evenly among the members, rounding toward zero.
 
-    Returns the share each member receives and what is left over, both keyed like the input. Zero shares and
-    zero leftovers are left out. With no members, everything is left over.
+    Returns the share each member receives and what is left over.
     """
     shares = {}
     leftovers = {}

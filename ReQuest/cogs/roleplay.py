@@ -145,6 +145,11 @@ class Roleplay(Cog):
             return
 
         locale = await resolve_locale(bot=self.bot, guild_id=guild.id)
+        progression_lines = None
+        if award_result is not None:
+            progression_lines = format_award_lines(locale, progression_config, award_result)
+        if not (progression_lines or items or currency):
+            return
 
         next_reset = None
         if rp_config.get(RoleplayFields.MODE, RoleplayMode.SCHEDULED.value) == RoleplayMode.SCHEDULED.value:
@@ -155,9 +160,7 @@ class Roleplay(Cog):
             user_mention=message.author.mention,
             character_name=character.get(CharacterFields.NAME, t(locale, 'common-label-unknown')),
             location_name=get_container_name(character, None, locale),
-            progression_lines=(
-                format_award_lines(locale, progression_config, award_result) if award_result is not None else None
-            ),
+            progression_lines=progression_lines,
             items=items,
             currency=currency,
             currency_config=currency_config,

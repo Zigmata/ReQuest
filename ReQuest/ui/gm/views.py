@@ -40,8 +40,8 @@ from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
 from ReQuest.utilities.progression import format_track_lines, resolve_values
 from ReQuest.utilities.progression_config import get_progression_config
 from ReQuest.utilities.rewards import (
-    RewardPayload, describe_reward, format_payout_lines, payload_from_document, plan_quest_rewards, resolve_payout,
-    split_reward
+    RewardPayload, describe_leftover, describe_reward, format_payout_lines, payload_from_document,
+    plan_quest_rewards, resolve_payout, split_reward
 )
 
 logger = logging.getLogger(__name__)
@@ -716,12 +716,9 @@ class ManageQuestsView(LocaleLayoutView):
                 tx_gm_has_any_character = False
                 if tx_gm_rewards_query:
                     tx_gm_saved = payload_from_document(tx_gm_rewards_query)
-                    tx_gm_items, tx_gm_currency, tx_gm_dropped = resolve_payout(
+                    tx_gm_items, tx_gm_currency, _ = resolve_payout(
                         tx_gm_saved.items, tx_gm_saved.currency, tx_currency_config
                     )
-                    for name in tx_gm_dropped:
-                        if name not in tx_plan.dropped_currency:
-                            tx_plan.dropped_currency.append(name)
                     tx_gm_payload = RewardPayload(
                         tracks=tx_gm_saved.tracks, currency=tx_gm_currency, items=tx_gm_items
                     )
@@ -880,14 +877,10 @@ class ManageQuestsView(LocaleLayoutView):
                     )
                 if for_gm:
                     undistributed = [
-                        escape_markdown(line) for line in describe_reward(
+                        escape_markdown(line) for line in describe_leftover(
                             embed_locale, plan.leftover, progression_config, currency_config
                         )
                     ]
-                    undistributed.extend(
-                        t(embed_locale, 'progression-rewards-dropped-currency', name=escape_markdown(name))
-                        for name in plan.dropped_currency
-                    )
                     if undistributed:
                         add_list_fields(
                             embed, t(embed_locale, 'progression-rewards-field-undistributed'),
@@ -1012,7 +1005,7 @@ class RewardsMenuView(LocaleLayoutView):
 
     def _section_text(self, locale, heading, lines, footnotes=()) -> str:
         body = list(lines) if lines else [t(locale, 'common-label-none')]
-        footer = [f'-# {note}' for note in footnotes]
+        footer = list(footnotes)
         budget = self.SECTION_TEXT_LIMIT - len(heading) - sum(len(note) + 1 for note in footer)
         shown = []
         used = 0
@@ -1035,11 +1028,11 @@ class RewardsMenuView(LocaleLayoutView):
                 shares=share
             )
         ]
-        leftover_lines = self._describe(locale, leftover)
+        leftover_lines = describe_leftover(locale, leftover, self.progression_config, self.currency_config)
         notes = []
         if leftover_lines:
-            notes.append(t(locale, 'progression-rewards-split-leftover',
-                           rewards=truncate_text(' · '.join(leftover_lines), 250)))
+            notes.append(t(locale, 'progression-rewards-split-leftover'))
+            notes.extend(f'- {escape_markdown(line)}' for line in leftover_lines)
         return lines, notes
 
     def build_view(self):

@@ -204,16 +204,6 @@ def remove_track(config, key) -> dict:
     ])
 
 
-def move_track(config, key, offset: int) -> dict:
-    tracks = copy.deepcopy(get_tracks(config))
-    index = next((i for i, track in enumerate(tracks) if track.get(ProgressionFields.KEY) == key), None)
-    if index is None:
-        return with_tracks(config, tracks)
-    target = max(0, min(len(tracks) - 1, index + offset))
-    tracks.insert(target, tracks.pop(index))
-    return with_tracks(config, tracks)
-
-
 def available_sources(config, key) -> list:
     """
     The tracks that the given track could be calculated from without creating a loop.
@@ -646,25 +636,6 @@ def format_track_source_line(locale, config, track) -> str:
     return t(locale, 'progression-derived-from', source=source_name)
 
 
-def format_table_preview(locale, track, max_rows: int = 6) -> str:
-    """
-    A short one-line summary of a derivation table, for the Manage Track view.
-    """
-    derivation = track.get(ProgressionFields.DERIVED_FROM) or {}
-    thresholds = derivation.get(ProgressionFields.THRESHOLDS) or []
-    low = track_min(track)
-    shown = ' · '.join(
-        t(locale, 'progression-table-row', value=low + index, amount=amount)
-        for index, amount in enumerate(thresholds[:max_rows])
-    )
-    if len(thresholds) > max_rows:
-        shown = t(locale, 'progression-table-more', rows=shown, count=len(thresholds))
-    then_every = derivation.get(ProgressionFields.THEN_EVERY)
-    if then_every:
-        shown = t(locale, 'progression-table-then-every', rows=shown, amount=then_every)
-    return shown
-
-
 def format_references(locale, references: dict) -> str:
     parts = []
     if references[REFERENCE_GM_REWARDS]:
@@ -675,7 +646,7 @@ def format_references(locale, references: dict) -> str:
         parts.append(t(locale, 'progression-used-by-quests', count=references[REFERENCE_QUESTS]))
     if not parts:
         return ''
-    return t(locale, 'progression-used-by', places=', '.join(parts))
+    return '\n'.join([t(locale, 'progression-used-by'), *(f'- {part}' for part in parts)])
 
 
 def format_diff(locale, diff: dict) -> str:

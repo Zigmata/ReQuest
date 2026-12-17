@@ -51,10 +51,9 @@ from ReQuest.utilities.progression import (
 )
 from ReQuest.utilities.progression_config import (
     EXAMPLE_CONFIG, WARNING_SOURCE, add_tracks, available_sources, clear_derivation, clear_track_values,
-    count_characters_with_track, dependents_of, export_config, find_reward_warnings, format_diff, format_labels,
-    format_range,
-    format_references, format_table_preview, format_track_heading, format_track_source_line,
-    get_progression_config, get_saved_reward_tracks, move_track, paginate_by_length, references_to, remove_track,
+    dependents_of, export_config, find_reward_warnings, format_diff, format_labels, format_range,
+    format_references, format_track_heading, format_track_source_line,
+    get_progression_config, get_saved_reward_tracks, paginate_by_length, references_to, remove_track,
     save_progression_tracks, seed_source_from_values, snapshot_derived_values, update_track
 )
 from ReQuest.utilities.rewards import describe_reward, payload_from_document
@@ -4438,7 +4437,6 @@ class ConfigManageTrackView(LocaleLayoutView):
         self.track_key = track_key
         self.config = {}
         self.track = None
-        self.track_index = 0
         self.references = None
         self.prompt = None
         self.prompt_count = 0
@@ -4446,10 +4444,8 @@ class ConfigManageTrackView(LocaleLayoutView):
     async def setup(self, bot, guild):
         try:
             self.config = await get_progression_config(bot, guild.id)
-            tracks = get_tracks(self.config)
             self.track = find_track(self.config, self.track_key)
-            self.track_index = tracks.index(self.track) if self.track else 0
-            if self.track:
+            if self.track and self.references is None:
                 saved = await get_saved_reward_tracks(bot, guild.id)
                 self.references = references_to(saved, self.track_key)
             self.build_view()
@@ -4476,7 +4472,6 @@ class ConfigManageTrackView(LocaleLayoutView):
         name = escape_markdown(track.get(ProgressionFields.NAME, ''))
         derived = is_derived(track)
         bounded = track_max(track) is not None
-        track_count = len(get_tracks(self.config))
 
         header_section.add_item(TextDisplay(t(locale, 'progression-title-manage', name=name)))
         container.add_item(header_section)
@@ -4489,12 +4484,11 @@ class ConfigManageTrackView(LocaleLayoutView):
         if not derived:
             info_lines.append(t(locale, 'progression-detail-default',
                                 value=format_value(locale, track, track_default(track))))
-        info_lines.append(t(locale, 'progression-detail-position', index=str(self.track_index + 1),
-                            count=str(track_count)))
         if track.get(ProgressionFields.LABELS):
-            label_text = ', '.join(format_labels(track).splitlines())
-            info_lines.append(t(locale, 'progression-detail-labels',
-                                labels=escape_markdown(truncate_text(label_text, 600))))
+            info_lines.append(t(locale, 'progression-detail-labels'))
+            info_lines.extend(
+                f'- {escape_markdown(truncate_text(line, 100))}' for line in format_labels(track).splitlines()
+            )
         used_by = format_references(locale, self.references) if self.references else ''
         if used_by:
             info_lines.append(used_by)
@@ -4505,10 +4499,6 @@ class ConfigManageTrackView(LocaleLayoutView):
                                 'track_edit_details', self.edit_details),
             _progression_button(locale, 'progression-btn-value-names', ButtonStyle.primary,
                                 'track_value_names', self.edit_labels, disabled=not bounded),
-            _progression_button(locale, 'progression-btn-move-up', ButtonStyle.secondary,
-                                'track_move_up', self.move_up, disabled=self.track_index == 0),
-            _progression_button(locale, 'progression-btn-move-down', ButtonStyle.secondary,
-                                'track_move_down', self.move_down, disabled=self.track_index >= track_count - 1),
             _progression_button(locale, 'common-btn-delete', ButtonStyle.danger,
                                 'track_delete', self.ask_delete)
         ))
@@ -4528,10 +4518,12 @@ class ConfigManageTrackView(LocaleLayoutView):
         container.add_item(Separator())
 
         if derived:
-            container.add_item(TextDisplay(
-                escape_markdown(format_track_source_line(locale, self.config, track)) + '\n-# '
-                + truncate_text(format_table_preview(locale, track), 1000)
-            ))
+            source = find_track(self.config, track[ProgressionFields.DERIVED_FROM].get(
+                ProgressionFields.SOURCE_TRACK))
+            container.add_item(TextDisplay(t(
+                locale, 'progression-detail-calculated-from',
+                source=escape_markdown(source[ProgressionFields.NAME]) if source else t(locale, 'common-label-unknown')
+            )))
             container.add_item(ActionRow(
                 _progression_button(locale, 'progression-btn-edit-table', ButtonStyle.primary,
                                     'track_edit_table', self.edit_table),
@@ -4648,12 +4640,6 @@ class ConfigManageTrackView(LocaleLayoutView):
         except Exception as e:
             await log_exception(e, interaction)
 
-    async def move_up(self, interaction):
-        await self._apply(interaction, lambda config, track: move_track(config, self.track_key, -1))
-
-    async def move_down(self, interaction):
-        await self._apply(interaction, lambda config, track: move_track(config, self.track_key, 1))
-
     async def toggle_hidden(self, interaction):
         await self._apply(interaction, lambda config, track: update_track(
             config, self.track_key, {ProgressionFields.HIDDEN: not is_hidden(track)}
@@ -4708,16 +4694,14 @@ class ConfigManageTrackView(LocaleLayoutView):
             if dependents:
                 raise UserFeedbackError(
                     message_id='progression-error-delete-has-dependents',
-                    names=', '.join(dependent[ProgressionFields.NAME] for dependent in dependents)
+                    names='\n'.join(f'- {dependent[ProgressionFields.NAME]}' for dependent in dependents)
                 )
-            count = await count_characters_with_track(interaction.client, interaction.guild_id, self.track_key)
             await interaction.response.send_modal(common_modals.ConfirmModal(
                 title=t(locale, 'progression-modal-title-delete'),
                 prompt_label=t(locale, 'progression-modal-label-delete'),
                 confirm_callback=self._do_delete,
                 locale=locale,
-                detail=t(locale, 'progression-prompt-delete', name=escape_markdown(track[ProgressionFields.NAME]),
-                         count=count)
+                detail=t(locale, 'progression-prompt-delete', name=escape_markdown(track[ProgressionFields.NAME]))
             ))
         except Exception as e:
             await log_exception(e, interaction)
@@ -4730,7 +4714,7 @@ class ConfigManageTrackView(LocaleLayoutView):
             if dependents:
                 raise UserFeedbackError(
                     message_id='progression-error-delete-has-dependents',
-                    names=', '.join(track[ProgressionFields.NAME] for track in dependents)
+                    names='\n'.join(f'- {track[ProgressionFields.NAME]}' for track in dependents)
                 )
             await self._save(interaction, remove_track(config, self.track_key))
             view = ConfigProgressionView()

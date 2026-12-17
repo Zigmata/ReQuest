@@ -165,19 +165,17 @@ progression-error-track-missing = This track no longer exists. Go back to the Pr
 progression-detail-abbr = {"**"}Abbreviation:{"**"} { $abbr }
 progression-detail-range = {"**"}Range:{"**"} { $range }
 progression-detail-default = {"**"}Default Value:{"**"} { $value }
-progression-detail-position = {"**"}Position:{"**"} { $index } of { $count }
-progression-detail-labels = {"**"}Value Names:{"**"} { $labels }
-progression-used-by = {"**"}Used by:{"**"} { $places }
+progression-detail-labels = {"**"}Value Names:{"**"}
+progression-detail-calculated-from = {"**"}Calculated From:{"**"} { $source }
+progression-used-by = {"**"}Used by:{"**"}
 progression-used-by-gm-rewards = GM rewards
-progression-used-by-roleplay = roleplay rewards
+progression-used-by-roleplay = Roleplay rewards
 progression-used-by-quests = { $count ->
         [one] 1 quest
        *[other] { $count } quests
     }
 progression-btn-edit-details = Edit Details
 progression-btn-value-names = Value Names
-progression-btn-move-up = Move Up
-progression-btn-move-down = Move Down
 progression-desc-award-via = Where this track can be awarded:
 progression-select-placeholder-award-via = Choose where this track can be awarded
 progression-desc-hidden = A hidden track is visible to GMs and admins only. Players never see it or its changes.
@@ -188,10 +186,10 @@ progression-btn-derive = Calculate from Track
 progression-btn-edit-table = Edit Table
 progression-btn-change-source = Change Source
 progression-btn-stop-deriving = Stop Calculating
-progression-table-row = { $value }: { $amount }
-progression-table-more = { $rows } … ({ $count } rows)
-progression-table-then-every = { $rows }, then every { $amount }
-progression-error-delete-has-dependents = This track can't be deleted because other tracks are calculated from it: { $names }. Change or delete those first.
+progression-error-delete-has-dependents =
+    This track can't be deleted because other tracks are calculated from it:
+    { $names }
+    Change or delete those first.
 
 ## Configuration: prompts in the Manage Track view
 
@@ -199,11 +197,7 @@ progression-prompt-source = Choose the track that { $name } is calculated from.
 progression-select-placeholder-source = Choose a source track
 progression-prompt-delete =
     {"**"}Delete { $name }?{"**"}
-    Saved rewards that use this track will skip it. { $count ->
-        [0] No characters have a value for it.
-        [one] 1 character has a value for it. That value is kept, and comes back if you add a track with the same key.
-       *[other] { $count } characters have a value for it. Those values are kept, and come back if you add a track with the same key.
-    }
+    Rewards and players currently holding progress in this track will no longer see them or be able to use the accrued values. This deletion is permanent, but if you re-create a track with the same name later, the old values will persist.
 progression-modal-title-delete = Delete Track
 progression-modal-label-delete = Delete this track?
 progression-prompt-leftover =
@@ -259,8 +253,8 @@ progression-modal-placeholder-table = { $value }: 0
 progression-modal-label-then-every = Then one more every (optional)
 progression-modal-placeholder-then-every = Leave blank to stop at the last row
 progression-modal-label-table-mode = The amounts above are
-progression-modal-table-mode-totals = Running totals (level 3 needs 900 in all)
-progression-modal-table-mode-perStep = Cost of each step (level 3 costs 600 more)
+progression-modal-table-mode-totals = Running Totals: The total amount needed for each value.
+progression-modal-table-mode-perStep = Cost of Each Step: The amount needed to progress from the previous value.
 progression-modal-title-rename-legacy = Rename Experience Track
 
 ## Configuration: presets
@@ -342,19 +336,22 @@ progression-rewards-heading-bonus-for = **Bonus for { $characterName }**
 progression-rewards-bonus-hint = Choose a party member above to give them a bonus on top of the party rewards.
 progression-rewards-bonus-no-party = Nobody has joined this quest yet. Bonuses can be added once there is a party.
 progression-rewards-each = { $line } ({ $share } each)
-progression-rewards-split-leftover = Due to an uneven split, you must manually distribute: { $rewards }
+progression-rewards-split-leftover = Due to an uneven split, you must manually distribute:
 progression-rewards-more-lines = ...and { $count } more
 progression-rewards-modal-title-party = Each Party Member Receives
 progression-rewards-modal-title-partySplit = Split Among the Party
 progression-rewards-modal-title-bonus = Bonus for One Character
 progression-rewards-error-no-character = Choose a party member before adding a bonus.
 progression-rewards-field-undistributed = Not Given Out
-progression-rewards-dropped-currency = { $name } is no longer a currency on this server
 progression-rp-reward-progression = {"**"}Progression:{"**"}
 
 ## Modify Player
 
-progression-modify-help = Enter an amount to add it. Put a minus sign in front to remove it. For progression, put an equals sign in front to set the value exactly, like `Experience: =1000`.
+progression-modify-help =
+    Example Formats:
+    - Experience: 1000 (adds 1000 experience)
+    - gold: -50 (removes 50 gold)
+    - Reputation: =100 (sets reputation to 100)
 progression-modify-error-nothing = Nothing to change. Enter at least one amount that isn't zero.
 
 ## Character displays
