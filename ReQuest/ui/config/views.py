@@ -22,6 +22,7 @@ from titlecase import titlecase
 from ReQuest.ui.common import modals as common_modals, views as common_views
 from ReQuest.ui.common.views import LocaleLayoutView
 from ReQuest.ui.common.buttons import MenuViewButton, BackButton
+from ReQuest.ui.common.requirements import RequirementsTarget, RequirementsView
 from ReQuest.ui.common.enums import (
     InventoryType, QuestRoleMode, ShopChannelType, RestockMode, ScheduleType, RoleplayMode,
     RoleplayNotificationMode
@@ -31,7 +32,8 @@ from ReQuest.ui.config.buttons import AddShopJSONButton
 from ReQuest.utilities.constants import (
     ConfigFields, CurrencyFields, ShopFields, RestockFields, RoleplayFields, CommonFields,
     DatabaseCollections, DiscordLimits, DisplayLimits, MAX_QUEST_ROLES_PER_GM,
-    RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS, AwardSource, ProgressionFields, ProgressionLimits
+    RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS, AwardSource, CharacterFields, ProgressionFields, ProgressionLimits,
+    SheetFields, SheetLimits, SheetSection
 )
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE
 from ReQuest.utilities.currency import (
@@ -47,8 +49,13 @@ from ReQuest.utilities.discord_utils import (
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
 from ReQuest.utilities.progression import (
     RenderableInputError, find_track, format_value, get_tracks, is_derived, is_hidden, require_valid_config,
-    track_default, track_max
+    resolve_values, track_default, track_max
 )
+from ReQuest.utilities.character_sheet import (
+    SAMPLE_GUILD_ID, build_sheet_pages, format_summary, get_sheet_config, sample_character, save_sheet_config,
+    sheet_sections, sheet_tracks, summary_tracks, visible_tracks
+)
+from ReQuest.utilities.requirements import requirement_lines
 from ReQuest.utilities.progression_config import (
     EXAMPLE_CONFIG, WARNING_SOURCE, add_tracks, available_sources, clear_derivation, clear_track_values,
     dependents_of, export_config, find_reward_warnings, format_diff, format_labels, format_range,
@@ -2213,6 +2220,18 @@ class ConfigPlayersView(LocaleLayoutView):
         container.add_item(new_character_section)
         container.add_item(Separator())
 
+        sheet_section = Section(
+            accessory=MenuViewButton(
+                ConfigCharacterSheetView,
+                t(locale, 'progression-layout-btn-open')[:DiscordLimits.BUTTON_LABEL]
+            )
+        )
+        sheet_section.add_item(TextDisplay(
+            t(locale, 'progression-layout-menu-label') + '\n' + t(locale, 'progression-layout-menu-desc')
+        ))
+        container.add_item(sheet_section)
+        container.add_item(Separator())
+
         player_board_section = Section(accessory=buttons.PlayerBoardPurgeButton(self))
         player_board_section.add_item(TextDisplay(
             t(locale, 'config-label-player-board-purge') + '\n' +
@@ -2227,6 +2246,126 @@ class ConfigPlayersView(LocaleLayoutView):
             self.build_view()
         except Exception as e:
             await log_exception(e)
+
+
+class ConfigCharacterSheetView(LocaleLayoutView):
+    KIND_SECTIONS = 'sections'
+    KIND_TRACKS = 'tracks'
+    KIND_SUMMARY = 'summary'
+    PREVIEW_LIMIT = 1800
+
+    def __init__(self):
+        super().__init__(timeout=None)
+        self.config = {}
+        self.sheet = {}
+        self.currency_config = None
+
+    async def setup(self, bot, guild):
+        try:
+            self.config = await get_progression_config(bot, guild.id)
+            self.sheet = await get_sheet_config(bot, guild.id)
+            self.currency_config = await get_cached_data(
+                bot=bot,
+                mongo_database=bot.gdb,
+                collection_name=DatabaseCollections.CURRENCY,
+                query={CommonFields.ID: guild.id}
+            )
+            self.build_view()
+        except Exception as e:
+            await log_exception(e)
+
+    def build_view(self):
+        self.clear_items()
+        locale = getattr(self, 'locale', DEFAULT_LOCALE)
+        container = Container()
+
+        header_section = Section(accessory=BackButton(ConfigPlayersView, locale=locale))
+        header_section.add_item(TextDisplay(
+            t(locale, 'progression-layout-title') + '\n' + t(locale, 'progression-layout-desc')
+        ))
+        container.add_item(header_section)
+        container.add_item(Separator())
+
+        container.add_item(TextDisplay(t(locale, 'progression-layout-label-sections')))
+        container.add_item(ActionRow(selects.SheetLayoutSelect(
+            self, self.KIND_SECTIONS, 'progression-layout-select-sections',
+            [(section, t(locale, f'progression-layout-section-{section}')) for section in SheetSection.ALL],
+            sheet_sections(self.sheet), len(SheetSection.ALL)
+        )))
+
+        track_options = [
+            (track[ProgressionFields.KEY], track.get(ProgressionFields.NAME, ''))
+            for track in visible_tracks(self.config)
+        ]
+        if track_options:
+            container.add_item(TextDisplay(t(locale, 'progression-layout-label-tracks')))
+            container.add_item(ActionRow(selects.SheetLayoutSelect(
+                self, self.KIND_TRACKS, 'progression-layout-select-tracks', track_options,
+                [track[ProgressionFields.KEY] for track in sheet_tracks(self.config, self.sheet)],
+                len(track_options)
+            )))
+            container.add_item(TextDisplay(t(locale, 'progression-layout-label-summary',
+                                             max=SheetLimits.SUMMARY_TRACKS)))
+            container.add_item(ActionRow(selects.SheetLayoutSelect(
+                self, self.KIND_SUMMARY, 'progression-layout-select-summary', track_options,
+                [track[ProgressionFields.KEY] for track in summary_tracks(self.config, self.sheet)],
+                SheetLimits.SUMMARY_TRACKS
+            )))
+        else:
+            container.add_item(TextDisplay(t(locale, 'progression-layout-no-tracks')))
+        container.add_item(ActionRow(_progression_button(
+            locale, 'progression-layout-btn-reset', ButtonStyle.danger, 'sheet_layout_reset', self.reset,
+            disabled=not any(field in self.sheet for field in (
+                SheetFields.SECTIONS, SheetFields.EXCLUDED_TRACKS, SheetFields.SUMMARY_TRACKS
+            ))
+        )))
+        container.add_item(Separator())
+
+        sample = sample_character(locale, self.config)
+        name = escape_markdown(sample[CharacterFields.NAME])
+        summary = format_summary(
+            locale, self.config, resolve_values(self.config, sample, SAMPLE_GUILD_ID), self.sheet
+        )
+        list_line = f'**{name}**' + (f' - {escape_markdown(summary)}' if summary else '')
+        container.add_item(TextDisplay(t(locale, 'progression-layout-preview-list') + '\n' + list_line))
+        container.add_item(Separator())
+
+        pages = build_sheet_pages(locale, sample, self.config, self.sheet, SAMPLE_GUILD_ID, self.currency_config)
+        body = '\n\n'.join(text for _, text in pages[0]) or t(locale, 'progression-sheet-empty')
+        container.add_item(TextDisplay(truncate_text(
+            t(locale, 'progression-layout-preview-sheet') + '\n'
+            + t(locale, 'progression-sheet-title', characterName=name) + '\n' + body,
+            self.PREVIEW_LIMIT
+        )))
+        self.add_item(container)
+
+    async def set_choice(self, interaction, kind, values):
+        try:
+            await interaction.response.defer()
+            config = await get_progression_config(interaction.client, interaction.guild_id)
+            keys = [track[ProgressionFields.KEY] for track in visible_tracks(config)]
+            if kind == self.KIND_SECTIONS:
+                fields = {SheetFields.SECTIONS: [section for section in SheetSection.ALL if section in values]}
+            elif kind == self.KIND_TRACKS:
+                fields = {SheetFields.EXCLUDED_TRACKS: [key for key in keys if key not in values]}
+            else:
+                fields = {SheetFields.SUMMARY_TRACKS: [
+                    key for key in keys if key in values
+                ][:SheetLimits.SUMMARY_TRACKS]}
+            await save_sheet_config(interaction.client, interaction.guild_id, set_fields=fields)
+            await _refresh_progression_view(self, interaction)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    async def reset(self, interaction):
+        try:
+            await interaction.response.defer()
+            await save_sheet_config(interaction.client, interaction.guild_id, unset_fields=(
+                SheetFields.SECTIONS, SheetFields.EXCLUDED_TRACKS, SheetFields.SUMMARY_TRACKS
+            ))
+            await _refresh_progression_view(self, interaction)
+        except Exception as e:
+            await log_exception(e, interaction)
 
 
 class ConfigNewCharacterView(LocaleLayoutView):
@@ -3497,6 +3636,72 @@ class ManageShopView(LocaleLayoutView):
         self.shop_data = new_data
 
 
+class ShopRequirementsTarget(RequirementsTarget):
+    """
+    The requirements of a shop, or of one item in it when an item name is given.
+    """
+
+    def __init__(self, channel_id: str, shop_data: dict, item_name: str = None):
+        self.channel_id = channel_id
+        self.shop_data = shop_data
+        self.item_name = item_name
+
+    async def _fresh(self, bot, guild_id) -> dict:
+        query = await get_cached_data(
+            bot=bot,
+            mongo_database=bot.gdb,
+            collection_name=DatabaseCollections.SHOPS,
+            query={CommonFields.ID: guild_id}
+        )
+        shop_data = ((query or {}).get(ShopFields.SHOP_CHANNELS) or {}).get(self.channel_id)
+        if not shop_data:
+            raise UserFeedbackError(message_id='config-error-shop-data-not-found')
+        self.shop_data = shop_data
+        return shop_data
+
+    def _holder(self, shop_data) -> dict:
+        if self.item_name is None:
+            return shop_data
+        for item in shop_data.get(ShopFields.SHOP_STOCK) or []:
+            if item.get(CommonFields.NAME) == self.item_name:
+                return item
+        raise UserFeedbackError(message_id='config-error-item-not-found-in-stock')
+
+    async def load(self, bot, guild_id) -> list:
+        return self._holder(await self._fresh(bot, guild_id)).get(ShopFields.REQUIREMENTS) or []
+
+    async def save(self, bot, guild_id, requirements: list):
+        shop_data = await self._fresh(bot, guild_id)
+        holder = self._holder(shop_data)
+        if requirements:
+            holder[ShopFields.REQUIREMENTS] = requirements
+        else:
+            holder.pop(ShopFields.REQUIREMENTS, None)
+        await update_cached_data(
+            bot=bot,
+            mongo_database=bot.gdb,
+            collection_name=DatabaseCollections.SHOPS,
+            query={CommonFields.ID: guild_id},
+            update_data={'$set': {f'{ShopFields.SHOP_CHANNELS}.{self.channel_id}': shop_data}}
+        )
+
+    def name(self, locale) -> str:
+        shop_name = self.shop_data.get(ShopFields.SHOP_NAME, '')
+        if self.item_name is None:
+            return t(locale, 'progression-requirements-shop-name', shopName=shop_name)
+        return t(locale, 'progression-requirements-item-name', itemName=self.item_name, shopName=shop_name)
+
+    def back_view(self):
+        return EditShopView(self.channel_id, self.shop_data)
+
+
+def format_requirement_summary(locale, config, requirements, public: bool = True) -> str:
+    lines = requirement_lines(locale, config, requirements, public=public)
+    if not lines:
+        return ''
+    return t(locale, 'progression-requirements-item-label', requirements='; '.join(lines))
+
+
 class EditShopView(LocaleLayoutView):
     def __init__(self, channel_id: str, shop_data: dict):
         super().__init__(timeout=None)
@@ -3504,10 +3709,11 @@ class EditShopView(LocaleLayoutView):
         self.shop_data = shop_data
         self.all_stock = self.shop_data.get(ShopFields.SHOP_STOCK, [])
 
-        self.items_per_page = 6
+        self.items_per_page = 4
         self.current_page = 0
         self.total_pages = math.ceil(len(self.all_stock) / self.items_per_page)
         self.currency_config = {}
+        self.progression_config = {}
 
     async def setup(self, bot, guild):
         try:
@@ -3517,6 +3723,7 @@ class EditShopView(LocaleLayoutView):
                 collection_name=DatabaseCollections.CURRENCY,
                 query={CommonFields.ID: guild.id}
             )
+            self.progression_config = await get_progression_config(bot, guild.id)
 
             self.build_view()
         except Exception as e:
@@ -3558,7 +3765,16 @@ class EditShopView(LocaleLayoutView):
         header_buttons.add_item(buttons.AddItemButton(self))
         header_buttons.add_item(buttons.EditShopDetailsButton(self))
         header_buttons.add_item(buttons.ConfigStockLimitsButton(self))
+        header_buttons.add_item(_progression_button(
+            locale, 'progression-requirements-btn-open', ButtonStyle.secondary, 'shop_requirements',
+            self._requirements_callback(None)
+        ))
         container.add_item(header_buttons)
+        shop_requirements = format_requirement_summary(
+            locale, self.progression_config, self.shop_data.get(ShopFields.REQUIREMENTS), public=False
+        )
+        if shop_requirements:
+            container.add_item(TextDisplay(escape_markdown(truncate_text(shop_requirements, 500))))
         container.add_item(Separator())
 
         start_index = self.current_page * self.items_per_page
@@ -3586,10 +3802,21 @@ class EditShopView(LocaleLayoutView):
                 desc = escape_markdown(truncate_text(item_description, DisplayLimits.ITEM_DESCRIPTION))
                 display_string += f'\n*{desc}*'
 
+            item_requirements = format_requirement_summary(
+                locale, self.progression_config, item.get(ShopFields.REQUIREMENTS), public=False
+            )
+            if item_requirements:
+                display_string += f'\n-# {escape_markdown(truncate_text(item_requirements, 300))}'
+
             container.add_item(TextDisplay(display_string))
 
             item_buttons = ActionRow()
             item_buttons.add_item(buttons.EditShopItemButton(item, self))
+            item_buttons.add_item(_progression_button(
+                locale, 'progression-requirements-btn-open', ButtonStyle.secondary,
+                f'shop_item_requirements_{item.get(CommonFields.NAME)}',
+                self._requirements_callback(item.get(CommonFields.NAME))
+            ))
             item_buttons.add_item(buttons.DeleteShopItemButton(item, self))
 
             container.add_item(item_buttons)
@@ -3662,6 +3889,17 @@ class EditShopView(LocaleLayoutView):
             locale = getattr(self, 'locale', DEFAULT_LOCALE)
             logging.error(f'Failed to send PageJumpModal: {e}')
             await interaction.response.send_message(t(locale, 'common-error-page-selector'), ephemeral=True)
+
+    def _requirements_callback(self, item_name):
+        async def callback(interaction):
+            try:
+                await interaction.response.defer()
+                view = RequirementsView(ShopRequirementsTarget(self.channel_id, self.shop_data, item_name))
+                await setup_view(view, interaction)
+                await interaction.edit_original_response(view=view)
+            except Exception as e:
+                await log_exception(e, interaction)
+        return callback
 
     def update_stock(self, new_stock: list):
         self.all_stock = new_stock

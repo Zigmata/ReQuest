@@ -816,25 +816,6 @@ def format_track_lines(locale, config, values: dict, include_hidden: bool = Fals
     return lines
 
 
-def format_summary(locale, config, values: dict, limit: int = 3) -> str:
-    """
-    Summarise a character's first few visible tracks on one line, using abbreviations where a track has one.
-    """
-    entries = []
-    for track in get_tracks(config):
-        key = track.get(ProgressionFields.KEY)
-        if key not in values or is_hidden(track):
-            continue
-        entries.append(t(
-            locale, 'progression-summary-entry',
-            name=track.get(ProgressionFields.ABBR) or track[ProgressionFields.NAME],
-            value=format_value(locale, track, values[key])
-        ))
-        if len(entries) >= limit:
-            break
-    return t(locale, 'progression-summary-separator').join(entries)
-
-
 def check_requirements(config, values: dict, requirements) -> list:
     """
     Return the requirements a character does not meet. Requirements naming a track the server no longer

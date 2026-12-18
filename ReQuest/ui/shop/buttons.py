@@ -13,7 +13,7 @@ from ReQuest.utilities.shop import clear_cart_and_release_stock, get_shop_stock,
 
 
 class ShopItemButton(Button):
-    def __init__(self, item, cost_string='Free', stock_info=None, locale=None):
+    def __init__(self, item, cost_string='Free', stock_info=None, locale=None, locked=False):
         """
         Button to add item to cart or view purchase options.
 
@@ -21,6 +21,7 @@ class ShopItemButton(Button):
         :param cost_string: Formatted cost string for display
         :param stock_info: Dict with ShopFields.AVAILABLE and ShopFields.RESERVED counts, or None if unlimited
         :param locale: Locale for translation
+        :param locked: True when the player's active character does not meet the item's requirements
         """
         locale = locale or DEFAULT_LOCALE
         costs = item.get(ShopFields.COSTS, [])
@@ -31,7 +32,11 @@ class ShopItemButton(Button):
             if available <= 0:
                 is_out_of_stock = True
 
-        if is_out_of_stock:
+        if locked:
+            label = t(locale, 'progression-requirements-btn-locked')[:DiscordLimits.BUTTON_LABEL]
+            style = ButtonStyle.secondary
+            disabled = True
+        elif is_out_of_stock:
             label = t(locale, 'shop-btn-out-of-stock')[:DiscordLimits.BUTTON_LABEL]
             style = ButtonStyle.secondary
             disabled = True

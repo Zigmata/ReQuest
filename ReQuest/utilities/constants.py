@@ -10,6 +10,7 @@ class CharacterFields:
     TRACKS = 'tracks'
     LEGACY_XP_RESOLVED = 'legacyXpResolved'
     NAME = 'name'
+    NOTE = 'note'
 
 
 class QuestFields:
@@ -20,7 +21,8 @@ class QuestFields:
     TITLE = 'title'
     DESCRIPTION = 'description'
     MAX_PARTY_SIZE = 'maxPartySize'
-    RESTRICTIONS = 'restrictions'
+    LEGACY_RESTRICTIONS = 'restrictions'
+    REQUIREMENTS = 'requirements'
     GM = 'gm'
     PARTY = 'party'
     WAIT_LIST = 'waitList'
@@ -61,6 +63,7 @@ class ShopFields:
     ENABLED = 'enabled'
     CHANNEL_TYPE = 'channelType'
     PARENT_FORUM_ID = 'parentForumId'
+    REQUIREMENTS = 'requirements'
 
 
 class CurrencyFields:
@@ -219,6 +222,7 @@ class DatabaseCollections:
     PENDING_CHARACTERS = 'pendingCharacters'
     SCHEMA_VERSION = 'schemaVersion'
     PROGRESSION = 'progression'
+    CHARACTER_SHEET = 'characterSheet'
 
 
 class SchemaVersionFields:
@@ -256,6 +260,27 @@ class ProgressionFields:
     THRESHOLDS = 'thresholds'
     THEN_EVERY = 'thenEvery'
     PROGRESS_DISPLAY = 'progressDisplay'
+
+
+class SheetFields:
+    SECTIONS = 'sections'
+    EXCLUDED_TRACKS = 'excludedTracks'
+    SUMMARY_TRACKS = 'summaryTracks'
+
+
+class SheetSection:
+    NOTE = 'note'
+    PROGRESSION = 'progression'
+    INVENTORY = 'inventory'
+    ALL = (NOTE, PROGRESSION, INVENTORY)
+
+
+class RequirementLimits:
+    PER_TARGET = 10
+
+
+class SheetLimits:
+    SUMMARY_TRACKS = 3
 
 
 class AwardSource:

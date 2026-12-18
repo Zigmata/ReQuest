@@ -1,5 +1,5 @@
 # Build deps
-FROM dhi.io/python:3.15-alpine3.23-dev AS builder
+FROM dhi.io/python:3.15-alpine3.24-dev AS builder
 
 RUN apk add --no-cache \
       build-base \
@@ -20,7 +20,7 @@ RUN pip install -U pip && \
     find /install \( -name '*.c' -o -name '*.pyx' -o -name '*.pxd' -o -name '*.h' \) -delete
 
 # Prod image
-FROM dhi.io/python:3.15-alpine3.23
+FROM dhi.io/python:3.15-alpine3.24
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \

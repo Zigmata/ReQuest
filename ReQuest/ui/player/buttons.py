@@ -175,6 +175,27 @@ class ValidationRetryButton(Button):
             await log_exception(e, interaction)
 
 
+class ViewCharacterSheetButton(Button):
+    def __init__(self, calling_view, character_id):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        super().__init__(
+            label=t(locale, 'progression-sheet-btn-view')[:DiscordLimits.BUTTON_LABEL],
+            style=ButtonStyle.secondary,
+            custom_id=f'view_character_{character_id}'
+        )
+        self.character_id = character_id
+
+    async def callback(self, interaction: discord.Interaction):
+        try:
+            from ReQuest.ui.player.views import CharacterSheetView
+            await interaction.response.defer()
+            view = CharacterSheetView(self.character_id)
+            await setup_view(view, interaction)
+            await interaction.edit_original_response(view=view)
+        except Exception as e:
+            await log_exception(e, interaction)
+
+
 class RemoveCharacterButton(Button):
     def __init__(self, calling_view, character_id, character_name):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)

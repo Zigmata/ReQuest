@@ -360,6 +360,85 @@ progression-value-line = { $name }: { $value }
 progression-summary-entry = { $name } { $value }
 progression-summary-separator = {" · "}
 progression-sheet-heading = {"**"}Progression{"**"}
+progression-sheet-heading-progression = {"**"}Progression{"**"}
+progression-sheet-heading-inventory = {"**"}Possessions{"**"}
+progression-sheet-note = *{ $note }*
+progression-sheet-line = {"**"}{ $name }:{"**"} { $value }
+progression-sheet-nested = -# { $line }
+progression-sheet-with-progress = { $line } · { $progress }
+progression-sheet-progress-more = { $amount } more to { $target }
+progression-sheet-progress-step = { $current } / { $needed } to { $target }
+progression-sheet-value-maximum = { $value } (maximum)
+progression-sheet-value-of = { $value } of { $max }
+progression-sheet-title = {"**"}{ $characterName }{"**"}
+progression-sheet-title-active = {"**"}{ $characterName }{"**"} (Active)
+progression-sheet-empty = Nothing to show.
+progression-sheet-missing = This character no longer exists.
+progression-sheet-btn-view = View
+progression-sheet-sample-name = Sample Character
+progression-sheet-sample-note = A note the player wrote about this character.
+progression-sheet-sample-item = Healing Potion
+
+## Requirements (gates)
+
+progression-requirement-line = { $name }: { $range }
+progression-requirement-between = { $min } to { $max }
+progression-requirement-exactly = exactly { $value }
+progression-requirement-at-least = { $value } or higher
+progression-requirement-at-most = { $value } or lower
+progression-requirement-unmet = { $name }: { $range } (yours: { $current })
+progression-requirement-unmet-hidden = This character does not qualify.
+progression-requirements-label = {"**"}Requirements:{"**"}
+progression-requirements-title = {"**"}Requirements: { $name }{"**"}
+progression-requirements-desc = Characters must meet all of these.
+progression-requirements-no-tracks = This server has no progression tracks, so there is nothing to require yet.
+progression-requirements-none = No requirements. Any character qualifies.
+progression-requirements-btn-add = Add Requirement
+progression-requirements-btn-open = Requirements
+progression-requirements-select-track = Choose a track
+progression-requirements-modal-title = Requirement: { $name }
+progression-requirements-modal-label-min = Minimum (blank for none)
+progression-requirements-modal-label-max = Maximum (blank for none)
+progression-requirements-modal-placeholder = This track's range is { $range }
+progression-requirements-line-deleted = ⚠️ `{ $key }`: deleted track, not enforced
+progression-requirements-line-out-of-range = { $line } ⚠️ outside the track's range ({ $range })
+progression-requirements-error-limit = A list can have at most { $max } requirements.
+progression-config-error-requirement-minimum = The minimum must be a whole number, or blank.
+progression-config-error-requirement-maximum = The maximum must be a whole number, or blank.
+progression-config-error-requirement-empty = Enter a minimum, a maximum, or both.
+progression-config-error-requirement-order = The minimum can't be higher than the maximum.
+progression-requirements-quest-failed = {"**"}{ $characterName }{"**"} does not meet the requirements for {"**"}{ $questTitle }{"**"}:
+progression-requirements-quest-party-warning = ⚠️ No longer meet the requirements: { $members }
+progression-requirements-shop-failed = {"**"}{ $characterName }{"**"} does not meet the requirements for {"**"}{ $shopName }{"**"}:
+progression-requirements-item-failed = {"**"}{ $characterName }{"**"} does not meet the requirements for {"**"}{ $itemName }{"**"}:
+progression-requirements-checkout-failed = {"**"}{ $characterName }{"**"} does not meet the requirements for these items. Remove them from the cart to check out:
+progression-requirements-checkout-item = {"**"}{ $itemName }{"**"}: { $reasons }
+progression-requirements-shop-no-character = This shop has requirements. Activate a character to see whether it qualifies.
+progression-requirements-item-label = Requires { $requirements }
+progression-requirements-btn-locked = Not Eligible
+progression-requirements-shop-name = { $shopName } (whole shop)
+progression-requirements-item-name = { $itemName } in { $shopName }
+
+## Character sheet layout (admin)
+
+progression-layout-menu-label = {"**"}Character Sheet{"**"}
+progression-layout-menu-desc = Choose what players see on their character sheets and in their character list.
+progression-layout-btn-open = Character Sheet
+progression-layout-title = {"**"}Server Configuration - Character Sheet{"**"}
+progression-layout-desc = Choose what players see. The preview below uses a made-up character and updates as you change things. Hidden tracks never appear to players.
+progression-layout-label-sections = Sections on the sheet:
+progression-layout-label-tracks = Tracks on the sheet:
+progression-layout-label-summary = Tracks beside the name in the character list (up to { $max }):
+progression-layout-select-sections = Choose sections
+progression-layout-select-tracks = Choose tracks for the sheet
+progression-layout-select-summary = Choose tracks for the character list
+progression-layout-section-note = Character note
+progression-layout-section-progression = Progression
+progression-layout-section-inventory = Possessions
+progression-layout-btn-reset = Reset to Default
+progression-layout-preview-list = {"**"}Preview: Character List{"**"}
+progression-layout-preview-sheet = {"**"}Preview: Character Sheet{"**"}
+progression-layout-no-tracks = This server has no visible tracks, so there is nothing to choose here yet.
 
 ## Legacy XP prompt
 

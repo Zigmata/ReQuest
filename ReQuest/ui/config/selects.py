@@ -1015,6 +1015,31 @@ class TrackAwardViaSelect(Select):
         await self.calling_view.set_award_via(interaction, self.values)
 
 
+class SheetLayoutSelect(Select):
+    """
+    A multiple-choice select in the character sheet designer.
+    """
+
+    def __init__(self, calling_view, kind, placeholder_id, options, chosen, max_values):
+        locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
+        super().__init__(
+            placeholder=t(locale, placeholder_id)[:DiscordLimits.SELECT_PLACEHOLDER],
+            options=[
+                discord.SelectOption(label=label[:DiscordLimits.STRING_SELECT_OPTION_LABEL], value=value,
+                                     default=value in chosen)
+                for value, label in options[:DiscordLimits.SELECT_OPTIONS]
+            ],
+            min_values=0,
+            max_values=max(1, min(max_values, len(options), DiscordLimits.SELECT_OPTIONS)),
+            custom_id=f'sheet_layout_{kind}_select'
+        )
+        self.calling_view = calling_view
+        self.kind = kind
+
+    async def callback(self, interaction: discord.Interaction):
+        await self.calling_view.set_choice(interaction, self.kind, self.values)
+
+
 class TrackSourceSelect(Select):
     def __init__(self, calling_view, sources):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)

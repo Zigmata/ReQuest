@@ -41,7 +41,8 @@ from ReQuest.utilities.discord_utils import (
 )
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
 from ReQuest.utilities.legacy_xp import apply_legacy_xp, legacy_xp_track, pending_legacy_xp, remove_legacy_xp
-from ReQuest.utilities.progression import format_award_lines, format_number, format_summary, resolve_values
+from ReQuest.utilities.character_sheet import build_sheet_pages, format_summary, get_sheet_config
+from ReQuest.utilities.progression import format_award_lines, format_number, resolve_values
 from ReQuest.utilities.progression_config import get_progression_config
 
 logger = logging.getLogger(__name__)
@@ -120,10 +121,11 @@ class CharacterBaseView(LocaleLayoutView):
         self.active_character_id = None
         self.sorted_characters = []
         self.progression_config = {}
+        self.sheet_config = {}
         self.guild_id = None
         self.pending_character = None
 
-        self.items_per_page = 6
+        self.items_per_page = 5
         self.current_page = 0
         self.total_pages = 1
 
@@ -148,15 +150,9 @@ class CharacterBaseView(LocaleLayoutView):
                 key=lambda x: x[1].get(CharacterFields.NAME, '').lower()
             )
 
-            self.total_pages = math.ceil(len(self.sorted_characters) / self.items_per_page)
-            if self.total_pages == 0:
-                self.total_pages = 1
-
-            if self.current_page >= self.total_pages:
-                self.current_page = max(0, self.total_pages - 1)
-
             self.guild_id = interaction.guild_id
             self.progression_config = await get_progression_config(bot, interaction.guild_id)
+            self.sheet_config = await get_sheet_config(bot, interaction.guild_id)
 
             pending_id = f'{interaction.user.id}_{interaction.guild_id}'
             self.pending_character = await get_cached_data(
@@ -165,6 +161,14 @@ class CharacterBaseView(LocaleLayoutView):
                 collection_name=DatabaseCollections.PENDING_CHARACTERS,
                 query={CommonFields.ID: pending_id}
             )
+
+            self.items_per_page = 4 if self.pending_character else 5
+            self.total_pages = math.ceil(len(self.sorted_characters) / self.items_per_page)
+            if self.total_pages == 0:
+                self.total_pages = 1
+
+            if self.current_page >= self.total_pages:
+                self.current_page = max(0, self.total_pages - 1)
 
             self.build_view()
         except Exception as e:
@@ -213,7 +217,7 @@ class CharacterBaseView(LocaleLayoutView):
                 note = character_data.get('note', '')
                 summary = format_summary(
                     locale, self.progression_config,
-                    resolve_values(self.progression_config, character_data, self.guild_id)
+                    resolve_values(self.progression_config, character_data, self.guild_id), self.sheet_config
                 )
 
                 display_name = f"**{name}**"
@@ -234,6 +238,7 @@ class CharacterBaseView(LocaleLayoutView):
                     activate_button.style = discord.ButtonStyle.success
 
                 actions.add_item(activate_button)
+                actions.add_item(buttons.ViewCharacterSheetButton(self, character_id))
                 if (is_active and pending_legacy_xp(character_data)
                         and legacy_xp_track(self.progression_config) is not None):
                     actions.add_item(buttons.AssignLegacyXpButton(self, character_id))
@@ -274,6 +279,111 @@ class CharacterBaseView(LocaleLayoutView):
             next_button.callback = self.next_page
             nav_row.add_item(next_button)
 
+            self.add_item(nav_row)
+
+    async def prev_page(self, interaction):
+        if self.current_page > 0:
+            self.current_page -= 1
+            self.build_view()
+            await interaction.response.edit_message(view=self)
+
+    async def next_page(self, interaction):
+        if self.current_page < self.total_pages - 1:
+            self.current_page += 1
+            self.build_view()
+            await interaction.response.edit_message(view=self)
+
+    async def show_page_jump_modal(self, interaction):
+        try:
+            await interaction.response.send_modal(common_modals.PageJumpModal(self))
+        except Exception as e:
+            await log_exception(e, interaction)
+
+
+class CharacterSheetView(LocaleLayoutView):
+    def __init__(self, character_id):
+        super().__init__(timeout=None)
+        self.character_id = character_id
+        self.character = None
+        self.is_active = False
+        self.pages = [[]]
+
+        self.current_page = 0
+        self.total_pages = 1
+
+    async def setup(self, interaction):
+        try:
+            bot = interaction.client
+            locale = getattr(self, 'locale', DEFAULT_LOCALE)
+            player = await get_cached_data(
+                bot=bot,
+                mongo_database=bot.mdb,
+                collection_name=DatabaseCollections.CHARACTERS,
+                query={CommonFields.ID: interaction.user.id}
+            ) or {}
+            self.character = (player.get(CharacterFields.CHARACTERS) or {}).get(self.character_id)
+            self.is_active = (
+                (player.get(CharacterFields.ACTIVE_CHARACTERS) or {}).get(str(interaction.guild_id))
+                == self.character_id
+            )
+            if self.character is not None:
+                currency_config = await get_cached_data(
+                    bot=bot,
+                    mongo_database=bot.gdb,
+                    collection_name=DatabaseCollections.CURRENCY,
+                    query={CommonFields.ID: interaction.guild_id}
+                )
+                self.pages = build_sheet_pages(
+                    locale, self.character, await get_progression_config(bot, interaction.guild_id),
+                    await get_sheet_config(bot, interaction.guild_id), interaction.guild_id, currency_config
+                )
+            self.total_pages = len(self.pages)
+            self.current_page = max(0, min(self.current_page, self.total_pages - 1))
+            self.build_view()
+        except Exception as e:
+            await log_exception(e, interaction)
+
+    def build_view(self):
+        self.clear_items()
+        locale = getattr(self, 'locale', DEFAULT_LOCALE)
+        container = Container()
+
+        header_section = Section(accessory=BackButton(CharacterBaseView, locale=locale))
+        if self.character is None:
+            header_section.add_item(TextDisplay(t(locale, 'progression-sheet-missing')))
+            container.add_item(header_section)
+            self.add_item(container)
+            return
+
+        title_id = 'progression-sheet-title-active' if self.is_active else 'progression-sheet-title'
+        header_section.add_item(TextDisplay(t(
+            locale, title_id,
+            characterName=escape_markdown(truncate_text(self.character.get(CharacterFields.NAME, ''), 200))
+        )))
+        container.add_item(header_section)
+
+        page = self.pages[self.current_page]
+        if not page:
+            container.add_item(Separator())
+            container.add_item(TextDisplay(t(locale, 'progression-sheet-empty')))
+        for _, text in page:
+            container.add_item(Separator())
+            container.add_item(TextDisplay(text))
+        self.add_item(container)
+
+        if self.total_pages > 1:
+            nav_row = ActionRow()
+            for label, custom_id, callback, disabled in (
+                (t(locale, 'common-btn-previous'), 'sheet_prev', self.prev_page, self.current_page == 0),
+                (t(locale, 'common-page-label', current=self.current_page + 1, total=self.total_pages),
+                 'sheet_page', self.show_page_jump_modal, False),
+                (t(locale, 'common-btn-next'), 'sheet_next', self.next_page,
+                 self.current_page >= self.total_pages - 1)
+            ):
+                button = Button(label=label[:DiscordLimits.BUTTON_LABEL], style=discord.ButtonStyle.secondary,
+                                custom_id=custom_id, disabled=disabled)
+                button.callback = callback
+                nav_row.add_item(button)
             self.add_item(nav_row)
 
     async def prev_page(self, interaction):

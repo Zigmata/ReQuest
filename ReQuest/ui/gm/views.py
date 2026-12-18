@@ -18,12 +18,13 @@ from discord.ui import (
 
 from ReQuest.ui.common.buttons import MenuDoneButton, BackButton
 from ReQuest.ui.common.modals import PageJumpModal
+from ReQuest.ui.common.requirements import RequirementsTarget, RequirementsView
 from ReQuest.ui.common.views import MenuBaseView, LocaleLayoutView
 from ReQuest.ui.gm import buttons, selects
 from ReQuest.utilities.character import batch_update_character
 from ReQuest.utilities.constants import (
     AwardSource, CharacterFields, QuestFields, QuestStatus, ConfigFields, CommonFields, DatabaseCollections,
-    DiscordLimits, RewardFields
+    DiscordLimits, ProgressionFields, RewardFields
 )
 from ReQuest.utilities.containers import format_inventory_by_container
 from ReQuest.utilities.db_cache import (
@@ -39,6 +40,9 @@ from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE, resolve_locale
 from ReQuest.utilities.progression import format_track_lines, resolve_values
 from ReQuest.utilities.progression_config import get_progression_config
+from ReQuest.utilities.requirements import (
+    check_character, clean_requirements, requirement_lines, unmet_requirements
+)
 from ReQuest.utilities.rewards import (
     RewardPayload, describe_leftover, describe_reward, format_payout_lines, payload_from_document,
     plan_quest_rewards, resolve_payout, split_reward
@@ -142,6 +146,47 @@ async def notify_promoted_players(bot, guild, quest, promoted):
                     await member.add_roles(role)
                 except Exception as e:
                     logger.warning(f'Could not add party role {role.id} to promoted member {member.id}: {e}')
+
+
+def quest_requirements_text(locale, config, quest, public: bool = True) -> str:
+    """
+    The requirements block shown under a quest's title
+    """
+    lines = requirement_lines(locale, config, quest.get(QuestFields.REQUIREMENTS), public=public)
+    if not public:
+        known = {track.get(ProgressionFields.KEY) for track in (config or {}).get(ProgressionFields.TRACKS) or []}
+        lines.extend(
+            t(locale, 'progression-requirements-line-deleted', key=requirement[ProgressionFields.SOURCE_TRACK])
+            for requirement in clean_requirements(quest.get(QuestFields.REQUIREMENTS))
+            if requirement[ProgressionFields.SOURCE_TRACK] not in known
+        )
+    if not lines:
+        return ''
+    return '\n'.join([t(locale, 'progression-requirements-label'),
+                      *(f'- {escape_markdown(truncate_text(line, 200))}' for line in lines)])
+
+
+class QuestRequirementsTarget(RequirementsTarget):
+    def __init__(self, quest):
+        self.quest = quest
+
+    async def _live(self, bot):
+        from ReQuest.ui.gm.modals import get_live_quest
+        return await get_live_quest(bot, self.quest)
+
+    async def load(self, bot, guild_id) -> list:
+        self.quest = await self._live(bot)
+        return merge_pending_quest_edits(self.quest).get(QuestFields.REQUIREMENTS) or []
+
+    async def save(self, bot, guild_id, requirements: list):
+        from ReQuest.ui.gm.modals import save_quest_edits
+        self.quest = await save_quest_edits(bot, await self._live(bot), {QuestFields.REQUIREMENTS: requirements})
+
+    def name(self, locale) -> str:
+        return merge_pending_quest_edits(self.quest).get(QuestFields.TITLE, '')
+
+    def back_view(self):
+        return EditQuestView(self.quest)
 
 
 class GMBaseView(MenuBaseView):
@@ -309,6 +354,35 @@ class ManageQuestsView(LocaleLayoutView):
     def __init__(self, quest):
         super().__init__(timeout=None)
         self.selected_quest = quest
+        self.unqualified = []
+
+    async def find_unqualified(self, bot) -> list:
+        """
+        List the party members whose character no longer meets the quest's requirements.
+        """
+        quest = self.selected_quest
+        requirements = clean_requirements(quest.get(QuestFields.REQUIREMENTS))
+        if not requirements:
+            return []
+        guild_id = quest[QuestFields.GUILD_ID]
+        config = await get_progression_config(bot, guild_id)
+        found = []
+        for member in quest.get(QuestFields.PARTY) or []:
+            for member_id, characters in member.items():
+                player = await get_cached_data(
+                    bot=bot,
+                    mongo_database=bot.mdb,
+                    collection_name=DatabaseCollections.CHARACTERS,
+                    query={CommonFields.ID: int(member_id)}
+                ) or {}
+                for character_id, snapshot in characters.items():
+                    character = (player.get(CharacterFields.CHARACTERS) or {}).get(character_id)
+                    if character is None:
+                        continue
+                    unmet, _ = unmet_requirements(config, character, guild_id, requirements)
+                    if unmet:
+                        found.append((member_id, snapshot.get(CharacterFields.NAME, '')))
+        return found
 
     async def setup(self, bot):
         try:
@@ -325,6 +399,7 @@ class ManageQuestsView(LocaleLayoutView):
             if query:
                 self.selected_quest = query
 
+            self.unqualified = await self.find_unqualified(bot)
             self.build_view()
         except Exception as e:
             await log_exception(e)
@@ -343,6 +418,13 @@ class ManageQuestsView(LocaleLayoutView):
             f'**{t(locale, "gm-title-manage-quest", questTitle=title, questId=quest_id)}**'
         ))
         container.add_item(header_section)
+        if self.unqualified:
+            container.add_item(TextDisplay(truncate_text(t(
+                locale, 'progression-requirements-quest-party-warning',
+                members=', '.join(
+                    f'<@!{member_id}> ({escape_markdown(name)})' for member_id, name in self.unqualified
+                )
+            ), 1000)))
         container.add_item(Separator())
 
         status = quest.get(QuestFields.STATUS, QuestStatus.PUBLISHED)
@@ -1122,10 +1204,12 @@ class EditQuestView(LocaleLayoutView):
         self.assigned_roles = []
         self.quest_boards = []
         self.quest_board = None
+        self.progression_config = {}
 
     async def setup(self, bot, interaction=None):
         try:
             guild_id = self.quest[QuestFields.GUILD_ID]
+            self.progression_config = await get_progression_config(bot, guild_id)
 
             query = await get_cached_data(
                 bot=bot,
@@ -1195,10 +1279,7 @@ class EditQuestView(LocaleLayoutView):
         gm = quest.get(QuestFields.GM)
         gm_label = t(locale, 'common-embed-label-gm')
 
-        restrictions = quest.get(QuestFields.RESTRICTIONS, '')
-        restrictions_label = ''
-        if restrictions:
-            restrictions_label = t(locale, 'common-embed-label-party-restrictions')
+        requirements = quest_requirements_text(locale, self.progression_config, quest, public=False)
 
         title = quest.get(QuestFields.TITLE, '') or not_set
         image_url = quest.get(QuestFields.IMAGE_URL)
@@ -1206,14 +1287,14 @@ class EditQuestView(LocaleLayoutView):
             title_section = Section(accessory=Thumbnail(media=image_url))
             title_section.add_item(TextDisplay(f'# {title}'))
             title_section.add_item(TextDisplay(f'{gm_label} <@!{gm}>'))
-            if restrictions:
-                title_section.add_item(TextDisplay(f'{restrictions_label} {restrictions}'))
+            if requirements:
+                title_section.add_item(TextDisplay(requirements))
             container.add_item(title_section)
         else:
             container.add_item(TextDisplay(f'# {title}'))
             container.add_item(TextDisplay(f'{gm_label} <@!{gm}>'))
-            if restrictions:
-                container.add_item(TextDisplay(f'{restrictions_label} {restrictions}'))
+            if requirements:
+                container.add_item(TextDisplay(requirements))
 
         container.add_item(Separator())
 
@@ -1262,6 +1343,13 @@ class EditQuestView(LocaleLayoutView):
         action_row = ActionRow()
         action_row.add_item(buttons.EditQuestDetailsComboButton(self))
         action_row.add_item(buttons.EditQuestImagesComboButton(self))
+        requirements_button = Button(
+            label=t(locale, 'progression-requirements-btn-open')[:DiscordLimits.BUTTON_LABEL],
+            style=discord.ButtonStyle.primary,
+            custom_id='edit_quest_requirements'
+        )
+        requirements_button.callback = self.open_requirements
+        action_row.add_item(requirements_button)
         container.add_item(action_row)
 
         nav_row = ActionRow()
@@ -1276,6 +1364,16 @@ class EditQuestView(LocaleLayoutView):
         container.add_item(nav_row)
 
         self.add_item(container)
+
+
+    async def open_requirements(self, interaction: discord.Interaction):
+        try:
+            await interaction.response.defer()
+            view = RequirementsView(QuestRequirementsTarget(self.quest))
+            await setup_view(view, interaction)
+            await interaction.edit_original_response(view=view)
+        except Exception as e:
+            await log_exception(e, interaction)
 
 
 class GMPlayerMenuView(LocaleLayoutView):
@@ -1562,6 +1660,7 @@ class QuestPostView(LocaleLayoutView):
         super().__init__(timeout=None)
         self.quest = quest
         self.announce_role = None
+        self.progression_config = {}
         self.setup_done = False
 
     async def setup(self, bot=None):
@@ -1581,6 +1680,10 @@ class QuestPostView(LocaleLayoutView):
                     self.setup_done = True
             if bot:
                 await sanitize_quest_image_urls(bot, self.quest)
+                if self.quest.get(QuestFields.REQUIREMENTS) and self.quest.get(QuestFields.GUILD_ID):
+                    self.progression_config = await get_progression_config(
+                        bot, self.quest[QuestFields.GUILD_ID]
+                    )
             self.build_view()
         except Exception as e:
             await log_exception(e)
@@ -1599,24 +1702,21 @@ class QuestPostView(LocaleLayoutView):
         gm = quest.get(QuestFields.GM)
         gm_label = t(locale, 'common-embed-label-gm')
 
-        restrictions_label = ''
-        restrictions = quest.get(QuestFields.RESTRICTIONS, '')
-        if restrictions:
-            restrictions_label = t(locale, 'common-embed-label-party-restrictions')
+        requirements = quest_requirements_text(locale, self.progression_config, quest)
 
         image_url = quest.get(QuestFields.IMAGE_URL)
         if image_url:
             title_section = Section(accessory=Thumbnail(media=image_url))
             title_section.add_item(TextDisplay(f'# {title}'))
             title_section.add_item(TextDisplay(f'{gm_label} <@!{gm}>'))
-            if restrictions:
-                title_section.add_item(TextDisplay(f'{restrictions_label} {restrictions}'))
+            if requirements:
+                title_section.add_item(TextDisplay(requirements))
             container.add_item(title_section)
         else:
             container.add_item(TextDisplay(f'# {title}'))
             container.add_item(TextDisplay(f'{gm_label} <@!{gm}>'))
-            if restrictions:
-                container.add_item(TextDisplay(f'{restrictions_label} {restrictions}'))
+            if requirements:
+                container.add_item(TextDisplay(requirements))
 
         container.add_item(Separator())
 
@@ -1742,6 +1842,16 @@ class QuestPostView(LocaleLayoutView):
                     questTitle=quest[QuestFields.TITLE]
                 )
             else:
+                if quest.get(QuestFields.REQUIREMENTS):
+                    member_locale = await resolve_locale(interaction)
+                    check_character(
+                        member_locale,
+                        t(member_locale, 'progression-requirements-quest-failed',
+                          characterName=escape_markdown(active_character.get(CharacterFields.NAME, '')),
+                          questTitle=escape_markdown(quest.get(QuestFields.TITLE, ''))),
+                        await get_progression_config(bot, guild_id), active_character, guild_id,
+                        quest[QuestFields.REQUIREMENTS]
+                    )
                 new_player_entry = {f'{user_id}': {f'{active_character_id}': active_character}}
                 if max_wait_list_size > 0:
                     if len(current_party) < max_party_size:
@@ -1806,7 +1916,8 @@ class QuestPostView(LocaleLayoutView):
         """
         Copies the live roster from a fresh quest doc into this post's quest object.
         """
-        for field in (QuestFields.PARTY, QuestFields.WAIT_LIST, QuestFields.MAX_PARTY_SIZE):
+        for field in (QuestFields.PARTY, QuestFields.WAIT_LIST, QuestFields.MAX_PARTY_SIZE,
+                      QuestFields.REQUIREMENTS):
             if field in quest:
                 self.quest[field] = quest[field]
 

@@ -65,7 +65,7 @@ class CreateQuestModal(LocaleModal):
                 QuestFields.TITLE: title,
                 QuestFields.DESCRIPTION: '',
                 QuestFields.MAX_PARTY_SIZE: 1,
-                QuestFields.RESTRICTIONS: '',
+                QuestFields.REQUIREMENTS: [],
                 QuestFields.GM: author_id,
                 QuestFields.PARTY: [],
                 QuestFields.PARTY_ROLE_ID: None,
@@ -159,7 +159,7 @@ async def save_quest_edits(bot, live_quest, edits) -> dict:
 
 
 class EditQuestDetailsComboModal(LocaleModal):
-    """Combined modal for editing title, restrictions, party size, description, and party role."""
+    """Combined modal for editing title, party size, description, and party role."""
 
     def __init__(self, calling_view):
         locale = getattr(calling_view, 'locale', DEFAULT_LOCALE)
@@ -185,16 +185,6 @@ class EditQuestDetailsComboModal(LocaleModal):
             text=t(locale, 'gm-modal-label-quest-title')[:DiscordLimits.LABEL_LABEL],
             component=self.title_input
         )
-        self.restrictions_input = discord.ui.TextInput(
-            custom_id='edit_combo_restrictions',
-            placeholder=t(locale, 'gm-modal-placeholder-restrictions')[:DiscordLimits.TEXT_INPUT_PLACEHOLDER],
-            default=quest.get(QuestFields.RESTRICTIONS, ''),
-            required=False
-        )
-        self.restrictions_label = discord.ui.Label(
-            text=t(locale, 'gm-modal-label-restrictions')[:DiscordLimits.LABEL_LABEL],
-            component=self.restrictions_input
-        )
         self.party_size_input = discord.ui.TextInput(
             custom_id='edit_combo_party_size',
             placeholder=t(locale, 'gm-modal-placeholder-max-party')[:DiscordLimits.TEXT_INPUT_PLACEHOLDER],
@@ -208,7 +198,6 @@ class EditQuestDetailsComboModal(LocaleModal):
         )
 
         self.add_item(self.title_label)
-        self.add_item(self.restrictions_label)
         self.add_item(self.party_size_label)
 
         if quest_role_mode == 'temporary':
@@ -293,7 +282,6 @@ class EditQuestDetailsComboModal(LocaleModal):
 
             updates = {
                 QuestFields.TITLE: self.title_input.value,
-                QuestFields.RESTRICTIONS: self.restrictions_input.value,
                 QuestFields.MAX_PARTY_SIZE: max_party_size,
                 QuestFields.DESCRIPTION: self.description_input.value,
             }

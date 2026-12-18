@@ -24,7 +24,7 @@ from ReQuest.ui.common.modals import LocaleModal, RetryableModal, RewardFieldsMo
 from ReQuest.utilities.constants import (
     CharacterFields, ConfigFields, CurrencyFields, QuestFields, ShopFields,
     RestockFields, RoleplayFields, CommonFields, DatabaseCollections,
-    DiscordLimits, DisplayLimits, RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS
+    DiscordLimits, DisplayLimits, RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS, RequirementLimits
 )
 from ReQuest.utilities.localizer import t, DEFAULT_LOCALE
 from ReQuest.utilities.currency import (
@@ -54,10 +54,27 @@ from ReQuest.utilities.shop import initialize_item_stock, get_item_stock
 
 logger = logging.getLogger(__name__)
 
+REQUIREMENTS_SCHEMA = {
+    "type": "array",
+    "maxItems": RequirementLimits.PER_TARGET,
+    "items": {
+        "type": "object",
+        "properties": {
+            "track": {"type": "string"},
+            "min": {"type": "integer"},
+            "max": {"type": "integer"}
+        },
+        "required": ["track"],
+        "anyOf": [{"required": ["min"]}, {"required": ["max"]}],
+        "additionalProperties": False
+    }
+}
+
 SHOP_SCHEMA = {
     "type": "object",
     "properties": {
         "shopName": {"type": "string"},
+        "requirements": REQUIREMENTS_SCHEMA,
         "shopKeeper": {"type": "string"},
         "shopDescription": {"type": "string"},
         "shopImage": {"type": "string", "format": "uri"},
@@ -82,6 +99,7 @@ SHOP_SCHEMA = {
                     "quantity": {"type": "integer", "minimum": 1},
                     "maxStock": {"type": "integer", "minimum": 1},
                     "restockIncrement": {"type": "integer", "minimum": 1},
+                    "requirements": REQUIREMENTS_SCHEMA,
                     "costs": {
                         "type": "array",
                         "items": {
@@ -795,6 +813,8 @@ class ConfigShopDetailsModal(LocaleModal):
                 )
                 existing_shop_data = existing_query.get(ShopFields.SHOP_CHANNELS, {}).get(channel_id, {})
                 shop_data[ShopFields.SHOP_STOCK] = existing_shop_data.get(ShopFields.SHOP_STOCK, [])
+                if existing_shop_data.get(ShopFields.REQUIREMENTS):
+                    shop_data[ShopFields.REQUIREMENTS] = existing_shop_data[ShopFields.REQUIREMENTS]
 
             await update_cached_data(
                 bot=bot,
@@ -1294,6 +1314,8 @@ class ShopItemModal(LocaleModal):
                 found = False
                 for item in shop_stock:
                     if item.get(CommonFields.NAME) == self.existing_item_name:
+                        if item.get(ShopFields.REQUIREMENTS):
+                            new_item[ShopFields.REQUIREMENTS] = item[ShopFields.REQUIREMENTS]
                         new_stock.append(new_item)
                         found = True
                     else:

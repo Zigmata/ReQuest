@@ -31,8 +31,14 @@ from ReQuest.utilities.currency import (
 from ReQuest.utilities.db_cache import get_cached_data, update_cached_data, encode_mongo_key, run_in_transaction
 from ReQuest.utilities.discord_utils import add_list_fields, strip_id, escape_markdown, truncate_text
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
+from ReQuest.utilities.progression_config import get_progression_config
+from ReQuest.utilities.requirements import requirement_lines
 from ReQuest.utilities.shop import (
     get_shop_stock, get_cart, add_item_to_cart, clear_cart_and_release_stock, finalize_cart_purchase
+)
+from ReQuest.utilities.shop_gates import (
+    check_cart_access, check_item_access, check_shop_access, get_active_character, item_is_locked,
+    shop_has_requirements
 )
 
 logger = logging.getLogger(__name__)
@@ -53,11 +59,23 @@ class ShopBaseView(LocaleLayoutView):
         self.guild_id = None
         self.user_id = None
         self.bot = None
+        self.progression_config = {}
+        self.character = None
+
+    async def load_gates(self):
+        """
+        Loads progression gates for shops and items, if present.
+        """
+        if not (self.bot and self.guild_id and self.user_id) or not shop_has_requirements(self.shop_data):
+            return
+        self.progression_config = await get_progression_config(self.bot, self.guild_id)
+        self.character = await get_active_character(self.bot, self.guild_id, self.user_id)
 
     async def setup(self, bot, guild, user):
         self.bot = bot
         self.guild_id = guild.id
         self.user_id = user.id
+        await self.load_gates()
 
         self.currency_config = await get_cached_data(
             bot=bot,
@@ -89,6 +107,7 @@ class ShopBaseView(LocaleLayoutView):
                 self.cart = db_cart.get(CartFields.ITEMS, {})
 
         self.stock_info = await get_shop_stock(self.bot, self.guild_id, self.channel_id)
+        await self.load_gates()
 
     def build_view(self):
         try:
@@ -134,7 +153,9 @@ class ShopBaseView(LocaleLayoutView):
 
                 item_stock_info = self.stock_info.get(encode_mongo_key(item_name)) if self.stock_info else None
 
-                buy_button = buttons.ShopItemButton(item, cost_string, item_stock_info, locale=locale)
+                locked = item_is_locked(self.progression_config, item, self.character, self.guild_id)
+                buy_button = buttons.ShopItemButton(item, cost_string, item_stock_info, locale=locale,
+                                                    locked=locked)
                 section = Section(accessory=buy_button)
 
                 item_description = item.get('description', None)
@@ -160,6 +181,14 @@ class ShopBaseView(LocaleLayoutView):
 
                 if item_description:
                     content += f'\n*{escape_markdown(truncate_text(item_description, DisplayLimits.ITEM_DESCRIPTION))}*'
+
+                requirement_text = '; '.join(requirement_lines(
+                    locale, self.progression_config, item.get(ShopFields.REQUIREMENTS)
+                ))
+                if requirement_text:
+                    content += '\n-# ' + escape_markdown(truncate_text(
+                        t(locale, 'progression-requirements-item-label', requirements=requirement_text), 300
+                    ))
 
                 section.add_item(TextDisplay(content))
                 container.add_item(section)
@@ -222,6 +251,13 @@ class ShopBaseView(LocaleLayoutView):
                 await self.setup_for_user(interaction)
 
             item_name = item.get(CommonFields.NAME)
+
+            if item.get(ShopFields.REQUIREMENTS) or self.shop_data.get(ShopFields.REQUIREMENTS):
+                locale = getattr(self, 'locale', DEFAULT_LOCALE)
+                config = await get_progression_config(self.bot, self.guild_id)
+                character = await get_active_character(self.bot, self.guild_id, self.user_id)
+                check_shop_access(locale, config, self.shop_data, character, self.guild_id)
+                check_item_access(locale, config, item, character, self.guild_id)
 
             success = await run_in_transaction(
                 self.bot, lambda s: add_item_to_cart(
@@ -513,6 +549,20 @@ class ShopCartView(LocaleLayoutView):
 
                 active_char_id = character_query[CharacterFields.ACTIVE_CHARACTERS][str(guild_id)]
                 character_data = character_query[CharacterFields.CHARACTERS][active_char_id]
+
+                shop_query = await get_cached_data(
+                    bot=bot,
+                    mongo_database=bot.gdb,
+                    collection_name=DatabaseCollections.SHOPS,
+                    query={CommonFields.ID: guild_id},
+                    session=session
+                )
+                current_shop = ((shop_query or {}).get(ShopFields.SHOP_CHANNELS) or {}).get(channel_id) or {}
+                if shop_has_requirements(current_shop):
+                    check_cart_access(
+                        locale, await get_progression_config(bot, guild_id, session=session), current_shop,
+                        db_cart[CartFields.ITEMS], character_data, guild_id
+                    )
 
                 raw_totals = {}
                 for item_key, data in db_cart[CartFields.ITEMS].items():

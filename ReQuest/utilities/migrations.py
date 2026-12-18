@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Awaitable, Callable
 
-from ReQuest.utilities import migration_xp
+from ReQuest.utilities import migration_restrictions, migration_xp
 from ReQuest.utilities.constants import CommonFields, DatabaseCollections, SchemaVersionFields
 from ReQuest.utilities.db_cache import update_cached_data
 
@@ -131,6 +131,7 @@ class MigrationStep:
 
 MIGRATION_STEPS: list[MigrationStep] = [
     MigrationStep(1, migration_xp.STEP_NAME, migration_xp.migrate_experience_to_tracks),
+    MigrationStep(2, migration_restrictions.STEP_NAME, migration_restrictions.fold_quest_restrictions),
 ]
 
 
