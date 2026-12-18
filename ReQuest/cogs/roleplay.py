@@ -145,27 +145,31 @@ class Roleplay(Cog):
             return
 
         locale = await resolve_locale(bot=self.bot, guild_id=guild.id)
-        progression_lines = None
-        if award_result is not None:
-            progression_lines = format_award_lines(locale, progression_config, award_result)
-        if not (progression_lines or items or currency):
-            return
-
         next_reset = None
         if rp_config.get(RoleplayFields.MODE, RoleplayMode.SCHEDULED.value) == RoleplayMode.SCHEDULED.value:
             next_reset = self._get_next_reset(rp_config.get(RoleplayFields.CONFIG, {}), now)
 
-        text = self.build_reward_notification_text(
-            locale=locale,
-            user_mention=message.author.mention,
-            character_name=character.get(CharacterFields.NAME, t(locale, 'common-label-unknown')),
-            location_name=get_container_name(character, None, locale),
-            progression_lines=progression_lines,
-            items=items,
-            currency=currency,
-            currency_config=currency_config,
-            next_reset=next_reset
-        )
+        def lines_for(include_hidden):
+            if award_result is None:
+                return None
+            return format_award_lines(locale, progression_config, award_result, include_hidden=include_hidden)
+
+        def text_for(progression_lines):
+            return self.build_reward_notification_text(
+                locale=locale,
+                user_mention=message.author.mention,
+                character_name=character.get(CharacterFields.NAME, t(locale, 'common-label-unknown')),
+                location_name=get_container_name(character, None, locale),
+                progression_lines=progression_lines,
+                items=items,
+                currency=currency,
+                currency_config=currency_config,
+                next_reset=next_reset
+            )
+
+        visible_lines = lines_for(False)
+        if notify_in_channel and not (visible_lines or items or currency):
+            notify_in_channel = False
 
         if notify_in_channel:
             timeout = rp_config.get(RoleplayFields.NOTIFICATION_TIMEOUT, RP_NOTIFICATION_DEFAULT_TIMEOUT_SECONDS)
@@ -173,7 +177,7 @@ class Roleplay(Cog):
             can_reply = bool(bot_member) and message.channel.permissions_for(bot_member).read_message_history
             try:
                 await message.channel.send(
-                    view=self._build_notification_view(text),
+                    view=self._build_notification_view(text_for(visible_lines)),
                     reference=message if can_reply else None,
                     allowed_mentions=discord.AllowedMentions.none(),
                     delete_after=timeout if timeout and timeout > 0 else None
@@ -184,7 +188,7 @@ class Roleplay(Cog):
         if log_channel:
             try:
                 await log_channel.send(
-                    view=self._build_notification_view(text),
+                    view=self._build_notification_view(text_for(lines_for(True))),
                     allowed_mentions=discord.AllowedMentions.none()
                 )
             except discord.HTTPException as e:
