@@ -1,10 +1,9 @@
 from ReQuest.utilities.constants import (
     CharacterFields, CommonFields, DatabaseCollections, ProgressDisplay, ProgressionFields, SheetFields,
-    SheetLimits, SheetSection
+    SheetLimits
 )
-from ReQuest.utilities.containers import format_inventory_by_container
 from ReQuest.utilities.db_cache import get_cached_data, update_cached_data
-from ReQuest.utilities.discord_utils import escape_markdown
+from ReQuest.utilities.discord_utils import escape_markdown, truncate_text
 from ReQuest.utilities.localizer import t
 from ReQuest.utilities.progression import (
     format_number, format_value, get_tracks, is_derived, is_hidden, required_source_value, resolve_values,
@@ -15,7 +14,6 @@ from ReQuest.utilities.progression_config import paginate_by_length
 SAMPLE_GUILD_ID = 0
 PAGE_CHARACTERS = 3000
 PAGE_BLOCKS = 30
-INVENTORY_CHUNK = 1500
 
 
 async def get_sheet_config(bot, guild_id) -> dict:
@@ -48,11 +46,8 @@ async def save_sheet_config(bot, guild_id, set_fields: dict = None, unset_fields
     )
 
 
-def sheet_sections(sheet) -> list:
-    saved = (sheet or {}).get(SheetFields.SECTIONS)
-    if not isinstance(saved, list):
-        return list(SheetSection.ALL)
-    return [section for section in SheetSection.ALL if section in saved]
+def shows_note(sheet) -> bool:
+    return (sheet or {}).get(SheetFields.SHOW_NOTE) is not False
 
 
 def visible_tracks(config) -> list:
@@ -96,26 +91,15 @@ def _name(track) -> str:
     return escape_markdown(track[ProgressionFields.NAME])
 
 
-def _value_text(locale, track, value) -> str:
-    high = track_max(track)
-    if track_label(track, value):
-        return escape_markdown(format_value(locale, track, value))
-    if is_derived(track):
-        if high is not None and value >= high:
-            return t(locale, 'progression-sheet-value-maximum', value=format_number(locale, value))
-        return format_number(locale, value)
-    if high is not None and track_min(track) >= 0:
-        return t(locale, 'progression-sheet-value-of', value=format_number(locale, value),
-                 max=format_number(locale, high))
-    return format_number(locale, value)
-
-
 def _progress_text(locale, derived, source_value, derived_value):
     step_end = required_source_value(derived, derived_value + 1)
     if step_end is None:
         return None
-    target = t(locale, 'progression-target', name=_name(derived),
-               value=escape_markdown(format_value(locale, derived, derived_value + 1)))
+    next_value = escape_markdown(format_value(locale, derived, derived_value + 1))
+    if track_label(derived, derived_value + 1):
+        target = next_value
+    else:
+        target = t(locale, 'progression-target', name=_name(derived), value=next_value)
     display = (derived.get(ProgressionFields.DERIVED_FROM) or {}).get(ProgressionFields.PROGRESS_DISPLAY)
     step_start = required_source_value(derived, derived_value)
     if display == ProgressDisplay.PER_STEP and step_start is not None:
@@ -128,33 +112,19 @@ def _progress_text(locale, derived, source_value, derived_value):
 
 def format_sheet_blocks(locale, config, values: dict, tracks) -> list:
     """
-    Formats the progression tracks for the character sheet.
+    Formats the progression tracks for the character sheet
     """
     shown = {track[ProgressionFields.KEY]: track for track in tracks if track.get(ProgressionFields.KEY) in values}
-    nested = set()
-    for track in shown.values():
-        if _source_key(track) in shown:
-            nested.add(_source_key(track))
-
     blocks = []
     for key, track in shown.items():
-        if key in nested:
-            continue
         lines = [t(locale, 'progression-sheet-line', name=_name(track),
-                   value=_value_text(locale, track, values[key]))]
-        derived = track
-        seen = {key}
-        while _source_key(derived) in shown and _source_key(derived) not in seen:
-            source = shown[_source_key(derived)]
-            source_key = source[ProgressionFields.KEY]
-            seen.add(source_key)
-            text = t(locale, 'progression-value-line', name=_name(source),
-                     value=_value_text(locale, source, values[source_key]))
-            progress = _progress_text(locale, derived, values[source_key], values[derived[ProgressionFields.KEY]])
+                   value=escape_markdown(format_value(locale, track, values[key])))]
+        for derived_key, derived in shown.items():
+            if _source_key(derived) != key:
+                continue
+            progress = _progress_text(locale, derived, values[key], values[derived_key])
             if progress:
-                text = t(locale, 'progression-sheet-with-progress', line=text, progress=progress)
-            lines.append(t(locale, 'progression-sheet-nested', line=text))
-            derived = source
+                lines.append(t(locale, 'progression-sheet-hint', progress=progress))
         blocks.append('\n'.join(lines))
     return blocks
 
@@ -185,64 +155,35 @@ def sample_character(locale, config) -> dict:
     return {
         CharacterFields.NAME: t(locale, 'progression-sheet-sample-name'),
         CharacterFields.NOTE: t(locale, 'progression-sheet-sample-note'),
-        CharacterFields.ATTRIBUTES: {
-            CharacterFields.INVENTORY: {t(locale, 'progression-sheet-sample-item'): 2},
-            CharacterFields.CURRENCY: {},
-            CharacterFields.TRACKS: {str(SAMPLE_GUILD_ID): stored}
-        }
+        CharacterFields.ATTRIBUTES: {CharacterFields.TRACKS: {str(SAMPLE_GUILD_ID): stored}}
     }
 
 
-def _chunks(text: str, limit: int) -> list:
-    chunks, current, used = [], [], 0
-    for line in text.split('\n'):
-        if current and used + len(line) + 1 > limit:
-            chunks.append('\n'.join(current))
-            current, used = [], 0
-        current.append(line[:limit])
-        used += len(line) + 1
-    if current:
-        chunks.append('\n'.join(current))
-    return chunks
-
-
-def build_sheet_pages(locale, character, config, sheet, guild_id, currency_config=None) -> list:
-    """
-    Builds out the character sheets, following the server's layout.
-    """
-    sections = sheet_sections(sheet)
-    entries = []
+def format_sheet_title(locale, character, sheet, active: bool = False) -> str:
+    title = t(locale, 'progression-sheet-title-active' if active else 'progression-sheet-title',
+              characterName=escape_markdown(truncate_text(character.get(CharacterFields.NAME, ''), 200)))
     note = character.get(CharacterFields.NOTE)
-    if SheetSection.NOTE in sections and note:
-        entries.append((SheetSection.NOTE, t(locale, 'progression-sheet-note', note=escape_markdown(note))))
-    if SheetSection.PROGRESSION in sections:
-        values = resolve_values(config, character, guild_id)
-        entries.extend(
-            (SheetSection.PROGRESSION, block)
-            for block in format_sheet_blocks(locale, config, values, sheet_tracks(config, sheet))
-        )
-    if SheetSection.INVENTORY in sections:
-        inventory = format_inventory_by_container(character, currency_config, locale=locale)
-        entries.extend((SheetSection.INVENTORY, chunk) for chunk in _chunks(inventory, INVENTORY_CHUNK))
+    if shows_note(sheet) and note:
+        title += '\n' + t(locale, 'progression-sheet-note', note=escape_markdown(note))
+    return title
 
-    pages = []
-    for indexes in paginate_by_length([text for _, text in entries], PAGE_BLOCKS, PAGE_CHARACTERS):
-        page = []
-        for index in indexes:
-            section, text = entries[index]
-            if page and page[-1][0] == section:
-                page[-1] = (section, f'{page[-1][1]}\n{text}')
-            else:
-                page.append((section, text))
-        pages.append([
-            (section, f'{t(locale, f"progression-sheet-heading-{section}")}\n{text}')
-            if section != SheetSection.NOTE else (section, text)
-            for section, text in page
-        ])
-    return pages
+
+def build_sheet_pages(locale, character, config, sheet, guild_id) -> list:
+    """
+    Builds the progression section of a character sheet
+    """
+    values = resolve_values(config, character, guild_id)
+    blocks = format_sheet_blocks(locale, config, values, sheet_tracks(config, sheet))
+    if not blocks:
+        return []
+    heading = t(locale, 'progression-sheet-heading-progression')
+    return [
+        '\n'.join([heading, *(blocks[index] for index in indexes)])
+        for indexes in paginate_by_length(blocks, PAGE_BLOCKS, PAGE_CHARACTERS)
+    ]
 
 
 __all__ = [
-    'build_sheet_pages', 'format_sheet_blocks', 'format_summary', 'get_sheet_config', 'sample_character',
-    'save_sheet_config', 'sheet_sections', 'sheet_tracks', 'summary_tracks', 'visible_tracks'
+    'build_sheet_pages', 'format_sheet_blocks', 'format_sheet_title', 'format_summary', 'get_sheet_config',
+    'sample_character', 'save_sheet_config', 'sheet_tracks', 'shows_note', 'summary_tracks', 'visible_tracks'
 ]

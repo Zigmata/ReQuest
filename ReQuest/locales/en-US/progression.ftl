@@ -1,5 +1,4 @@
-## Progression tracks
-## This file exists only in en-US until the translation stage. Other languages fall back to it.
+## Progression module strings
 
 progression-number = { $value }
 progression-default-xp-name = Experience Points
@@ -138,10 +137,10 @@ progression-derived-from = Calculated from { $source }
 ## Configuration: track list
 
 progression-menu-name = Progression
-progression-menu-desc = Levels, experience, reputation and any other stats your game tracks.
+progression-menu-desc = Define progression systems such as experience, levels, etc.
 progression-title-list = {"**"}Server Configuration - Progression{"**"}
 progression-desc-list =
-    Define the stats your game tracks for each character. Add them one at a time, start from a preset, or import a JSON file.
+    Define the progression systems your server will use. You can use these menus to define custom tracks, load a common system preset, or import a JSON configuration.
     Tracks: { $count } of { $max }
 progression-msg-no-tracks = No tracks have been set up yet.
 progression-btn-add-track = Add Track
@@ -154,7 +153,7 @@ progression-msg-example = Here is an example progression file. Edit it and uploa
 progression-legacy-review =
     {"**"}Check your experience track{"**"}
     ReQuest found that this server used experience points before progression tracks existed, and created this track for you: {"**"}{ $name }{"**"} ({ $abbr })
-    Your players' experience has been carried over. Keep the name, or change it to match your game.
+    Your players' experience has been carried over. You can choose to keep the default name and abbreviation, or customize as you like.
 progression-btn-legacy-keep = Keep "{ $name }"
 
 ## Configuration: managing one track
@@ -360,63 +359,77 @@ progression-value-line = { $name }: { $value }
 progression-summary-entry = { $name } { $value }
 progression-summary-separator = {" · "}
 progression-sheet-heading = {"**"}Progression{"**"}
-progression-sheet-heading-progression = {"**"}Progression{"**"}
-progression-sheet-heading-inventory = {"**"}Possessions{"**"}
+progression-sheet-heading-progression = ### Progression
 progression-sheet-note = *{ $note }*
-progression-sheet-line = {"**"}{ $name }:{"**"} { $value }
-progression-sheet-nested = -# { $line }
-progression-sheet-with-progress = { $line } · { $progress }
+progression-sheet-line = - {"**"}{ $name }:{"**"} { $value }
+progression-sheet-hint = -# ({ $progress })
 progression-sheet-progress-more = { $amount } more to { $target }
 progression-sheet-progress-step = { $current } / { $needed } to { $target }
-progression-sheet-value-maximum = { $value } (maximum)
-progression-sheet-value-of = { $value } of { $max }
 progression-sheet-title = {"**"}{ $characterName }{"**"}
 progression-sheet-title-active = {"**"}{ $characterName }{"**"} (Active)
-progression-sheet-empty = Nothing to show.
 progression-sheet-missing = This character no longer exists.
 progression-sheet-btn-view = View
 progression-sheet-sample-name = Sample Character
 progression-sheet-sample-note = A note the player wrote about this character.
-progression-sheet-sample-item = Healing Potion
 
 ## Requirements (gates)
 
 progression-requirement-line = { $name }: { $range }
 progression-requirement-between = { $min } to { $max }
-progression-requirement-exactly = exactly { $value }
 progression-requirement-at-least = { $value } or higher
 progression-requirement-at-most = { $value } or lower
 progression-requirement-unmet = { $name }: { $range } (yours: { $current })
-progression-requirement-unmet-hidden = This character does not qualify.
+progression-requirement-hidden-additional = { $count ->
+        [one] An additional hidden requirement
+       *[other] Additional hidden requirements
+    }
+progression-requirement-hidden-only = { $count ->
+        [one] A hidden requirement
+       *[other] Hidden requirements
+    }
 progression-requirements-label = {"**"}Requirements:{"**"}
 progression-requirements-title = {"**"}Requirements: { $name }{"**"}
 progression-requirements-desc = Characters must meet all of these.
 progression-requirements-no-tracks = This server has no progression tracks, so there is nothing to require yet.
-progression-requirements-none = No requirements. Any character qualifies.
 progression-requirements-btn-add = Add Requirement
 progression-requirements-btn-open = Requirements
+progression-requirements-btn-edit = Edit Requirements
+progression-requirements-btn-shop = Shop Requirements
 progression-requirements-select-track = Choose a track
 progression-requirements-modal-title = Requirement: { $name }
 progression-requirements-modal-label-min = Minimum (blank for none)
 progression-requirements-modal-label-max = Maximum (blank for none)
 progression-requirements-modal-placeholder = This track's range is { $range }
-progression-requirements-line-deleted = ⚠️ `{ $key }`: deleted track, not enforced
+progression-requirements-line-deleted = { $key }: ⚠️ This track has been deleted from the server.
 progression-requirements-line-out-of-range = { $line } ⚠️ outside the track's range ({ $range })
 progression-requirements-error-limit = A list can have at most { $max } requirements.
 progression-config-error-requirement-minimum = The minimum must be a whole number, or blank.
 progression-config-error-requirement-maximum = The maximum must be a whole number, or blank.
 progression-config-error-requirement-empty = Enter a minimum, a maximum, or both.
 progression-config-error-requirement-order = The minimum can't be higher than the maximum.
+progression-config-error-requirement-range = { $name } has a range of { $range }. Enter values within it.
 progression-requirements-quest-failed = {"**"}{ $characterName }{"**"} does not meet the requirements for {"**"}{ $questTitle }{"**"}:
-progression-requirements-quest-party-warning = ⚠️ No longer meet the requirements: { $members }
+progression-requirements-quest-failed-hidden = { $count ->
+        [one] A hidden requirement prevents your character from joining.
+       *[other] Hidden requirements prevent your character from joining.
+    }
+progression-requirements-quest-party-warning = ⚠️ Characters no longer meeting requirements:
 progression-requirements-shop-failed = {"**"}{ $characterName }{"**"} does not meet the requirements for {"**"}{ $shopName }{"**"}:
 progression-requirements-item-failed = {"**"}{ $characterName }{"**"} does not meet the requirements for {"**"}{ $itemName }{"**"}:
+progression-requirements-shop-failed-hidden = { $count ->
+        [one] A hidden requirement prevents your character from using this shop.
+       *[other] Hidden requirements prevent your character from using this shop.
+    }
+progression-requirements-item-failed-hidden = { $count ->
+        [one] A hidden requirement prevents your character from buying this item.
+       *[other] Hidden requirements prevent your character from buying this item.
+    }
 progression-requirements-checkout-failed = {"**"}{ $characterName }{"**"} does not meet the requirements for these items. Remove them from the cart to check out:
 progression-requirements-checkout-item = {"**"}{ $itemName }{"**"}: { $reasons }
 progression-requirements-shop-no-character = This shop has requirements. Activate a character to see whether it qualifies.
 progression-requirements-item-label = Requires { $requirements }
+progression-requirements-list-label = Requires:
 progression-requirements-btn-locked = Not Eligible
-progression-requirements-shop-name = { $shopName } (whole shop)
 progression-requirements-item-name = { $itemName } in { $shopName }
 
 ## Character sheet layout (admin)
@@ -426,15 +439,13 @@ progression-layout-menu-desc = Choose what players see on their character sheets
 progression-layout-btn-open = Character Sheet
 progression-layout-title = {"**"}Server Configuration - Character Sheet{"**"}
 progression-layout-desc = Choose what players see. The preview below uses a made-up character and updates as you change things. Hidden tracks never appear to players.
-progression-layout-label-sections = Sections on the sheet:
+progression-layout-label-note = Show the character note on the sheet.
+progression-layout-btn-note-on = Character Note: On
+progression-layout-btn-note-off = Character Note: Off
 progression-layout-label-tracks = Tracks on the sheet:
 progression-layout-label-summary = Tracks beside the name in the character list (up to { $max }):
-progression-layout-select-sections = Choose sections
 progression-layout-select-tracks = Choose tracks for the sheet
 progression-layout-select-summary = Choose tracks for the character list
-progression-layout-section-note = Character note
-progression-layout-section-progression = Progression
-progression-layout-section-inventory = Possessions
 progression-layout-btn-reset = Reset to Default
 progression-layout-preview-list = {"**"}Preview: Character List{"**"}
 progression-layout-preview-sheet = {"**"}Preview: Character Sheet{"**"}

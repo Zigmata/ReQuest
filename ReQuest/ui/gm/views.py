@@ -419,12 +419,10 @@ class ManageQuestsView(LocaleLayoutView):
         ))
         container.add_item(header_section)
         if self.unqualified:
-            container.add_item(TextDisplay(truncate_text(t(
-                locale, 'progression-requirements-quest-party-warning',
-                members=', '.join(
-                    f'<@!{member_id}> ({escape_markdown(name)})' for member_id, name in self.unqualified
-                )
-            ), 1000)))
+            container.add_item(TextDisplay(truncate_text('\n'.join([
+                t(locale, 'progression-requirements-quest-party-warning'),
+                *(f'- {escape_markdown(name)} (<@!{member_id}>)' for member_id, name in self.unqualified)
+            ]), 1000)))
         container.add_item(Separator())
 
         status = quest.get(QuestFields.STATUS, QuestStatus.PUBLISHED)
@@ -1344,7 +1342,7 @@ class EditQuestView(LocaleLayoutView):
         action_row.add_item(buttons.EditQuestDetailsComboButton(self))
         action_row.add_item(buttons.EditQuestImagesComboButton(self))
         requirements_button = Button(
-            label=t(locale, 'progression-requirements-btn-open')[:DiscordLimits.BUTTON_LABEL],
+            label=t(locale, 'progression-requirements-btn-edit')[:DiscordLimits.BUTTON_LABEL],
             style=discord.ButtonStyle.primary,
             custom_id='edit_quest_requirements'
         )
@@ -1850,7 +1848,7 @@ class QuestPostView(LocaleLayoutView):
                           characterName=escape_markdown(active_character.get(CharacterFields.NAME, '')),
                           questTitle=escape_markdown(quest.get(QuestFields.TITLE, ''))),
                         await get_progression_config(bot, guild_id), active_character, guild_id,
-                        quest[QuestFields.REQUIREMENTS]
+                        quest[QuestFields.REQUIREMENTS], 'progression-requirements-quest-failed-hidden'
                     )
                 new_player_entry = {f'{user_id}': {f'{active_character_id}': active_character}}
                 if max_wait_list_size > 0:

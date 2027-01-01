@@ -41,7 +41,9 @@ from ReQuest.utilities.discord_utils import (
 )
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
 from ReQuest.utilities.legacy_xp import apply_legacy_xp, legacy_xp_track, pending_legacy_xp, remove_legacy_xp
-from ReQuest.utilities.character_sheet import build_sheet_pages, format_summary, get_sheet_config
+from ReQuest.utilities.character_sheet import (
+    build_sheet_pages, format_sheet_title, format_summary, get_sheet_config
+)
 from ReQuest.utilities.progression import format_award_lines, format_number, resolve_values
 from ReQuest.utilities.progression_config import get_progression_config
 
@@ -306,7 +308,8 @@ class CharacterSheetView(LocaleLayoutView):
         self.character_id = character_id
         self.character = None
         self.is_active = False
-        self.pages = [[]]
+        self.sheet_config = {}
+        self.pages = []
 
         self.current_page = 0
         self.total_pages = 1
@@ -327,17 +330,12 @@ class CharacterSheetView(LocaleLayoutView):
                 == self.character_id
             )
             if self.character is not None:
-                currency_config = await get_cached_data(
-                    bot=bot,
-                    mongo_database=bot.gdb,
-                    collection_name=DatabaseCollections.CURRENCY,
-                    query={CommonFields.ID: interaction.guild_id}
-                )
+                self.sheet_config = await get_sheet_config(bot, interaction.guild_id)
                 self.pages = build_sheet_pages(
                     locale, self.character, await get_progression_config(bot, interaction.guild_id),
-                    await get_sheet_config(bot, interaction.guild_id), interaction.guild_id, currency_config
+                    self.sheet_config, interaction.guild_id
                 )
-            self.total_pages = len(self.pages)
+            self.total_pages = max(1, len(self.pages))
             self.current_page = max(0, min(self.current_page, self.total_pages - 1))
             self.build_view()
         except Exception as e:
@@ -355,20 +353,14 @@ class CharacterSheetView(LocaleLayoutView):
             self.add_item(container)
             return
 
-        title_id = 'progression-sheet-title-active' if self.is_active else 'progression-sheet-title'
-        header_section.add_item(TextDisplay(t(
-            locale, title_id,
-            characterName=escape_markdown(truncate_text(self.character.get(CharacterFields.NAME, ''), 200))
+        header_section.add_item(TextDisplay(truncate_text(
+            format_sheet_title(locale, self.character, self.sheet_config, active=self.is_active), 1000
         )))
         container.add_item(header_section)
 
-        page = self.pages[self.current_page]
-        if not page:
+        if self.pages:
             container.add_item(Separator())
-            container.add_item(TextDisplay(t(locale, 'progression-sheet-empty')))
-        for _, text in page:
-            container.add_item(Separator())
-            container.add_item(TextDisplay(text))
+            container.add_item(TextDisplay(self.pages[self.current_page]))
         self.add_item(container)
 
         if self.total_pages > 1:

@@ -32,7 +32,7 @@ from ReQuest.utilities.db_cache import get_cached_data, update_cached_data, enco
 from ReQuest.utilities.discord_utils import add_list_fields, strip_id, escape_markdown, truncate_text
 from ReQuest.utilities.exceptions import UserFeedbackError, log_exception
 from ReQuest.utilities.progression_config import get_progression_config
-from ReQuest.utilities.requirements import requirement_lines
+from ReQuest.utilities.requirements import requires_text
 from ReQuest.utilities.shop import (
     get_shop_stock, get_cart, add_item_to_cart, clear_cart_and_release_stock, finalize_cart_purchase
 )
@@ -182,13 +182,9 @@ class ShopBaseView(LocaleLayoutView):
                 if item_description:
                     content += f'\n*{escape_markdown(truncate_text(item_description, DisplayLimits.ITEM_DESCRIPTION))}*'
 
-                requirement_text = '; '.join(requirement_lines(
-                    locale, self.progression_config, item.get(ShopFields.REQUIREMENTS)
-                ))
+                requirement_text = requires_text(locale, self.progression_config, item.get(ShopFields.REQUIREMENTS))
                 if requirement_text:
-                    content += '\n-# ' + escape_markdown(truncate_text(
-                        t(locale, 'progression-requirements-item-label', requirements=requirement_text), 300
-                    ))
+                    content += '\n' + truncate_text(requirement_text, 600)
 
                 section.add_item(TextDisplay(content))
                 container.add_item(section)

@@ -53,7 +53,7 @@ def check_shop_access(locale, config, shop_data, character, guild_id):
         t(locale, 'progression-requirements-shop-failed',
           characterName=escape_markdown(character.get(CharacterFields.NAME, '')),
           shopName=escape_markdown(shop_data.get(ShopFields.SHOP_NAME, ''))),
-        config, character, guild_id, requirements
+        config, character, guild_id, requirements, 'progression-requirements-shop-failed-hidden'
     )
 
 
@@ -68,7 +68,7 @@ def check_item_access(locale, config, item, character, guild_id):
         t(locale, 'progression-requirements-item-failed',
           characterName=escape_markdown(character.get(CharacterFields.NAME, '')),
           itemName=escape_markdown(item.get(CommonFields.NAME, ''))),
-        config, character, guild_id, requirements
+        config, character, guild_id, requirements, 'progression-requirements-item-failed-hidden'
     )
 
 

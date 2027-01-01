@@ -101,7 +101,7 @@ class RequirementModal(RetryableModal):
                                 {'min': self.minimum_input.value, 'max': self.maximum_input.value})
 
     async def handle(self, interaction: discord.Interaction):
-        entry = parse_requirement(self.track, self.minimum_input.value, self.maximum_input.value)
+        entry = parse_requirement(self.track, self.minimum_input.value, self.maximum_input.value, self._locale)
         view = self.calling_view
         current = await view.target.load(interaction.client, interaction.guild_id)
         updated = set_requirement(current, entry)
@@ -184,10 +184,9 @@ class RequirementsView(LocaleLayoutView):
             container.add_item(ActionRow(RequirementTrackSelect(self, available)))
             container.add_item(ActionRow(_button(locale, 'progression-btn-cancel', ButtonStyle.secondary,
                                                  'requirements_cancel', self.cancel_choice)))
-        container.add_item(Separator())
+        if self.requirements:
+            container.add_item(Separator())
 
-        if not self.requirements:
-            container.add_item(TextDisplay(t(locale, 'progression-requirements-none')))
         start = self.current_page * self.ROWS_PER_PAGE
         for requirement in self.requirements[start:start + self.ROWS_PER_PAGE]:
             key = requirement[TRACK]

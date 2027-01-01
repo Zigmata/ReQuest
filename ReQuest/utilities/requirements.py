@@ -1,10 +1,13 @@
 from ReQuest.utilities.constants import ProgressionFields, RequirementLimits
+from ReQuest.utilities.discord_utils import escape_markdown, truncate_text
 from ReQuest.utilities.exceptions import UserFeedbackError
-from ReQuest.utilities.localizer import t
+from ReQuest.utilities.localizer import DEFAULT_LOCALE, t
 from ReQuest.utilities.progression import (
     _is_integer, check_requirements, find_track, format_value, is_hidden, resolve_values, track_max, track_min
 )
-from ReQuest.utilities.progression_config import ConfigInputError, ConfigIssue, parse_integer
+from ReQuest.utilities.progression_config import (
+    ConfigInputError, ConfigIssue, format_range as format_track_range, parse_integer
+)
 
 TRACK = ProgressionFields.SOURCE_TRACK
 LOW = ProgressionFields.MIN
@@ -28,9 +31,9 @@ def clean_requirements(raw) -> list:
     return cleaned[:RequirementLimits.PER_TARGET]
 
 
-def parse_requirement(track, minimum_text, maximum_text) -> dict:
+def parse_requirement(track, minimum_text, maximum_text, locale=DEFAULT_LOCALE) -> dict:
     """
-    Build one requirement from the text typed for its minimum and maximum.
+    Build one requirement from the text typed for its minimum and maximum
     """
     issues = []
     bounds = {}
@@ -48,6 +51,11 @@ def parse_requirement(track, minimum_text, maximum_text) -> dict:
         raise ConfigInputError(ConfigIssue('requirement-empty'))
     if LOW in bounds and HIGH in bounds and bounds[LOW] > bounds[HIGH]:
         raise ConfigInputError(ConfigIssue('requirement-order'))
+    top = track_max(track)
+    if any(value < track_min(track) or (top is not None and value > top) for value in bounds.values()):
+        raise ConfigInputError(ConfigIssue('requirement-range', {
+            'name': track.get(ProgressionFields.NAME, ''), 'range': format_track_range(locale, track)
+        }))
     return {TRACK: track[ProgressionFields.KEY], **bounds}
 
 
@@ -71,7 +79,7 @@ def format_range(locale, track, requirement) -> str:
     low, high = requirement.get(LOW), requirement.get(HIGH)
     if low is not None and high is not None:
         if low == high:
-            return t(locale, 'progression-requirement-exactly', value=format_value(locale, track, low))
+            return format_value(locale, track, low)
         return t(locale, 'progression-requirement-between', min=format_value(locale, track, low),
                  max=format_value(locale, track, high))
     if low is not None:
@@ -113,35 +121,66 @@ def unmet_requirements(config, character, guild_id, requirements) -> tuple:
     return check_requirements(config, values, clean_requirements(requirements)), values
 
 
-def failure_lines(locale, config, values, unmet) -> list:
+def requires_text(locale, config, requirements, public: bool = True) -> str:
     """
-    Describe unmet requirements for the player, with their current value.
+    The "Requires" text shown on a shop or a shop item
+    """
+    lines = [
+        escape_markdown(truncate_text(line, 200))
+        for line in requirement_lines(locale, config, requirements, public=public)
+    ]
+    if not lines:
+        return ''
+    if len(lines) == 1:
+        return t(locale, 'progression-requirements-item-label', requirements=lines[0])
+    return '\n'.join([t(locale, 'progression-requirements-list-label'), *(f'- {line}' for line in lines)])
+
+
+def _unmet_lines(locale, config, values, unmet) -> tuple:
+    """
+    :returns: The lines for unmet requirements on visible tracks, and the number unmet on hidden tracks.
     """
     lines = []
-    hidden = False
+    hidden = 0
     for requirement in unmet:
         track = find_track(config, requirement[TRACK])
         if track is None:
             continue
         if is_hidden(track):
-            hidden = True
+            hidden += 1
             continue
         lines.append(t(
             locale, 'progression-requirement-unmet', name=track[ProgressionFields.NAME],
             range=format_range(locale, track, requirement),
             current=format_value(locale, track, values[requirement[TRACK]])
         ))
+    return lines, hidden
+
+
+def failure_lines(locale, config, values, unmet) -> list:
+    """
+    Describe unmet requirements for the player, with their current value.
+    """
+    lines, hidden = _unmet_lines(locale, config, values, unmet)
     if hidden:
-        lines.append(t(locale, 'progression-requirement-unmet-hidden'))
+        message_id = 'progression-requirement-hidden-additional' if lines else 'progression-requirement-hidden-only'
+        lines.append(t(locale, message_id, count=hidden))
     return lines
 
 
-def requirements_error(locale, heading: str, config, values, unmet) -> UserFeedbackError:
-    lines = failure_lines(locale, config, values, unmet)
-    return UserFeedbackError('\n'.join([heading, *(f'- {line}' for line in lines)]))
+def requirements_error(locale, heading: str, config, values, unmet, hidden_message_id: str) -> UserFeedbackError:
+    """
+    The failure message for a character
+    """
+    lines, hidden = _unmet_lines(locale, config, values, unmet)
+    if hidden and not lines:
+        return UserFeedbackError(t(locale, hidden_message_id, count=hidden))
+    return UserFeedbackError('\n'.join([
+        heading, *(f'- {line}' for line in failure_lines(locale, config, values, unmet))
+    ]))
 
 
-def check_character(locale, heading: str, config, character, guild_id, requirements):
+def check_character(locale, heading: str, config, character, guild_id, requirements, hidden_message_id: str):
     """
     Raise the failure message when the character does not meet the requirements.
     """
@@ -149,10 +188,11 @@ def check_character(locale, heading: str, config, character, guild_id, requireme
         return
     unmet, values = unmet_requirements(config, character, guild_id, requirements)
     if unmet:
-        raise requirements_error(locale, heading, config, values, unmet)
+        raise requirements_error(locale, heading, config, values, unmet, hidden_message_id)
 
 
 __all__ = [
     'check_character', 'clean_requirements', 'failure_lines', 'format_range', 'out_of_range', 'parse_requirement',
-    'remove_requirement', 'requirement_lines', 'requirements_error', 'set_requirement', 'unmet_requirements'
+    'remove_requirement', 'requirement_lines', 'requirements_error', 'requires_text', 'set_requirement',
+    'unmet_requirements'
 ]

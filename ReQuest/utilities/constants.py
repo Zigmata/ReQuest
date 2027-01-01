@@ -263,16 +263,9 @@ class ProgressionFields:
 
 
 class SheetFields:
-    SECTIONS = 'sections'
+    SHOW_NOTE = 'showNote'
     EXCLUDED_TRACKS = 'excludedTracks'
     SUMMARY_TRACKS = 'summaryTracks'
-
-
-class SheetSection:
-    NOTE = 'note'
-    PROGRESSION = 'progression'
-    INVENTORY = 'inventory'
-    ALL = (NOTE, PROGRESSION, INVENTORY)
 
 
 class RequirementLimits:
