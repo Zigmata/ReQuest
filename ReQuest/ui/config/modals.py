@@ -50,7 +50,7 @@ from ReQuest.utilities.progression_config import (
     parse_labels, parse_table, prepare_import, preset_default_names, save_progression_tracks, set_derivation,
     track_keys, update_track
 )
-from ReQuest.utilities.shop import initialize_item_stock, get_item_stock
+from ReQuest.utilities.shop import initialize_item_stock, get_item_stock, rename_item_stock
 
 logger = logging.getLogger(__name__)
 
@@ -792,17 +792,12 @@ class ConfigShopDetailsModal(LocaleModal):
                         message_id='config-error-shop-already-in-channel'
                     )
 
-            shop_data = {
+            details = {
                 ShopFields.SHOP_NAME: self.shop_name_text_input.value,
                 ShopFields.SHOP_KEEPER: self.shop_keeper_text_input.value,
                 ShopFields.SHOP_DESCRIPTION: self.shop_description_text_input.value,
-                ShopFields.SHOP_IMAGE: self.shop_image_text_input.value,
-                ShopFields.SHOP_STOCK: [],
-                ShopFields.CHANNEL_TYPE: self.channel_type
+                ShopFields.SHOP_IMAGE: self.shop_image_text_input.value
             }
-
-            if self.channel_type == ShopChannelType.FORUM_THREAD.value and self.parent_forum_id:
-                shop_data[ShopFields.PARENT_FORUM_ID] = self.parent_forum_id
 
             if self.existing_channel_id:
                 existing_query = await get_cached_data(
@@ -811,10 +806,15 @@ class ConfigShopDetailsModal(LocaleModal):
                     collection_name=DatabaseCollections.SHOPS,
                     query={CommonFields.ID: guild_id}
                 )
-                existing_shop_data = existing_query.get(ShopFields.SHOP_CHANNELS, {}).get(channel_id, {})
-                shop_data[ShopFields.SHOP_STOCK] = existing_shop_data.get(ShopFields.SHOP_STOCK, [])
-                if existing_shop_data.get(ShopFields.REQUIREMENTS):
-                    shop_data[ShopFields.REQUIREMENTS] = existing_shop_data[ShopFields.REQUIREMENTS]
+                existing_shop_data = (existing_query or {}).get(ShopFields.SHOP_CHANNELS, {}).get(channel_id)
+                if not existing_shop_data:
+                    raise UserFeedbackError(message_id='config-error-shop-data-not-found')
+                shop_data = {**existing_shop_data, **details}
+                shop_data.setdefault(ShopFields.SHOP_STOCK, [])
+            else:
+                shop_data = {**details, ShopFields.SHOP_STOCK: [], ShopFields.CHANNEL_TYPE: self.channel_type}
+                if self.channel_type == ShopChannelType.FORUM_THREAD.value and self.parent_forum_id:
+                    shop_data[ShopFields.PARENT_FORUM_ID] = self.parent_forum_id
 
             await update_cached_data(
                 bot=bot,
@@ -1314,11 +1314,15 @@ class ShopItemModal(LocaleModal):
                 found = False
                 for item in shop_stock:
                     if item.get(CommonFields.NAME) == self.existing_item_name:
-                        if item.get(ShopFields.REQUIREMENTS):
-                            new_item[ShopFields.REQUIREMENTS] = item[ShopFields.REQUIREMENTS]
+                        new_item = {**item, **new_item}
                         new_stock.append(new_item)
                         found = True
                     else:
+                        if item.get(CommonFields.NAME, '').lower() == new_item[CommonFields.NAME].lower():
+                            raise UserFeedbackError(
+                                message_id='config-error-item-already-exists',
+                                itemName=new_item[CommonFields.NAME]
+                            )
                         new_stock.append(item)
                 if not found:
                     raise UserFeedbackError(message_id='config-error-item-not-found-in-stock')
@@ -1339,6 +1343,9 @@ class ShopItemModal(LocaleModal):
                 query={CommonFields.ID: guild_id},
                 update_data={'$set': {f'{ShopFields.SHOP_CHANNELS}.{channel_id}': shop_data}}
             )
+
+            if self.existing_item_name and self.existing_item_name != new_item[CommonFields.NAME]:
+                await rename_item_stock(bot, guild_id, channel_id, self.existing_item_name, new_item[CommonFields.NAME])
 
             self.calling_view.update_stock(shop_data[ShopFields.SHOP_STOCK])
             self.calling_view.build_view()

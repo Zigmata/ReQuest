@@ -194,6 +194,25 @@ async def remove_item_stock_limit(bot, guild_id: int, channel_id: str, item_name
     )
 
 
+async def rename_item_stock(bot, guild_id: int, channel_id: str, old_name: str, new_name: str):
+    """
+    Moves an item's stock counts to a new item name
+    """
+    old_key, new_key = encode_mongo_key(old_name), encode_mongo_key(new_name)
+    stock = (await get_shop_stock(bot, guild_id, channel_id)).get(old_key)
+    if stock is None or old_key == new_key:
+        return
+
+    prefix = f'{ShopFields.SHOPS}.{channel_id}'
+    await update_cached_data(
+        bot=bot,
+        mongo_database=bot.gdb,
+        collection_name=DatabaseCollections.SHOP_STOCK,
+        query={CommonFields.ID: guild_id},
+        update_data={'$set': {f'{prefix}.{new_key}': stock}, '$unset': {f'{prefix}.{old_key}': ''}}
+    )
+
+
 async def reserve_stock(bot, guild_id: int, channel_id: str, item_name: str, quantity: int = 1,
                         session=None) -> bool:
     """

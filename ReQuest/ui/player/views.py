@@ -216,13 +216,13 @@ class CharacterBaseView(LocaleLayoutView):
                 is_active = (character_id == self.active_character_id)
 
                 name = character_data.get(CharacterFields.NAME)
-                note = character_data.get('note', '')
+                note = character_data.get(CharacterFields.NOTE, '')
                 summary = format_summary(
                     locale, self.progression_config,
                     resolve_values(self.progression_config, character_data, self.guild_id), self.sheet_config
                 )
 
-                display_name = f"**{name}**"
+                display_name = f"**{escape_markdown(name or '')}**"
                 if is_active:
                     display_name += f" {t(locale, 'player-label-active')}"
 
@@ -230,7 +230,7 @@ class CharacterBaseView(LocaleLayoutView):
                 if summary:
                     info_text += f" - {escape_markdown(summary)}"
                 if note:
-                    info_text += f"\n*{note}*"
+                    info_text += f"\n*{escape_markdown(note)}*"
 
                 actions = ActionRow()
 
