@@ -49,7 +49,7 @@ from ReQuest.utilities.discord_utils import (
 from ReQuest.utilities.exceptions import log_exception, UserFeedbackError
 from ReQuest.utilities.progression import (
     RenderableInputError, find_track, format_value, get_tracks, is_derived, is_hidden, require_valid_config,
-    resolve_values, track_default, track_max
+    resolve_values, track_default, track_max, track_min
 )
 from ReQuest.utilities.character_sheet import (
     SAMPLE_GUILD_ID, build_sheet_pages, format_sheet_title, format_summary, get_sheet_config, sample_character,
@@ -2282,7 +2282,7 @@ class ConfigCharacterSheetView(LocaleLayoutView):
         note_shown = shows_note(self.sheet)
         note_section = Section(accessory=_progression_button(
             locale, 'progression-layout-btn-note-on' if note_shown else 'progression-layout-btn-note-off',
-            ButtonStyle.success if note_shown else ButtonStyle.secondary, 'sheet_layout_note', self.toggle_note
+            ButtonStyle.success if note_shown else ButtonStyle.danger, 'sheet_layout_note', self.toggle_note
         ))
         note_section.add_item(TextDisplay(t(locale, 'progression-layout-label-note')))
         container.add_item(note_section)
@@ -4706,9 +4706,10 @@ class ConfigManageTrackView(LocaleLayoutView):
         container.add_item(Separator())
 
         info_lines = [
-            t(locale, 'progression-detail-abbr', abbr=escape_markdown(track.get(ProgressionFields.ABBR) or '-')),
-            t(locale, 'progression-detail-range', range=format_range(locale, track))
+            t(locale, 'progression-detail-abbr', abbr=escape_markdown(track.get(ProgressionFields.ABBR) or '-'))
         ]
+        if bounded or track_min(track) != 0:
+            info_lines.append(t(locale, 'progression-detail-range', range=format_range(locale, track)))
         if not derived:
             info_lines.append(t(locale, 'progression-detail-default',
                                 value=format_value(locale, track, track_default(track))))

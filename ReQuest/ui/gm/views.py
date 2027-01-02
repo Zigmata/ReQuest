@@ -1202,6 +1202,7 @@ class EditQuestView(LocaleLayoutView):
         self.assigned_roles = []
         self.quest_boards = []
         self.quest_board = None
+        self.post_missing = False
         self.progression_config = {}
 
     async def setup(self, bot, interaction=None):
@@ -1255,6 +1256,10 @@ class EditQuestView(LocaleLayoutView):
 
             self.quest_boards = await get_quest_boards(bot, guild_id)
             self.quest_board = resolve_quest_board(bot, self.quest, self.quest_boards)
+            self.post_missing = (
+                self.quest.get(QuestFields.STATUS, QuestStatus.PUBLISHED) != QuestStatus.DRAFT
+                and get_quest_post_channel(bot, self.quest) is None
+            )
 
             self.build_view()
         except Exception as e:
@@ -1268,10 +1273,25 @@ class EditQuestView(LocaleLayoutView):
         not_set = t(locale, 'gm-label-field-not-set')
         container = Container()
 
-        if has_pending_edits:
-            container.add_item(TextDisplay(
-                t(locale, 'gm-label-unpublished-changes', button=t(locale, 'gm-btn-update-post'))
-            ))
+        is_draft = self.quest.get(QuestFields.STATUS, QuestStatus.PUBLISHED) == QuestStatus.DRAFT
+        if is_draft:
+            notice = t(locale, 'progression-quest-draft-notice')
+        elif has_pending_edits:
+            notice = t(locale, 'gm-label-unpublished-changes', button=t(locale, 'gm-btn-update-post'))
+        elif self.post_missing:
+            notice = t(locale, 'progression-quest-post-missing', button=t(locale, 'gm-btn-update-post'))
+        else:
+            notice = None
+
+        if notice:
+            container.add_item(TextDisplay(notice))
+            publish_row = ActionRow()
+            publish_button = buttons.PublishQuestButton(self)
+            publish_button.disabled = bool(quest.get(QuestFields.LOCK_STATE, False))
+            publish_row.add_item(publish_button)
+            if has_pending_edits:
+                publish_row.add_item(buttons.DiscardQuestEditsButton(self))
+            container.add_item(publish_row)
             container.add_item(Separator())
 
         gm = quest.get(QuestFields.GM)
@@ -1352,13 +1372,6 @@ class EditQuestView(LocaleLayoutView):
 
         nav_row = ActionRow()
         nav_row.add_item(buttons.BackToManageQuestButton(self.quest, locale=locale))
-
-        is_locked = quest.get(QuestFields.LOCK_STATE, False)
-        publish_button = buttons.PublishQuestButton(self)
-        publish_button.disabled = is_locked
-        nav_row.add_item(publish_button)
-        if has_pending_edits:
-            nav_row.add_item(buttons.DiscardQuestEditsButton(self))
         container.add_item(nav_row)
 
         self.add_item(container)

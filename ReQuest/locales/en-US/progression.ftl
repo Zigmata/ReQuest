@@ -438,14 +438,14 @@ progression-layout-menu-label = {"**"}Character Sheet{"**"}
 progression-layout-menu-desc = Choose what players see on their character sheets and in their character list.
 progression-layout-btn-open = Character Sheet
 progression-layout-title = {"**"}Server Configuration - Character Sheet{"**"}
-progression-layout-desc = Choose what players see. The preview below uses a made-up character and updates as you change things. Hidden tracks never appear to players.
-progression-layout-label-note = Show the character note on the sheet.
-progression-layout-btn-note-on = Character Note: On
-progression-layout-btn-note-off = Character Note: Off
-progression-layout-label-tracks = Tracks on the sheet:
-progression-layout-label-summary = Tracks beside the name in the character list (up to { $max }):
-progression-layout-select-tracks = Choose tracks for the sheet
-progression-layout-select-summary = Choose tracks for the character list
+progression-layout-desc = Use the previews below to see how characters will appear in players' character lists and sheets.
+progression-layout-label-note = Toggle character note visibility:
+progression-layout-btn-note-on = Character Note Enabled
+progression-layout-btn-note-off = Character Note Disabled
+progression-layout-label-tracks = Character sheet:
+progression-layout-label-summary = Character list (up to { $max }):
+progression-layout-select-tracks = None Selected
+progression-layout-select-summary = None Selected
 progression-layout-btn-reset = Reset to Default
 progression-layout-preview-list = {"**"}Preview: Character List{"**"}
 progression-layout-preview-sheet = {"**"}Preview: Character Sheet{"**"}
@@ -486,3 +486,8 @@ progression-wizard-warning-derived = - ⚠️ { $where } award { $name }, which 
 progression-wizard-where-gmRewards = GM rewards
 progression-wizard-where-roleplay = Roleplay rewards
 progression-wizard-where-quests = Quests
+
+## Edit Quest notices
+
+progression-quest-draft-notice = {"**"}Draft{"**"}: This quest has not yet been published.
+progression-quest-post-missing = ⚠️ {"**"}Post Missing{"**"}: This quest's channel no longer exists. Click {"**"}{ $button }{"**"} to repost it.
